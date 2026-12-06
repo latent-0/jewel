@@ -210,3 +210,58 @@ td a { color: var(--navy); }
   .pitch { border: 0; }
   .card, .pillar, .peak { break-inside: avoid; }
 }
+
+/* ---- live data, admin ---- */
+[hidden] { display: none !important; }
+.loading { padding: 80px; text-align: center; color: var(--muted); }
+.na { color: var(--muted); cursor: help; }
+.na-row { color: var(--muted); font-size: 12px; font-style: italic; }
+.dot-illus { color: var(--gold); font-size: 10px; cursor: help; }
+.muted { color: var(--muted); }
+.wrap { white-space: normal; max-width: 420px; }
+.btn-ghost.sm { padding: 4px 10px; font-size: 12px; text-decoration: none; display: inline-block; margin-top: 4px; }
+a.btn-ghost, a.btn-gold { text-decoration: none; display: inline-block; }
+.pillnums { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: 12px; margin-top: 6px; }
+.pillnums b { font-size: 18px; color: var(--navy); }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 13px; }
+.checks .ok { color: var(--good); } .checks .bad { color: var(--bad); }
+.runstat { display: inline-block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; }
+.runstat.ok { background: #e1f1e7; color: var(--good); }
+.runstat.bad { background: #fbe9e3; color: var(--bad); }
+.runstat.skip { background: #eee; color: var(--muted); }
+.runstat.run { background: #e7ecf8; color: var(--navy); }
+.runlog { margin-top: 14px; }
+.runlog table td { font-size: 12px; vertical-align: top; }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--gold-soft); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.adminhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.adminhead h2 { margin: 0; color: var(--navy); }
+.adminhead .spacer, .inline-form .spacer { margin-left: auto; }
+.conn { padding: 8px 0; border-bottom: 1px solid #f0eadc; font-size: 13px; }
+.formcard { max-width: 380px; margin: 80px auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+.formcard h2 { margin-top: 0; color: var(--navy); }
+.formcard label, .grid2 label { display: block; font-size: 12px; color: var(--muted); }
+.formcard input, .grid2 input, .grid2 select, .grid2 textarea, .inline-form input, .inline-form select, table.edit input, table.edit select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; background: #fff; color: var(--ink); margin-top: 3px; }
+.formcard input { margin-bottom: 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.grid2 .full { grid-column: 1 / -1; }
+.grid2 textarea { min-height: 60px; }
+.inline-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.inline-form input { width: auto; flex: 1; min-width: 140px; margin-top: 0; }
+.inline-form label { display: flex; gap: 6px; align-items: center; font-size: 12.5px; }
+.inline-form label input { width: 70px; flex: none; }
+table.edit td { padding: 4px; }
+table.edit input[type="checkbox"] { width: auto; }
+.walkin { display: flex; gap: 8px; margin-top: 8px; }
+.walkin input { flex: 1; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.pitch-score { position: absolute; right: 32px; top: 28px; text-align: right; font-size: 12px; color: #cfd6e8; }
+.pitch-score > div:first-child { color: var(--gold); }
+.pitch-score b { font-size: 44px; color: #fff; line-height: 1; }
+.pitch-score span { font-size: 18px; }
+.ph3 { color: var(--navy); margin: 0 0 4px; }
+.ig a, .ig div { aspect-ratio: 1; border-radius: 3px; display: grid; place-items: center; font-size: 9.5px; color: rgba(255,255,255,.92); text-align: center; padding: 2px; position: relative; overflow: hidden; text-decoration: none; }
+.ig a img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ig a span { position: relative; background: rgba(0,0,0,.45); padding: 1px 4px; border-radius: 3px; }
+code { background: #f1ece0; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+@media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } .pitch-score { position: static; margin-top: 12px; text-align: left; } }

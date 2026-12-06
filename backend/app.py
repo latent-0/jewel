@@ -1,0 +1,433 @@
+"""KYU Audit for Jewellery Brands: API + static web app.
+
+Run:  python -m uvicorn backend.app:app --port 5173
+"""
+import json
+import secrets
+from datetime import datetime, timedelta, timezone
+
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from itsdangerous import BadSignature, URLSafeTimedSerializer
+from pydantic import BaseModel
+
+from . import collectors, config, db, jobs
+
+app = FastAPI(title="KYU Audit for Jewellery Brands")
+signer = URLSafeTimedSerializer(config.SECRET_KEY, salt="kyu-session")
+WEB = config.ROOT / "web"
+
+
+@app.on_event("startup")
+def startup() -> None:
+    db.init()
+    jobs.start_scheduler()
+
+
+# ---------------- auth ----------------
+def is_admin(request: Request) -> bool:
+    if not config.ADMIN_PASSWORD:
+        return True  # local dev mode
+    tok = request.cookies.get("kyu_session")
+    if not tok:
+        return False
+    try:
+        signer.loads(tok, max_age=7 * 86400)
+        return True
+    except BadSignature:
+        return False
+
+
+def admin(request: Request) -> None:
+    if not is_admin(request):
+        raise HTTPException(401, "Login required")
+
+
+class Login(BaseModel):
+    password: str
+
+
+@app.post("/api/login")
+def login(body: Login, response: Response):
+    if not config.ADMIN_PASSWORD or not secrets.compare_digest(body.password, config.ADMIN_PASSWORD):
+        raise HTTPException(401, "Wrong password")
+    response.set_cookie("kyu_session", signer.dumps("admin"), httponly=True, samesite="lax", max_age=7 * 86400)
+    return {"ok": True}
+
+
+@app.post("/api/logout")
+def logout(response: Response):
+    response.delete_cookie("kyu_session")
+    return {"ok": True}
+
+
+@app.get("/api/me")
+def me(request: Request):
+    return {"admin": is_admin(request), "auth_enabled": bool(config.ADMIN_PASSWORD)}
+
+
+# ---------------- payload builders ----------------
+def brand_payload(b: dict, distance_km=None) -> dict:
+    m, src = db.latest_metrics(b["id"])
+    store = collectors.store_of(b["id"])
+    out = {k: b[k] for k in ("id", "name", "full_name", "handle", "website", "facebook", "gbp_place_id", "since", "notes")}
+    out.update(is_client=bool(b["is_client"]), is_sample=bool(b["is_sample"]),
+               aliases=json.loads(b["aliases"] or "[]"), categories=json.loads(b["categories"] or "[]"),
+               store=store, distance_km=distance_km, m=m, src=src)
+    if "gridTiles" in m:
+        for t in m["gridTiles"]:
+            p = db.q1("SELECT permalink, media_url, thumb_url, media_type FROM posts WHERE external_id=?", (t["post_id"],))
+            if p:
+                t.update(permalink=p["permalink"], img=p["thumb_url"] if p["media_type"] == "VIDEO" else p["media_url"], video=p["media_type"] == "VIDEO")
+    return out
+
+
+def audit_payload(client_id: str) -> dict:
+    b = db.q1("SELECT * FROM brands WHERE id=?", (client_id,))
+    if not b:
+        raise HTTPException(404, "Jeweller not found")
+    links = db.q("""SELECT b.*, l.distance_km AS link_distance FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
+                    WHERE l.client_id=? AND l.active=1 ORDER BY l.distance_km""", (client_id,))
+    store = collectors.store_of(client_id)
+    region = jobs.STATE_REGION.get(((store or {}).get("state") or "").lower(), "IN")
+    trend = db.q("SELECT month, value, captured_at FROM trend_series WHERE region=? ORDER BY month", (region,))
+    footfall = db.q("SELECT week_start, count, source FROM footfall WHERE brand_id=? ORDER BY week_start DESC LIMIT 12", (client_id,))
+    return {
+        "client": brand_payload(b, 0),
+        "competitors": [brand_payload(c, c["link_distance"]) for c in links],
+        "season_events": [dict(e, themes=json.loads(e["themes"])) for e in db.q("SELECT * FROM season_events ORDER BY date")],
+        "trend": {"real": bool(trend), "region": region,
+                  "series": [{"month": t["month"], "value": t["value"]} for t in trend] or
+                            [{"month": mth, "value": v} for mth, v in db.DEFAULT_TREND_INDEX],
+                  "captured_at": trend[0]["captured_at"][:10] if trend else None},
+        "footfall": footfall,
+        "weights": db.get_setting("weights", {"seo": 33, "aeo": 33, "social": 34}),
+        "aeo_prompts": db.q("SELECT grp, text FROM aeo_prompts WHERE active=1 ORDER BY id"),
+        "last_run": jobs.last_run(client_id),
+        "connectors": config.connector_status(),
+    }
+
+
+# ---------------- public share links ----------------
+@app.get("/api/share/{token}")
+def get_share(token: str):
+    s = db.q1("SELECT * FROM shares WHERE token=?", (token,))
+    if not s:
+        raise HTTPException(404, "Link not found")
+    if datetime.fromisoformat(s["expires_at"]) < datetime.now(timezone.utc):
+        raise HTTPException(410, "This link has expired")
+    data = audit_payload(s["brand_id"])
+    data.pop("connectors", None)
+    data.pop("last_run", None)
+    data["share"] = {"anon": bool(s["anon"]), "period": s["period"], "radius": s["radius"], "expires_at": s["expires_at"]}
+    return data
+
+
+class ShareIn(BaseModel):
+    brand_id: str
+    anon: bool = False
+    period: int = 6
+    radius: float = 10
+    days: int = config.SHARE_LINK_DAYS
+
+
+@app.post("/api/share", dependencies=[Depends(admin)])
+def create_share(body: ShareIn):
+    token = secrets.token_urlsafe(18)
+    exp = (datetime.now(timezone.utc) + timedelta(days=max(1, min(body.days, 90)))).isoformat(timespec="seconds")
+    db.x("INSERT INTO shares(token,brand_id,anon,period,radius,created_at,expires_at) VALUES(?,?,?,?,?,?,?)",
+         (token, body.brand_id, int(body.anon), body.period, body.radius, db.now(), exp))
+    return {"token": token, "expires_at": exp}
+
+
+# ---------------- brands ----------------
+@app.get("/api/status", dependencies=[Depends(admin)])
+def status():
+    return {"connectors": config.connector_status(), "model": config.CLAUDE_MODEL,
+            "runs": db.q("SELECT id, brand_id, kind, status, started_at, finished_at, cost_usd, error FROM runs ORDER BY id DESC LIMIT 20")}
+
+
+@app.get("/api/brands", dependencies=[Depends(admin)])
+def list_brands(q: str = "", clients_only: bool = False):
+    sql = "SELECT * FROM brands WHERE 1=1"
+    args: list = []
+    if q:
+        sql += " AND (LOWER(name) LIKE ? OR LOWER(COALESCE(full_name,'')) LIKE ? OR LOWER(COALESCE(handle,'')) LIKE ? OR LOWER(aliases) LIKE ?)"
+        like = f"%{q.lower().lstrip('@')}%"
+        args += [like, like, like, like]
+    if clients_only:
+        sql += " AND is_client=1"
+    rows = db.q(sql + " ORDER BY is_client DESC, is_sample, name LIMIT 50", args)
+    out = []
+    for b in rows:
+        s = collectors.store_of(b["id"])
+        n = db.q1("SELECT COUNT(*) n FROM competitor_links WHERE client_id=? AND active=1", (b["id"],))["n"]
+        out.append({"id": b["id"], "name": b["name"], "handle": b["handle"], "is_client": bool(b["is_client"]),
+                    "is_sample": bool(b["is_sample"]), "locality": s and s["locality"], "city": s and s["city"],
+                    "competitors": n, "last_run": jobs.last_run(b["id"])})
+    return out
+
+
+class BrandIn(BaseModel):
+    name: str
+    full_name: str | None = None
+    handle: str | None = None
+    website: str | None = None
+    facebook: str | None = None
+    gbp_place_id: str | None = None
+    aliases: list[str] = []
+    categories: list[str] = []
+    since: int | None = None
+    notes: str | None = None
+    is_client: bool = True
+    address: str | None = None
+    locality: str | None = None
+    city: str | None = None
+    state: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+
+
+def _clean_handle(h):
+    if not h:
+        return None
+    h = h.strip().rstrip("/").split("/")[-1].lstrip("@")
+    return "@" + h if h else None
+
+
+def _save_store(brand_id: str, body: BrandIn) -> None:
+    s = collectors.store_of(brand_id)
+    vals = (body.address, body.locality, body.city, body.state, body.lat, body.lng, int(body.lat is None))
+    if s:
+        db.x("UPDATE stores SET address=?, locality=?, city=?, state=?, lat=COALESCE(?, lat), lng=COALESCE(?, lng), approx_location=? WHERE id=?",
+             (*vals, s["id"]))
+    elif any(vals[:6]):
+        db.x("INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location) VALUES(?,?,?,?,?,?,?,?)", (brand_id, *vals))
+
+
+@app.post("/api/brands", dependencies=[Depends(admin)])
+def create_brand(body: BrandIn):
+    bid = db.slug(body.name)
+    if db.q1("SELECT id FROM brands WHERE id=?", (bid,)):
+        bid = f"{bid}-{secrets.token_hex(2)}"
+    db.x("""INSERT INTO brands(id,name,full_name,handle,website,facebook,gbp_place_id,aliases,categories,since,notes,is_client,created_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+         (bid, body.name.strip(), body.full_name, _clean_handle(body.handle), body.website, body.facebook, body.gbp_place_id,
+          json.dumps(body.aliases), json.dumps(body.categories), body.since, body.notes, int(body.is_client), db.now()))
+    _save_store(bid, body)
+    return {"id": bid}
+
+
+@app.get("/api/brands/{bid}", dependencies=[Depends(admin)])
+def get_brand(bid: str):
+    b = db.q1("SELECT * FROM brands WHERE id=?", (bid,))
+    if not b:
+        raise HTTPException(404, "Jeweller not found")
+    links = db.q("""SELECT b.id, b.name, b.handle, b.is_sample, l.distance_km, l.source FROM competitor_links l
+                    JOIN brands b ON b.id=l.competitor_id WHERE l.client_id=? AND l.active=1 ORDER BY l.distance_km""", (bid,))
+    return {**brand_payload(b), "competitors": links,
+            "runs": db.q("SELECT * FROM runs WHERE brand_id=? ORDER BY id DESC LIMIT 10", (bid,)),
+            "footfall": db.q("SELECT * FROM footfall WHERE brand_id=? ORDER BY week_start DESC", (bid,)),
+            "can_refresh": jobs.can_refresh(bid)}
+
+
+@app.put("/api/brands/{bid}", dependencies=[Depends(admin)])
+def update_brand(bid: str, body: BrandIn):
+    if not db.q1("SELECT id FROM brands WHERE id=?", (bid,)):
+        raise HTTPException(404, "Jeweller not found")
+    db.x("""UPDATE brands SET name=?, full_name=?, handle=?, website=?, facebook=?, gbp_place_id=?, aliases=?, categories=?,
+            since=?, notes=?, is_client=? WHERE id=?""",
+         (body.name.strip(), body.full_name, _clean_handle(body.handle), body.website, body.facebook, body.gbp_place_id or None,
+          json.dumps(body.aliases), json.dumps(body.categories), body.since, body.notes, int(body.is_client), bid))
+    _save_store(bid, body)
+    return {"ok": True}
+
+
+@app.delete("/api/brands/{bid}", dependencies=[Depends(admin)])
+def delete_brand(bid: str):
+    db.x("DELETE FROM competitor_links WHERE client_id=? OR competitor_id=?", (bid, bid))
+    db.x("DELETE FROM metric_snapshots WHERE brand_id=?", (bid,))
+    db.x("DELETE FROM brands WHERE id=?", (bid,))
+    return {"ok": True}
+
+
+@app.get("/api/audit/{bid}", dependencies=[Depends(admin)])
+def audit(bid: str):
+    return audit_payload(bid)
+
+
+# ---------------- competitor set ----------------
+class CompetitorIn(BaseModel):
+    competitor_id: str | None = None
+    place_id: str | None = None
+    name: str | None = None
+    address: str | None = None
+    website: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+    handle: str | None = None
+    distance_km: float | None = None
+
+
+@app.post("/api/brands/{bid}/competitors", dependencies=[Depends(admin)])
+def add_competitor(bid: str, body: CompetitorIn):
+    cid = body.competitor_id
+    if not cid and body.place_id:
+        existing = db.q1("SELECT id FROM brands WHERE gbp_place_id=?", (body.place_id,))
+        cid = existing and existing["id"]
+    if not cid:
+        if not body.name:
+            raise HTTPException(400, "Give a competitor id, a place, or a name")
+        cid = db.slug(body.name)
+        if db.q1("SELECT id FROM brands WHERE id=?", (cid,)):
+            cid = f"{cid}-{secrets.token_hex(2)}"
+        db.x("INSERT INTO brands(id,name,handle,website,gbp_place_id,is_client,created_at) VALUES(?,?,?,?,?,0,?)",
+             (cid, body.name, _clean_handle(body.handle), body.website, body.place_id, db.now()))
+        cs = collectors.store_of(bid) or {}
+        db.x("INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location) VALUES(?,?,?,?,?,?,?,?)",
+             (cid, body.address, cs.get("locality"), cs.get("city"), cs.get("state"), body.lat, body.lng, int(body.lat is None)))
+    dist = body.distance_km
+    cs, s = collectors.store_of(bid), collectors.store_of(cid)
+    if dist is None and cs and s and cs["lat"] and s["lat"]:
+        dist = collectors.haversine_km(cs["lat"], cs["lng"], s["lat"], s["lng"])
+    db.x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+            ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=COALESCE(excluded.distance_km, distance_km)""",
+         (bid, cid, dist, "places" if body.place_id else "manual"))
+    return {"id": cid}
+
+
+@app.delete("/api/brands/{bid}/competitors/{cid}", dependencies=[Depends(admin)])
+def remove_competitor(bid: str, cid: str):
+    db.x("UPDATE competitor_links SET active=0 WHERE client_id=? AND competitor_id=?", (bid, cid))
+    sample = db.q1("SELECT is_sample FROM brands WHERE id=?", (cid,))
+    if sample and sample["is_sample"] and not db.q1("SELECT 1 FROM competitor_links WHERE competitor_id=? AND active=1", (cid,)):
+        delete_brand(cid)
+    return {"ok": True}
+
+
+@app.get("/api/brands/{bid}/suggest", dependencies=[Depends(admin)])
+def suggest(bid: str, radius: float = 10):
+    try:
+        return collectors.suggest_competitors(bid, radius)
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+
+
+# ---------------- refresh runs ----------------
+@app.post("/api/brands/{bid}/refresh", dependencies=[Depends(admin)])
+def refresh(bid: str, force: bool = False, steps: str = ""):
+    ok, why = jobs.can_refresh(bid)
+    if not ok and not (force and "already running" not in why):
+        raise HTTPException(429, why)
+    try:
+        run_id = jobs.start_refresh(bid, [s for s in steps.split(",") if s] or None)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+    return {"run_id": run_id}
+
+
+@app.get("/api/runs/{run_id}", dependencies=[Depends(admin)])
+def get_run(run_id: int):
+    r = db.q1("SELECT * FROM runs WHERE id=?", (run_id,))
+    if not r:
+        raise HTTPException(404, "Run not found")
+    r["log"] = json.loads(r["log"] or "[]")
+    return r
+
+
+# ---------------- footfall, posts, settings ----------------
+class FootfallIn(BaseModel):
+    week_start: str
+    count: int
+
+
+@app.post("/api/brands/{bid}/footfall", dependencies=[Depends(admin)])
+def add_footfall(bid: str, body: FootfallIn):
+    if body.count < 0:
+        raise HTTPException(400, "Count must be zero or more")
+    db.x("""INSERT INTO footfall(brand_id,week_start,count,source,created_at) VALUES(?,?,?,?,?)
+            ON CONFLICT(brand_id,week_start) DO UPDATE SET count=excluded.count, created_at=excluded.created_at""",
+         (bid, body.week_start, body.count, "manual", db.now()))
+    return {"ok": True}
+
+
+class OverrideIn(BaseModel):
+    shoot_type: str | None = None
+
+
+@app.put("/api/posts/{post_id}/override", dependencies=[Depends(admin)])
+def override_post(post_id: str, body: OverrideIn):
+    db.x("UPDATE post_analysis SET manual_override=? WHERE post_id=?", (body.shoot_type, post_id))
+    p = db.q1("SELECT brand_id FROM posts WHERE external_id=?", (post_id,))
+    if p:
+        collectors.aggregate_content(p["brand_id"], None)
+    return {"ok": True}
+
+
+@app.get("/api/settings", dependencies=[Depends(admin)])
+def get_settings():
+    return {"weights": db.get_setting("weights"),
+            "season_events": [dict(e, themes=json.loads(e["themes"])) for e in db.q("SELECT * FROM season_events ORDER BY date")],
+            "aeo_prompts": db.q("SELECT * FROM aeo_prompts ORDER BY id"),
+            "connectors": config.connector_status(), "model": config.CLAUDE_MODEL,
+            "limits": {"aeo_runs_per_prompt": config.AEO_RUNS_PER_PROMPT, "aeo_max_prompts": config.AEO_MAX_PROMPTS,
+                       "vision_max_posts": config.VISION_MAX_POSTS, "run_cost_cap_usd": config.RUN_COST_CAP_USD}}
+
+
+class Weights(BaseModel):
+    seo: int
+    aeo: int
+    social: int
+
+
+@app.put("/api/settings/weights", dependencies=[Depends(admin)])
+def put_weights(w: Weights):
+    if min(w.seo, w.aeo, w.social) < 0 or w.seo + w.aeo + w.social == 0:
+        raise HTTPException(400, "Weights must be positive")
+    db.set_setting("weights", w.model_dump())
+    return {"ok": True}
+
+
+class EventIn(BaseModel):
+    id: int | None = None
+    name: str
+    date: str
+    end_date: str | None = None
+    level: str = "Medium"
+    lead_weeks: int = 4
+    themes: list[str] = []
+    verified: bool = False
+
+
+@app.put("/api/settings/events", dependencies=[Depends(admin)])
+def put_events(events: list[EventIn]):
+    db.x("DELETE FROM season_events")
+    for e in events:
+        db.x("INSERT INTO season_events(name,date,end_date,level,lead_weeks,themes,verified) VALUES(?,?,?,?,?,?,?)",
+             (e.name, e.date, e.end_date or None, e.level, e.lead_weeks, json.dumps([t for t in e.themes if t]), int(e.verified)))
+    return {"ok": True}
+
+
+class PromptIn(BaseModel):
+    grp: str
+    text: str
+    active: bool = True
+
+
+@app.put("/api/settings/prompts", dependencies=[Depends(admin)])
+def put_prompts(prompts: list[PromptIn]):
+    db.x("DELETE FROM aeo_prompts")
+    for p in prompts:
+        if p.text.strip():
+            db.x("INSERT INTO aeo_prompts(grp,text,active) VALUES(?,?,?)", (p.grp, p.text.strip(), int(p.active)))
+    return {"ok": True}
+
+
+# ---------------- web app ----------------
+@app.get("/")
+def index():
+    return FileResponse(WEB / "index.html")
+
+
+app.mount("/", StaticFiles(directory=WEB), name="web")

@@ -4,7 +4,7 @@
     {
       "name": "kyu-audit",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5173"],
+      "runtimeArgs": ["-m", "uvicorn", "backend.app:app", "--port", "5173"],
       "port": 5173
     }
   ]

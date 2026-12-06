@@ -1,26 +1,41 @@
-# KYU Audit for Jewellery Brands (demo)
+# KYU Audit for Jewellery Brands
 
-Clickable front-end demo of the jewellery market-intelligence dashboard scoped in [REQUIREMENTS.md](REQUIREMENTS.md).
-Static HTML/CSS/JS, no build step.
+Jewellery market-intelligence dashboard (scope: [REQUIREMENTS.md](REQUIREMENTS.md)).
+FastAPI + SQLite backend pulls real data from official APIs; vanilla-JS frontend in `web/`.
 
 ## Run
 ```
-python -m http.server 5173
+pip install -r requirements.txt
+copy .env.example .env      # add the keys you have
+python -m uvicorn backend.app:app --port 5173
 ```
-Open http://localhost:5173 (or open `index.html` directly).
+Open http://localhost:5173. With `KYU_ADMIN_PASSWORD` empty there is no login (local dev only); set it before sharing the server.
 
-## What's in it
-- **Search any jeweller**: PKB Jewellers is pre-loaded; any other name gets a flagged illustrative audit.
-- **Dashboard**: Digital Presence Score, local search rank, AI-answer share of voice, posting consistency; sortable competitor benchmark; SEO/AEO/Social/Content radar; 3/6-month activity heat strip with gap flags; content mix, Instagram grid comparison, synthetic-content flags; 12-month demand index + upcoming festive/wedding moments with content start dates and themes; footfall funnel with manual walk-in entry; rule-based recommendations.
-- **Pitch mode**: pillar ranks, 3 biggest gaps vs local median, 3 quick wins, anonymise toggle, Export PDF (browser print), copy share link.
-- **Methodology** page with scoring formula, metric definitions, AEO prompt panel.
+## What works
+- **Search** the index; add any jeweller (admin), or preview an unknown one with illustrative data.
+- **Admin**: add/edit jewellers and store locations, build the competitor set (manual, or suggested from Google Places within the radius), refresh data (background run with live log, once a day per jeweller, cost cap per run), weekly auto-refresh, enter weekly walk-ins, edit score weights, festival calendar and the AEO prompt panel.
+- **Dashboard**: presence score, local rank, AI-answer share of voice, posting cadence, sortable benchmark, radar, activity heat strip, content mix, Instagram grid with real thumbnails, website checks, Google profile, 12-month demand index, festival calendar, footfall funnel, rule-based recommendations.
+- **Pitch mode**: pillar ranks, biggest gaps, quick wins, anonymise toggle, PDF export (browser print), **expiring read-only share links**.
+- **Data honesty**: every number shows source + capture date on hover. "Fill gaps" (on by default) fills missing metrics with clearly labelled illustrative values; turn it off to see live data only.
 
-## Data honesty
-Real today: PKB name, address, Instagram followers (60K) and post count (976), captured 06 Dec 2026. Hover any number for its source.
-Everything else is **illustrative** and labelled as such. Competitors are `Sample Jeweller A–F` placeholders until KYU confirms the real local set.
-Festival dates for 2027 are approximate (lunar calendar) and must be verified before client use.
+## Connectors (each optional; set in `.env`)
+| Source | Needs | Feeds |
+|---|---|---|
+| Website check | nothing | HTTPS, title, H1, meta description, schema, sitemap, phone (for name/address/phone consistency) |
+| PageSpeed Insights | `PAGESPEED_API_KEY` (keyless is rate-limited) | mobile performance |
+| Google Places (New) | `GOOGLE_PLACES_API_KEY` | rating, reviews, photos, completeness, store location, competitor suggestions |
+| Instagram Graph API | `IG_ACCESS_TOKEN` + `IG_BUSINESS_ID` (KYU-owned business account) | followers, posts, cadence, engagement, formats, captions, thumbnails |
+| Claude vision | `ANTHROPIC_API_KEY` + Instagram | shoot type, likely-synthetic, palette → content mix, grid cohesion |
+| Claude + web search | `ANTHROPIC_API_KEY` | AEO share of voice and mention position |
+| SerpAPI | `SERPAPI_KEY` | local search rank |
+| Google Trends | `pip install pytrends` (unofficial) | 5-year seasonality index |
 
-## Files
-- `js/data.js`: brands, seeded illustrative metrics, seasonal events, AEO prompts, weights. Replace with connector output in the POC.
-- `js/app.js`: scoring engine, recommendations, views, router.
-- `css/styles.css`: Karigaar/KYU styling (navy, gold, ivory, Poppins).
+Funnel reach and intent need the jeweller's own Instagram Insights and Google Business Profile Performance access, so they stay illustrative; store visits are real once entered.
+
+## Layout
+- `backend/app.py`: API, auth, share links, static hosting
+- `backend/collectors.py`: one function per data source
+- `backend/ai.py`: Claude calls (AEO answers, image tagging)
+- `backend/jobs.py`: refresh runs + weekly scheduler
+- `backend/db.py`: SQLite schema (ports to Postgres) + seed data
+- `web/`: the app (`js/app.js` views and scoring, `js/data.js` illustrative generator)
