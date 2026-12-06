@@ -73,7 +73,7 @@ function previewPayload(name) {
   };
 }
 
-const CT_COLORS = { studio: "#0b1b3f", instore: "#4a5f93", flatlay: "#c9974a", ugc: "#2f8f5b", festive: "#b5523b" };
+const CT_COLORS = { studio: "#16130f", instore: "#7a7266", flatlay: "#a8741c", ugc: "#2e6b4f", festive: "#b8321e" };
 const CT_LABEL = { studio: "Studio shoot", instore: "In-store phone", flatlay: "Flat lay", ugc: "Customer / UGC", festive: "Festive creative" };
 
 const SOURCE_HINT = {

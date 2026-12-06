@@ -3,6 +3,7 @@ metric snapshots with source + capture time, and reports ok / skipped / error to
 Nothing scrapes behind a login."""
 import json
 import math
+import time
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -21,8 +22,13 @@ NON_LATIN = re.compile(r"[ऀ-ॿಀ-೿]")  # Devanagari, Kannada
 class Run:
     """Collects log lines and cost for one refresh run; enforces the per-run cost cap."""
 
-    def __init__(self, run_id: int):
-        self.id, self.log, self.cost = run_id, [], 0.0
+    def __init__(self, run_id: int, deadline: float | None = None):
+        self.id, self.log, self.cost, self.deadline = run_id, [], 0.0, deadline
+
+    def check_time(self) -> None:
+        """On serverless hosts a run must end before the function time limit; stop cleanly instead."""
+        if self.deadline and time.monotonic() > self.deadline:
+            raise TimeUp("Time limit for one run reached; finished steps are saved and the next refresh continues")
 
     def add(self, step: str, status: str, detail: str = "", brand: str = "") -> None:
         self.log.append({"at": db.now(), "brand": brand, "step": step, "status": status, "detail": detail})
@@ -36,6 +42,10 @@ class Run:
 
 class CostCapReached(Exception):
     pass
+
+
+class TimeUp(CostCapReached):
+    """Raised through the same paths as the cost cap: the run stops and keeps what it has."""
 
 
 def haversine_km(a_lat, a_lng, b_lat, b_lng) -> float:
@@ -326,6 +336,7 @@ def vision(brand: dict, run: Run) -> None:
     for p in posts:
         if db.q1("SELECT post_id FROM post_analysis WHERE post_id=?", (p["external_id"],)):
             continue
+        run.check_time()
         url = p["thumb_url"] if p["media_type"] == "VIDEO" else p["media_url"]
         if not url:
             continue
@@ -338,8 +349,10 @@ def vision(brand: dict, run: Run) -> None:
             errors += 1
             run.add("vision", "warning", f"Post {p['permalink']}: {e}", brand["id"])
             continue
-        db.x("""INSERT OR REPLACE INTO post_analysis(post_id,shoot_type,synthetic_likelihood,palette,festive,has_product,model_version,analysed_at)
-                VALUES(?,?,?,?,?,?,?,?)""",
+        db.x("""INSERT INTO post_analysis(post_id,shoot_type,synthetic_likelihood,palette,festive,has_product,model_version,analysed_at)
+                VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(post_id) DO UPDATE SET shoot_type=excluded.shoot_type,
+                synthetic_likelihood=excluded.synthetic_likelihood, palette=excluded.palette, festive=excluded.festive,
+                has_product=excluded.has_product, model_version=excluded.model_version, analysed_at=excluded.analysed_at""",
              (p["external_id"], tags["shoot_type"], tags["synthetic_likelihood"], json.dumps(tags["palette"][:3]),
               int(tags["festive"]), int(tags["has_product"]), config.CLAUDE_MODEL, db.now()))
         done += 1
@@ -423,40 +436,109 @@ def serp(client: dict, brands: list[dict], run: Run) -> None:
 
 
 # ---------------- AEO prompt panel (Claude + web search) ----------------
-def aeo(client: dict, brands: list[dict], run: Run) -> None:
-    if not config.ANTHROPIC_ENABLED:
-        return run.add("aeo", "skipped", "ANTHROPIC_API_KEY not set", client["id"])
+def _since(days: int) -> str:
+    return (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
+
+
+def aeo_month_spend() -> float:
+    """AEO spend (USD) so far in the current calendar month, across all jewellers."""
+    start = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0).isoformat(timespec="seconds")
+    r = db.q1("SELECT COALESCE(SUM(cost_usd),0) AS s FROM aeo_results WHERE created_at>=?", (start,))
+    return float(r["s"] or 0)
+
+
+def aeo_cost_per_answer() -> float:
+    r = db.q1("""SELECT AVG(cost_usd) AS a, COUNT(*) AS n FROM (SELECT cost_usd FROM aeo_results
+                 WHERE cached=0 AND cost_usd>0 ORDER BY id DESC LIMIT 200) AS recent""")
+    return float(r["a"]) if r and r["n"] else config.AEO_EST_PER_ANSWER_USD
+
+
+def _cached_answer(text: str, city: str, run_index: int):
+    """A real (not itself reused) answer to the same question, same city, inside the cache window."""
+    return db.q1("""SELECT answer, cited, created_at FROM aeo_results WHERE prompt=? AND city=? AND run_index=? AND cached=0
+                    AND answer!='' AND created_at>=? ORDER BY id DESC LIMIT 1""",
+                 (text, city, run_index, _since(config.AEO_CACHE_DAYS)))
+
+
+def aeo_plan(client: dict, brands: list[dict], fresh: bool = False) -> list[dict]:
+    """The questions one AEO pass would ask, each marked with a reusable saved answer if there is one."""
     store = store_of(client["id"]) or {}
-    area, city, state = store.get("locality") or "", store.get("city") or "", store.get("state") or ""
+    area, city = store.get("locality") or "", store.get("city") or ""
     rivals = [b for b in brands if b["id"] != client["id"]]
-    prompts = db.q("SELECT * FROM aeo_prompts WHERE active=1 ORDER BY id LIMIT ?", (config.AEO_MAX_PROMPTS,))
-    mention_count = {b["id"]: 0 for b in brands}
-    positions = {b["id"]: [] for b in brands}
-    answers = 0
-    for p in prompts:
+    plan = []
+    for p in db.q("SELECT * FROM aeo_prompts WHERE active=1 ORDER BY id LIMIT ?", (config.AEO_MAX_PROMPTS,)):
         text = p["text"].replace("[area]", area).replace("[city]", city).replace("[jeweller]", client["name"])
         if "[competitor]" in text:
             if not rivals:
                 continue
             text = text.replace("[competitor]", rivals[0]["name"])
         for i in range(config.AEO_RUNS_PER_PROMPT):
-            answer, cited, cost = ai.ask_with_search(text, city, state)
+            plan.append({"text": text, "run_index": i, "cached": None if fresh else _cached_answer(text, city, i)})
+    return plan
+
+
+def aeo_last(client_id: str):
+    """When this jeweller's AI answers were last actually asked (reused answers do not count)."""
+    return db.q1("SELECT MAX(created_at) AS at FROM aeo_results WHERE client_id=? AND cached=0", (client_id,))["at"]
+
+
+def aeo_estimate(client: dict, brands: list[dict], fresh: bool = False) -> dict:
+    plan = aeo_plan(client, brands, fresh)
+    to_ask = sum(1 for p in plan if not p["cached"])
+    per = aeo_cost_per_answer()
+    last = aeo_last(client["id"])
+    next_due = (datetime.fromisoformat(last) + timedelta(days=config.AEO_EVERY_DAYS)).isoformat(timespec="seconds") if last else None
+    spent = aeo_month_spend()
+    est = round(to_ask * per, 2)
+    return {"configured": config.ANTHROPIC_ENABLED, "answers": len(plan), "reused": len(plan) - to_ask, "to_ask": to_ask,
+            "est_usd": est, "per_answer_usd": round(per, 3), "month_spent_usd": round(spent, 2),
+            "month_budget_usd": config.AEO_MONTHLY_BUDGET_USD, "fits_budget": spent + est <= config.AEO_MONTHLY_BUDGET_USD,
+            "last_run_at": last, "next_due_at": next_due, "every_days": config.AEO_EVERY_DAYS, "cache_days": config.AEO_CACHE_DAYS}
+
+
+def aeo(client: dict, brands: list[dict], run: Run, fresh: bool = False) -> None:
+    if not config.ANTHROPIC_ENABLED:
+        return run.add("aeo", "skipped", "ANTHROPIC_API_KEY not set", client["id"])
+    store = store_of(client["id"]) or {}
+    city, state = store.get("city") or "", store.get("state") or ""
+    plan = aeo_plan(client, brands, fresh)
+    to_ask = sum(1 for p in plan if not p["cached"])
+    spent, per = aeo_month_spend(), aeo_cost_per_answer()
+    budget = config.AEO_MONTHLY_BUDGET_USD
+    if to_ask and spent + to_ask * per > budget:
+        return run.add("aeo", "skipped", f"Monthly AEO budget: ${spent:.2f} of ${budget:.2f} spent; this pass needs about "
+                       f"${to_ask * per:.2f} for {to_ask} new answers. Previous AEO results are kept.", client["id"])
+    mention_count = {b["id"]: 0 for b in brands}
+    positions = {b["id"]: [] for b in brands}
+    answers = asked = 0
+    for p in plan:
+        if p["cached"]:
+            answer, cited, cost = p["cached"]["answer"], json.loads(p["cached"]["cited"] or "[]"), 0.0
+        else:
+            if spent + per > budget:  # stop before going over; partial results would skew the shares
+                return run.add("aeo", "skipped", f"Monthly AEO budget reached after {asked} new answers; shares not updated", client["id"])
+            run.check_time()
+            answer, cited, cost = ai.ask_with_search(p["text"], city, state)
+            spent += cost
+            asked += 1
             run.spend(cost)
-            answers += 1
-            found = []
-            low = answer.lower()
-            for b in brands:
-                idx = [low.find(n.lower()) for n in names_for(b)]
-                idx = [k for k in idx if k >= 0]
-                if idx:
-                    found.append((min(idx), b["id"]))
-            found.sort()
-            mentions = [{"brand_id": bid, "position": pos + 1} for pos, (_, bid) in enumerate(found)]
-            for m in mentions:
-                mention_count[m["brand_id"]] += 1
-                positions[m["brand_id"]].append(m["position"])
-            db.x("INSERT INTO aeo_results(run_id,client_id,prompt,engine,run_index,answer,mentions,cited,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
-                 (run.id, client["id"], text, config.CLAUDE_MODEL, i, answer, json.dumps(mentions), json.dumps(cited), db.now()))
+        answers += 1
+        found = []
+        low = answer.lower()
+        for b in brands:
+            idx = [low.find(n.lower()) for n in names_for(b)]
+            idx = [k for k in idx if k >= 0]
+            if idx:
+                found.append((min(idx), b["id"]))
+        found.sort()
+        mentions = [{"brand_id": bid, "position": pos + 1} for pos, (_, bid) in enumerate(found)]
+        for m in mentions:
+            mention_count[m["brand_id"]] += 1
+            positions[m["brand_id"]].append(m["position"])
+        db.x("""INSERT INTO aeo_results(run_id,client_id,prompt,engine,run_index,answer,mentions,cited,created_at,city,cost_usd,cached)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+             (run.id, client["id"], p["text"], config.CLAUDE_MODEL, p["run_index"], answer, json.dumps(mentions), json.dumps(cited),
+              db.now(), city, round(cost, 5), 0 if not p["cached"] else 1))
     total = sum(mention_count.values())
     src = f"AEO panel: {answers} answers from {config.CLAUDE_MODEL} with web search"
     for b in brands:
@@ -464,7 +546,8 @@ def aeo(client: dict, brands: list[dict], run: Run) -> None:
         db.snapshot(b["id"], "aeoMentionRate", round(mention_count[b["id"]] / max(1, answers) * 100, 1), src, run.id)
         if positions[b["id"]]:
             db.snapshot(b["id"], "aeoPosition", round(sum(positions[b["id"]]) / len(positions[b["id"]]), 1), src, run.id)
-    run.add("aeo", "ok", f"{answers} answers; {total} brand mentions across the set", client["id"])
+    run.add("aeo", "ok", f"{answers} answers ({asked} asked new, {answers - asked} reused from the last {config.AEO_CACHE_DAYS} days); "
+            f"{total} brand mentions across the set; AEO spend this month ${spent:.2f} of ${budget:.2f}", client["id"])
 
 
 # ---------------- Seasonality (Google Trends via pytrends, optional) ----------------
@@ -485,6 +568,7 @@ def trends(region: str, run: Run) -> None:
     for i in range(12):
         m = (start.month - 1 + i) % 12 + 1
         y = start.year + (start.month - 1 + i) // 12
-        db.x("INSERT OR REPLACE INTO trend_series(region,month,value,captured_at) VALUES(?,?,?,?)",
+        db.x("""INSERT INTO trend_series(region,month,value,captured_at) VALUES(?,?,?,?)
+                ON CONFLICT(region,month) DO UPDATE SET value=excluded.value, captured_at=excluded.captured_at""",
              (region, f"{y}-{m:02d}", round(float(by_month[m] / mean), 2), db.now()))
     run.add("trends", "ok", f"5-year seasonality index for {region}")

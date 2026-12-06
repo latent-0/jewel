@@ -1,5 +1,8 @@
-"""SQLite storage. Schema follows the POC data model (scope PDF section 9).
-SQLite keeps the POC zero-setup; the schema is plain SQL and ports to Postgres unchanged."""
+"""Storage. Schema follows the POC data model (scope PDF section 9).
+
+SQLite by default (zero setup). When DATABASE_URL or POSTGRES_URL is set (on Vercel, from the
+Neon integration) the same SQL runs on Postgres: `?` placeholders become `%s`, and the few
+dialect differences are handled here."""
 import json
 import re
 import sqlite3
@@ -43,7 +46,7 @@ CREATE TABLE IF NOT EXISTS aeo_prompts (
 );
 CREATE TABLE IF NOT EXISTS aeo_results (
   id INTEGER PRIMARY KEY AUTOINCREMENT, run_id INTEGER, client_id TEXT, prompt TEXT, engine TEXT, run_index INTEGER,
-  answer TEXT, mentions TEXT, cited TEXT, created_at TEXT
+  answer TEXT, mentions TEXT, cited TEXT, created_at TEXT, city TEXT DEFAULT '', cost_usd REAL DEFAULT 0, cached INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS season_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, date TEXT NOT NULL, end_date TEXT, level TEXT,
@@ -79,20 +82,54 @@ def slug(s: str) -> str:
 _conn = None
 
 
-def conn() -> sqlite3.Connection:
+def _pg() -> bool:
+    return bool(config.DATABASE_URL)
+
+
+def _sql(sql: str) -> str:
+    return sql.replace("?", "%s") if _pg() else sql
+
+
+def _args(args) -> tuple:
+    # Postgres is strict about types: our flag columns are INTEGER, so send ints, not booleans.
+    return tuple(int(a) if isinstance(a, bool) else a for a in args)
+
+
+def conn():
     global _conn
     if _conn is None:
-        config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-        _conn = sqlite3.connect(config.DB_PATH, check_same_thread=False, isolation_level=None)
-        _conn.row_factory = sqlite3.Row
-        _conn.execute("PRAGMA foreign_keys = ON")
-        _conn.execute("PRAGMA journal_mode = WAL")
+        if _pg():
+            import psycopg
+            from psycopg.rows import dict_row
+            _conn = psycopg.connect(config.DATABASE_URL, autocommit=True, row_factory=dict_row)
+        else:
+            config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+            _conn = sqlite3.connect(config.DB_PATH, check_same_thread=False, isolation_level=None)
+            _conn.row_factory = sqlite3.Row
+            _conn.execute("PRAGMA foreign_keys = ON")
+            _conn.execute("PRAGMA journal_mode = WAL")
     return _conn
 
 
-def q(sql: str, args=()) -> list[dict]:
+def _run(fn):
+    """Run fn(connection); on Postgres, reconnect once if a serverless pause dropped the connection."""
+    global _conn
     with _lock:
-        return [dict(r) for r in conn().execute(sql, args).fetchall()]
+        try:
+            return fn(conn())
+        except Exception as e:  # noqa: BLE001
+            if not _pg() or type(e).__name__ not in ("OperationalError", "InterfaceError"):
+                raise
+            try:
+                _conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+            _conn = None
+            return fn(conn())
+
+
+def q(sql: str, args=()) -> list[dict]:
+    return _run(lambda c: [dict(r) for r in c.execute(_sql(sql), _args(args)).fetchall()])
 
 
 def q1(sql: str, args=()):
@@ -101,9 +138,24 @@ def q1(sql: str, args=()):
 
 
 def x(sql: str, args=()) -> int:
-    with _lock:
-        cur = conn().execute(sql, args)
-        return cur.lastrowid
+    """Execute a write. Returns the new row id for an INSERT into a table with an id column."""
+    if _pg():
+        if sql.lstrip().upper().startswith("INSERT") and _has_id(sql):
+            def go(c):
+                row = c.execute(_sql(sql) + " RETURNING id", _args(args)).fetchone()
+                return row["id"] if row else 0
+            return _run(go)
+        _run(lambda c: c.execute(_sql(sql), _args(args)))
+        return 0
+    return _run(lambda c: c.execute(sql, _args(args)).lastrowid)
+
+
+_ID_TABLES = ("stores", "metric_snapshots", "aeo_prompts", "aeo_results", "season_events", "footfall", "runs")
+
+
+def _has_id(sql: str) -> bool:
+    m = re.match(r"\s*INSERT\s+INTO\s+(\w+)", sql, re.I)
+    return bool(m and m.group(1).lower() in _ID_TABLES)
 
 
 def get_setting(key: str, default=None):
@@ -176,11 +228,50 @@ DEFAULT_TREND_INDEX = [  # illustrative until a Google Trends pull replaces it
 ]
 
 
+def _migrate() -> None:
+    """Add columns introduced after a database was first created."""
+    added = (("city", "TEXT DEFAULT ''"), ("cost_usd", "REAL DEFAULT 0"), ("cached", "INTEGER DEFAULT 0"))
+    if _pg():
+        for name, ddl in added:
+            x(f"ALTER TABLE aeo_results ADD COLUMN IF NOT EXISTS {name} {ddl.replace('REAL', 'DOUBLE PRECISION')}")
+        return
+    cols = {r["name"] for r in q("PRAGMA table_info(aeo_results)")}
+    for name, ddl in added:
+        if name not in cols:
+            x(f"ALTER TABLE aeo_results ADD COLUMN {name} {ddl}")
+
+
+_ready = False
+
+
+def ensure() -> None:
+    global _ready
+    if not _ready:
+        with _lock:
+            if not _ready:
+                init()
+                _ready = True
+
+
 def init() -> None:
-    with _lock:
-        conn().executescript(SCHEMA)
+    if _pg():
+        ddl = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY").replace(" REAL", " DOUBLE PRECISION")
+        for stmt in [s.strip() for s in ddl.split(";") if s.strip()]:
+            x(stmt)
+    else:
+        with _lock:
+            conn().executescript(SCHEMA)
+    _migrate()
     if q1("SELECT id FROM brands LIMIT 1"):
         return
+    try:
+        _seed()
+    except Exception:  # noqa: BLE001 - another instance seeded at the same moment
+        if not q1("SELECT id FROM brands LIMIT 1"):
+            raise
+
+
+def _seed() -> None:
     t = now()
     x("""INSERT INTO brands(id,name,full_name,handle,website,aliases,is_client,since,categories,notes,created_at)
          VALUES(?,?,?,?,?,?,?,?,?,?,?)""",

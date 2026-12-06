@@ -5,5 +5,7 @@ beautifulsoup4>=4.12
 itsdangerous>=2.1
 pydantic>=2
 anthropic>=2
+# Postgres (used when DATABASE_URL is set, e.g. on Vercel with Neon)
+psycopg[binary]>=3.2
 # optional: Google Trends seasonality (unofficial library)
-# pytrends>=4.9
+pytrends>=4.9

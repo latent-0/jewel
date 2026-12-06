@@ -28,7 +28,15 @@ def env(name: str, default: str = "") -> str:
     return os.environ.get(name, default).strip()
 
 
-DB_PATH = Path(env("KYU_DB_PATH", str(ROOT / "data" / "kyu.db")))
+ON_VERCEL = bool(env("VERCEL"))
+# Postgres when a URL is given (Vercel's Neon integration sets DATABASE_URL / POSTGRES_URL); SQLite otherwise.
+DATABASE_URL = env("DATABASE_URL") or env("POSTGRES_URL")
+# Vercel's filesystem is read-only apart from /tmp, so SQLite there is a throwaway demo store.
+DB_PATH = Path(env("KYU_DB_PATH", "/tmp/kyu.db" if ON_VERCEL else str(ROOT / "data" / "kyu.db")))
+# Serverless functions stop when the response is sent, so refreshes run inside the request there.
+SYNC_JOBS = ON_VERCEL or env("KYU_SYNC_JOBS") == "1"
+JOB_TIME_BUDGET_S = int(env("KYU_JOB_TIME_BUDGET_S", "240"))  # stop a refresh cleanly before the function limit
+CRON_SECRET = env("CRON_SECRET")
 SECRET_KEY = env("KYU_SECRET_KEY", "dev-secret-change-me")
 ADMIN_PASSWORD = env("KYU_ADMIN_PASSWORD")  # empty = auth disabled (local dev only)
 
@@ -43,14 +51,18 @@ ANTHROPIC_ENABLED = bool(env("ANTHROPIC_API_KEY") or env("ANTHROPIC_AUTH_TOKEN")
 
 # AI usage
 CLAUDE_MODEL = env("KYU_CLAUDE_MODEL", "claude-opus-5-5")
-AEO_RUNS_PER_PROMPT = int(env("KYU_AEO_RUNS_PER_PROMPT", "3"))
+AEO_RUNS_PER_PROMPT = int(env("KYU_AEO_RUNS_PER_PROMPT", "2"))
+AEO_EVERY_DAYS = int(env("KYU_AEO_EVERY_DAYS", "30"))  # automatic AEO at most this often per jeweller
+AEO_CACHE_DAYS = int(env("KYU_AEO_CACHE_DAYS", "30"))  # reuse a saved answer to the same question in the same city
+AEO_MONTHLY_BUDGET_USD = float(env("KYU_AEO_MONTHLY_BUDGET_USD", "20"))  # all AEO spend per calendar month
+AEO_EST_PER_ANSWER_USD = float(env("KYU_AEO_EST_PER_ANSWER_USD", "0.08"))  # used until real costs are logged
 AEO_MAX_PROMPTS = int(env("KYU_AEO_MAX_PROMPTS", "25"))
 VISION_MAX_POSTS = int(env("KYU_VISION_MAX_POSTS", "30"))
 RUN_COST_CAP_USD = float(env("KYU_RUN_COST_CAP_USD", "5"))
 SERP_MAX_QUERIES = int(env("KYU_SERP_MAX_QUERIES", "5"))
 
 # Jobs
-WEEKLY_REFRESH = env("KYU_WEEKLY_REFRESH", "1") == "1"
+WEEKLY_REFRESH = env("KYU_WEEKLY_REFRESH", "1") == "1"  # background thread locally; Vercel Cron on Vercel
 SHARE_LINK_DAYS = int(env("KYU_SHARE_LINK_DAYS", "14"))
 
 # Claude Opus 5.5 list prices, USD per 1M tokens (for the per-run cost log)

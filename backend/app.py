@@ -15,13 +15,24 @@ from pydantic import BaseModel
 from . import collectors, config, db, jobs
 
 app = FastAPI(title="KYU Audit for Jewellery Brands")
+
+
+@app.middleware("http")
+async def no_stale_assets(request, call_next):
+    """Make browsers re-check the page and its scripts each load (cheap 304s), so updates show up at once."""
+    if request.url.path.startswith("/api/"):
+        db.ensure()  # serverless instances may skip the startup event; this is a no-op once done
+    resp = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
 signer = URLSafeTimedSerializer(config.SECRET_KEY, salt="kyu-session")
 WEB = config.ROOT / "web"
 
 
 @app.on_event("startup")
 def startup() -> None:
-    db.init()
+    db.ensure()
     jobs.start_scheduler()
 
 
@@ -52,7 +63,7 @@ class Login(BaseModel):
 def login(body: Login, response: Response):
     if not config.ADMIN_PASSWORD or not secrets.compare_digest(body.password, config.ADMIN_PASSWORD):
         raise HTTPException(401, "Wrong password")
-    response.set_cookie("kyu_session", signer.dumps("admin"), httponly=True, samesite="lax", max_age=7 * 86400)
+    response.set_cookie("kyu_session", signer.dumps("admin"), httponly=True, samesite="lax", secure=config.ON_VERCEL, max_age=7 * 86400)
     return {"ok": True}
 
 
@@ -292,7 +303,7 @@ def add_competitor(bid: str, body: CompetitorIn):
     if dist is None and cs and s and cs["lat"] and s["lat"]:
         dist = collectors.haversine_km(cs["lat"], cs["lng"], s["lat"], s["lng"])
     db.x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
-            ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=COALESCE(excluded.distance_km, distance_km)""",
+            ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=COALESCE(excluded.distance_km, competitor_links.distance_km)""",
          (bid, cid, dist, "places" if body.place_id else "manual"))
     return {"id": cid}
 
@@ -322,6 +333,45 @@ def refresh(bid: str, force: bool = False, steps: str = ""):
         raise HTTPException(429, why)
     try:
         run_id = jobs.start_refresh(bid, [s for s in steps.split(",") if s] or None)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+    return {"run_id": run_id}
+
+
+@app.get("/api/cron")
+def cron(request: Request):
+    """Vercel Cron (daily): refresh one client jeweller whose last full refresh is over a week old.
+    AEO inside it still only runs when due and within the monthly budget."""
+    if not config.CRON_SECRET or not secrets.compare_digest(request.headers.get("authorization", ""), f"Bearer {config.CRON_SECRET}"):
+        raise HTTPException(401, "Unauthorized")
+    bid = jobs.due_client()
+    if not bid:
+        return {"refreshed": None}
+    try:
+        run_id = jobs.start_refresh(bid)
+    except RuntimeError as e:
+        return {"refreshed": None, "note": str(e)}
+    return {"refreshed": bid, "run_id": run_id}
+
+
+@app.get("/api/brands/{bid}/aeo", dependencies=[Depends(admin)])
+def aeo_status(bid: str, fresh: bool = False):
+    if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
+        raise HTTPException(404, "Client jeweller not found")
+    return jobs.aeo_estimate(bid, fresh)
+
+
+@app.post("/api/brands/{bid}/aeo", dependencies=[Depends(admin)])
+def aeo_run(bid: str, fresh: bool = False):
+    """Run only the AEO step now (on demand). Saved answers are reused unless fresh=true."""
+    est = aeo_status(bid, fresh)
+    if not est["configured"]:
+        raise HTTPException(400, "ANTHROPIC_API_KEY is not set")
+    if not est["fits_budget"]:
+        raise HTTPException(429, f"Monthly AEO budget: ${est['month_spent_usd']:.2f} of ${est['month_budget_usd']:.2f} spent; "
+                                 f"this run needs about ${est['est_usd']:.2f}")
+    try:
+        run_id = jobs.start_refresh(bid, ["aeo"], kind="aeo", fresh=fresh)
     except RuntimeError as e:
         raise HTTPException(409, str(e))
     return {"run_id": run_id}

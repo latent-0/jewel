@@ -27,7 +27,7 @@ async function api(path, opts = {}) {
   if (!res.ok) throw new Error(data.detail ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : res.statusText);
   return data;
 }
-function errorView(e) { $app.innerHTML = `<div class="banner warn"><b>Something went wrong.</b> ${esc(e.message)}</div>`; }
+function errorView(e) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p><b>That did not load.</b> ${esc(e.message)}</p></div>`; }
 
 // ---------- data preparation ----------
 function normalize(b, fill) {
@@ -74,12 +74,12 @@ function val(b, key, text) {
   const k = srcKey(key);
   const v = key === "score" || key === "address" || key === "totalPosts" ? 0 : metric(b, key);
   if (v == null) return `<span class="na" title="${esc(`Data unavailable · needs ${SOURCE_HINT[k] || "a connector"}`)}">—</span>`;
-  if (key === "score") return `<span data-src title="Computed by the KYU scoring engine from the metrics in this view">${text}</span>`;
+  if (key === "score") return `<span class="calc" title="Computed by the KYU scoring engine from the metrics in this view">${text}</span>`;
   if (b.illus.has(k)) return `<span data-src title="${esc(`Illustrative data · will come from ${SOURCE_HINT[k] || "the KYU pipeline"}`)}">${text}</span>`;
   const s = b.src[k];
   return `<span data-src class="real" title="${esc(s ? `Source: ${s.src} · Captured ${s.date}` : "Live data")}">${text}</span>`;
 }
-const illusBadge = `<span class="badge-illus" title="Some numbers in this panel are sample values, not real data">Includes illustrative data</span>`;
+const illusBadge = `<span class="badge-illus" title="Some numbers here are sample values, not real data">Illustrative</span>`;
 const liveBadge = `<span class="badge-real">Live</span>`;
 const panelBadge = (set, keys) => (set.some((b) => keys.some((k) => isIllus(b, k))) ? illusBadge : liveBadge);
 
@@ -195,45 +195,57 @@ function biggestGaps(ctx, n = 3) {
   }).filter((g) => g && g.gap < 0).sort((a, b) => a.gap - b.gap).slice(0, n);
 }
 
+// ---------- layout pieces ----------
+const sec = (n, title, deck, body) => `<section class="sec"><div class="sec-h"><span class="sec-n">${n}</span><h2>${title}</h2>${deck ? `<p>${deck}</p>` : ""}</div><div class="sec-b">${body}</div></section>`;
+const blk = (title, body) => `<div class="blk"><h3>${title}</h3>${body}</div>`;
+const extUrl = (u) => (u.startsWith("http") ? u : "https://" + u);
+const igUrl = (h) => `https://www.instagram.com/${encodeURIComponent(h.replace(/^@/, ""))}/`;
+const two = (n) => String(n).padStart(2, "0");
+
+function hallmark(score, sub, label = "Digital presence") {
+  return `<div class="hallmark"><span class="hm-k">${label}</span><span class="hm-v">${score ?? "—"}</span><span class="hm-s">/100</span>${sub ? `<span class="hm-d">${sub}</span>` : ""}</div>`;
+}
+
 // ---------- charts ----------
-function radarSVG(ctx) {
-  const axes = ["seo", "aeo", "social", "content"], size = 260, c = size / 2, R = 95;
-  const pt = (i, v) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / axes.length; return [c + Math.cos(a) * R * v / 100, c + Math.sin(a) * R * v / 100]; };
-  const poly = (vals) => vals.map((v, i) => pt(i, v ?? 0).join(",")).join(" ");
-  const cs = ctx.scores[ctx.client.id];
-  const mk = axes.map((a) => median(ctx.comps.map((b) => ctx.scores[b.id][a])) ?? 0);
-  let g = "";
-  [25, 50, 75, 100].forEach((r) => (g += `<polygon points="${poly(axes.map(() => r))}" fill="none" stroke="#e6dfcf"/>`));
-  axes.forEach((a, i) => {
-    const [x, y] = pt(i, 100), [lx, ly] = pt(i, 122);
-    g += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#e6dfcf"/><text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="11.5" fill="#1a2238" font-weight="600">${PILLAR_LABEL[a]}</text>`;
-  });
-  if (ctx.comps.length) g += `<polygon points="${poly(mk)}" fill="rgba(11,27,63,.12)" stroke="#0b1b3f" stroke-width="2"/>`;
-  g += `<polygon points="${poly(axes.map((a) => cs[a]))}" fill="rgba(201,151,74,.25)" stroke="#c9974a" stroke-width="2.5"/>`;
-  return `<svg viewBox="-20 -10 ${size + 40} ${size + 20}" width="100%" style="max-height:290px">${g}</svg>
-    <div class="legend" style="justify-content:center"><span><i style="background:#c9974a"></i>${esc(ctx.client.name)}</span><span><i style="background:#0b1b3f"></i>Local median</span></div>`;
+// Where the client sits inside the local set on each pillar: every competitor is a tick, the median a bar, the client a dot.
+function pillarPlot(ctx) {
+  const s = ctx.scores[ctx.client.id];
+  const rows = ["seo", "aeo", "social", "content"].map((p) => {
+    const others = ctx.comps.map((b) => ctx.scores[b.id][p]).filter((v) => v != null);
+    const med = median(others), v = s[p];
+    return `<div class="plot-row"><div class="plot-l">${PILLAR_LABEL[p]}</div>
+      <div class="plot-t">${others.map((o) => `<i class="tick" style="left:${o}%"></i>`).join("")}
+        ${med != null ? `<i class="tick med" style="left:${med}%" title="Local median ${Math.round(med)}"></i>` : ""}
+        ${v != null ? `<b class="dot" style="left:${v}%" title="${esc(ctx.client.name)}: ${v}"></b>` : ""}</div>
+      <div class="plot-v">${v ?? "—"}</div></div>`;
+  }).join("");
+  return `${rows}<div class="plot-axis"><span></span><div><span>0</span><span>50</span><span>100</span></div><span></span></div>
+    <div class="legend"><span><b class="dot sm"></b>${esc(ctx.client.name)}</span><span><i class="tick med sm"></i>Local median</span><span><i class="tick sm"></i>Each competitor</span></div>`;
 }
 
 function seasonSVG(trend) {
   const series = trend.series.map((s) => ({ m: new Date(s.month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short" }), v: s.value })).slice(0, 12);
-  const W = 560, H = 200, pad = 26, bw = (W - pad * 2) / Math.max(1, series.length), max = Math.max(1.8, ...series.map((s) => s.v + 0.1));
+  const W = 560, H = 210, padX = 4, padB = 26, padT = 18, bw = (W - padX * 2) / Math.max(1, series.length), max = Math.max(1.8, ...series.map((s) => s.v + 0.1));
+  const yOf = (v) => H - padB - (v / max) * (H - padB - padT);
   let g = "";
-  const y1 = H - pad - (1 / max) * (H - pad * 2);
   series.forEach((s, i) => {
-    const h = (s.v / max) * (H - pad * 2), x = pad + i * bw + 4, y = H - pad - h;
-    const fill = s.v >= 1.3 ? "#c9974a" : s.v >= 1 ? "#e8d3ad" : "#efe7d6";
-    g += `<rect x="${x}" y="${y}" width="${bw - 8}" height="${h}" rx="3" fill="${fill}"><title>${s.m}: index ${s.v.toFixed(2)}</title></rect>
-      <text x="${x + (bw - 8) / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#6b7285">${s.m}</text>
-      <text x="${x + (bw - 8) / 2}" y="${y - 4}" text-anchor="middle" font-size="9.5" fill="#1a2238">${s.v.toFixed(2)}</text>`;
+    const x = padX + i * bw + 3, w = bw - 6, y = yOf(s.v);
+    const fill = s.v >= 1.3 ? "#b8321e" : s.v >= 1 ? "#4a453d" : "#cfc9bc";
+    g += `<rect x="${x}" y="${y}" width="${w}" height="${H - padB - y}" fill="${fill}"><title>${s.m}: index ${s.v.toFixed(2)}</title></rect>
+      <text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#857e72" font-family="IBM Plex Mono, monospace">${s.m.toUpperCase()}</text>
+      <text x="${x + w / 2}" y="${y - 5}" text-anchor="middle" font-size="10" fill="#16130f" font-family="IBM Plex Mono, monospace">${s.v.toFixed(2)}</text>`;
   });
-  g += `<line x1="${pad}" x2="${W - pad}" y1="${y1}" y2="${y1}" stroke="#0b1b3f" stroke-dasharray="4 3"/><text x="${W - pad}" y="${y1 - 4}" text-anchor="end" font-size="10" fill="#0b1b3f">1.0 = normal</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+  const y1 = yOf(1);
+  g += `<line x1="0" x2="${W}" y1="${y1}" y2="${y1}" stroke="#16130f" stroke-dasharray="2 3"/>
+    <line x1="0" x2="${W}" y1="${H - padB}" y2="${H - padB}" stroke="#16130f"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Demand index by month">${g}</svg>
+    <div class="legend"><span><i class="sw" style="background:#b8321e"></i>Peak (1.3 and above)</span><span><i class="sw" style="background:#4a453d"></i>Above normal</span><span><i class="sw" style="background:#cfc9bc"></i>Below normal</span><span><i class="sw" style="border-top:1px dashed #16130f;height:0;vertical-align:3px"></i>1.0, a normal month</span></div>`;
 }
 
 function igGrid(b) {
   const tiles = b.mRaw?.gridTiles;
   if (tiles?.length) {
-    return `<div class="ig">${tiles.map((t) => `<a href="${esc(t.permalink || "#")}" target="_blank" rel="noopener" title="${esc(CT_LABEL[t.shoot_type] || t.shoot_type)}${t.synthetic ? " · likely synthetic" : ""}" style="background:${CT_COLORS[t.shoot_type] || "#999"}">
+    return `<div class="ig">${tiles.map((t) => `<a href="${esc(t.permalink || "#")}" target="_blank" rel="noopener" title="${esc(CT_LABEL[t.shoot_type] || t.shoot_type)}${t.synthetic ? " · likely synthetic" : ""}" style="background:${CT_COLORS[t.shoot_type] || "#857e72"}">
       ${t.img ? `<img src="${esc(t.img)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="this.remove()">` : ""}<span>${t.video ? "▶ " : ""}${esc((CT_LABEL[t.shoot_type] || t.shoot_type).split(" ")[0])}</span></a>`).join("")}</div>`;
   }
   const r = rng(hashStr(b.name + "grid"));
@@ -243,21 +255,21 @@ function igGrid(b) {
     let x = r(), pick = entries[0][0];
     for (const [k, v] of entries) { pick = k; if ((x -= v) <= 0) break; }
     const reel = r() < (b.m.formatMix?.reel || 0);
-    out += `<div style="background:${CT_COLORS[pick]};opacity:${0.72 + r() * 0.28}" title="${CT_LABEL[pick]}${reel ? " · reel" : ""}"><span>${reel ? "▶ " : ""}${CT_LABEL[pick].split(" ")[0]}</span></div>`;
+    out += `<div style="background:${CT_COLORS[pick]};opacity:${0.78 + r() * 0.22}" title="${CT_LABEL[pick]}${reel ? " · reel" : ""}"><span>${reel ? "▶ " : ""}${CT_LABEL[pick].split(" ")[0]}</span></div>`;
   }
   return `<div class="ig">${out}</div>`;
 }
 
-// ---------- shared filter bar ----------
+// ---------- controls ----------
 function filterBar(client, mode, data) {
   const live = METRIC_KEYS.filter((k) => !client.illus.has(k) && client.m[k] != null).length;
-  return `<div class="filterbar no-print">
-    <div class="title">${esc(client.name)}<small>${esc([client.locality, client.city].filter(Boolean).join(", "))}</small></div>
-    <label class="pill">Radius <select id="radius">${[3, 5, 10, 15, 25].map((r) => `<option value="${r}" ${r === state.radius ? "selected" : ""}>${r} km</option>`).join("")}</select></label>
-    <div class="seg" id="period"><button data-p="3" class="${state.period === 3 ? "on" : ""}">Last 3 mo</button><button data-p="6" class="${state.period === 6 ? "on" : ""}">Last 6 mo</button></div>
-    <label class="toggle"><input type="checkbox" id="anon" ${state.anon ? "checked" : ""}/> Anonymise</label>
-    ${data.share ? "" : `<label class="toggle" title="Fill metrics that have no live data yet with clearly labelled sample values"><input type="checkbox" id="fill" ${state.fill ? "checked" : ""}/> Fill gaps (${live}/${METRIC_KEYS.length} live)</label>`}
-    ${mode === "audit" ? `<button class="btn-gold" id="pitchbtn">Pitch mode</button>` : data.share || data.preview ? "" : `<button class="btn-gold" id="backbtn">Full dashboard</button>`}
+  return `<div class="controls no-print">
+    <label class="ctl"><span class="ctl-k">Radius</span><select id="radius">${[3, 5, 10, 15, 25].map((r) => `<option value="${r}" ${r === state.radius ? "selected" : ""}>${r} km</option>`).join("")}</select></label>
+    <div class="ctl"><span class="ctl-k">Window</span><div class="seg" id="period"><button data-p="3" class="${state.period === 3 ? "on" : ""}">3 months</button><button data-p="6" class="${state.period === 6 ? "on" : ""}">6 months</button></div></div>
+    <label class="ctl chk"><input type="checkbox" id="anon" ${state.anon ? "checked" : ""}/> Anonymise rivals</label>
+    ${data.share ? "" : `<label class="ctl chk" title="Fill metrics that have no live data yet with clearly labelled sample values"><input type="checkbox" id="fill" ${state.fill ? "checked" : ""}/> Fill gaps <span class="muted">${live} of ${METRIC_KEYS.length} live</span></label>`}
+    <span class="spacer"></span>
+    ${mode === "audit" ? `<button class="btn primary" id="pitchbtn">Pitch view</button>` : data.share || data.preview ? "" : `<button class="btn" id="backbtn">Full audit</button>`}
   </div>`;
 }
 function bindFilters(rerender, client, data) {
@@ -271,34 +283,42 @@ function bindFilters(rerender, client, data) {
 }
 
 // ---------- home / search ----------
+const COVERS = [
+  ["Standing", "One score out of 100, read against the jewellers around the store."],
+  ["The local field", "Every jeweller inside the radius, side by side, with handles and activity."],
+  ["Cadence and content", "Twenty-six weeks of posting, shoot styles, and how the grid reads."],
+  ["Search and AI answers", "Google profile, local rank, and which jewellers AI names first."],
+  ["The season ahead", "Festival and wedding demand, with the date content has to start."],
+];
 async function viewHome() {
   $app.innerHTML = `
-  <section class="hero">
-    <div class="eyebrow">KYU Audit for Jewellery Brands</div>
-    <h1>Type any jeweller.<br>See everything about them online.</h1>
-    <p>SEO, AI-answer visibility, Instagram, content style and the season ahead, benchmarked against jewellers in the same locality, built to turn digital activity into store footfall.</p>
-    <div class="search">
-      <span class="icon">⌕</span>
-      <input id="q" autocomplete="off" placeholder="Search a jeweller, e.g. PKB Jewellers or @pkbjewellers" />
-      <button id="go">Search</button>
-      <div class="suggest" id="sug" hidden></div>
+  <section class="home">
+    <div>
+      <p class="kicker">KYU Audit &nbsp;/&nbsp; jewellery brands</p>
+      <h1>Assay any jeweller's <em>presence</em> online.</h1>
+      <p class="lede">Google, AI answers and Instagram, measured against the jewellers in the same locality and read as one question: is it bringing people to the counter?</p>
+      <div class="search">
+        <label for="q" class="sr">Search a jeweller</label>
+        <input id="q" autocomplete="off" spellcheck="false" placeholder="PKB Jewellers, or @pkbjewellers" />
+        <button id="go" class="btn primary">Search</button>
+        <div class="suggest" id="sug" hidden></div>
+      </div>
     </div>
-    <div class="chips" id="chips"></div>
-    <div class="features">
-      <div class="feature"><b>Digital presence score</b><span>SEO, AEO and social, scored against the local competitor set.</span></div>
-      <div class="feature"><b>Local benchmark</b><span>Followers, handles and 3–6 months of activity for every jeweller in the radius.</span></div>
-      <div class="feature"><b>Content & season</b><span>Shoot quality, AI content, grid style, and a 12-month festive and wedding forecast.</span></div>
-      <div class="feature"><b>Pitch mode</b><span>A clean, anonymisable view with PDF export and expiring share links.</span></div>
-    </div>
+    <aside class="home-r" id="homer"></aside>
   </section>`;
-  const q = document.getElementById("q"), sug = document.getElementById("sug");
+  const right = document.getElementById("homer");
+  const coversHTML = `<p class="kicker">What an assay covers</p><ol class="covers">${COVERS.map(([t, d], i) => `<li><span class="n">${two(i + 1)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("")}</ol>`;
   if (!state.me.admin) {
-    document.getElementById("chips").innerHTML = `<a class="chip" href="#/login">Log in to search the KYU index</a>`;
+    right.innerHTML = coversHTML + `<a class="btn" href="#/login">Log in to search the index</a>`;
   } else {
+    right.innerHTML = `<p class="kicker">In the index</p><div class="idx">Loading…</div>`;
     api("/brands?clients_only=true").then((list) => {
-      document.getElementById("chips").innerHTML = list.slice(0, 6).map((b) => `<a class="chip" href="#/audit/${esc(b.id)}">${esc(b.name)}${b.locality ? " · " + esc(b.locality) : ""}</a>`).join("");
-    }).catch(() => {});
+      right.querySelector(".idx").innerHTML = list.slice(0, 7).map((b) => `<a href="#/audit/${esc(b.id)}"><b>${esc(b.name)}</b><span class="go">Open →</span>
+        <small>${esc([b.locality, b.city].filter(Boolean).join(", ") || "No store yet")}${b.last_run ? " · refreshed " + fmtTime(b.last_run.started_at) : " · not refreshed"}</small></a>`).join("") || `<p class="hint">Nothing yet. Search a name to add the first jeweller.</p>`;
+      right.insertAdjacentHTML("beforeend", `<a class="btn quiet" href="#/admin/new">Add a jeweller</a>`);
+    }).catch(() => (right.innerHTML = coversHTML));
   }
+  const q = document.getElementById("q"), sug = document.getElementById("sug");
   let seq = 0;
   const render = async () => {
     const t = q.value.trim();
@@ -307,21 +327,24 @@ async function viewHome() {
     const hits = state.me.admin ? await api("/brands?q=" + encodeURIComponent(t)).catch(() => []) : [];
     if (my !== seq) return;
     sug.innerHTML = hits.slice(0, 6).map((b) => `<div data-go="#/audit/${esc(b.id)}">${esc(b.name)} <small>${esc(b.handle || "")}${b.locality ? " · " + esc(b.locality) : ""}${b.is_client ? "" : " · competitor"}</small></div>`).join("") +
-      (state.me.admin ? `<div data-go="#/admin/new?name=${encodeURIComponent(t)}">Add “${esc(t)}” to the index <small>admin · pulls real data</small></div>` : "") +
-      `<div data-go="#/preview/${encodeURIComponent(t)}">Preview “${esc(t)}” with illustrative data <small>nothing saved</small></div>`;
+      (state.me.admin ? `<div data-go="#/admin/new?name=${encodeURIComponent(t)}">Add “${esc(t)}” to the index <small>pulls real data</small></div>` : "") +
+      `<div data-go="#/preview/${encodeURIComponent(t)}">Preview “${esc(t)}” <small>sample data · nothing saved</small></div>`;
     sug.hidden = false;
   };
   q.addEventListener("input", render);
-  q.addEventListener("keydown", (e) => { if (e.key === "Enter") { const first = sug.querySelector("[data-go]"); if (first) location.hash = first.dataset.go; } });
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") return (sug.hidden = true);
+    if (e.key === "Enter") { const first = sug.querySelector("[data-go]"); if (first) location.hash = first.dataset.go; else render(); }
+  });
   document.getElementById("go").onclick = render;
   sug.addEventListener("click", (e) => { const d = e.target.closest("[data-go]"); if (d) location.hash = d.dataset.go; });
   q.focus();
 }
 
-// ---------- dashboard ----------
+// ---------- audit sections ----------
 function benchmarkTable(ctx) {
-  const cols = [["name", "Jeweller"], ["handle", "IG handle"], ["distanceKm", "Dist"], ["followers", "Followers"], ["posts", `Posts ${state.period}m`],
-    ["postsPerWeek", "Posts/wk"], ["engagement", "Eng %"], ["gbpRating", "GBP ★"], ["gbpReviews", "Reviews"], ["aeoShare", "AEO SoV"], ["score", "Score"]];
+  const cols = [["name", "Jeweller"], ["handle", "Instagram"], ["distanceKm", "Dist."], ["followers", "Followers"], ["posts", `Posts, ${state.period} mo`],
+    ["postsPerWeek", "Per week"], ["engagement", "Eng."], ["gbpRating", "Rating"], ["gbpReviews", "Reviews"], ["aeoShare", "AI share"], ["score", "Score"]];
   const getV = (b, k) => (k === "score" ? ctx.scores[b.id].score : k === "name" ? ctx.label(b) : k === "handle" ? ctx.handle(b) || "" : k === "distanceKm" ? b.distanceKm : metric(b, k));
   const rows = [...ctx.set].sort((a, b) => {
     const x = getV(a, state.sortKey), y = getV(b, state.sortKey);
@@ -336,8 +359,8 @@ function benchmarkTable(ctx) {
   const cell = (b, k) => {
     const v = getV(b, k);
     switch (k) {
-      case "name": return `${esc(v)}${b === ctx.client ? ' <span class="badge-real">Client</span>' : b.is_sample ? ' <span class="badge-illus">Placeholder</span>' : ""}`;
-      case "handle": return !v ? "—" : b.is_sample ? esc(v) : `<a href="https://www.instagram.com/${esc(v.slice(1))}/" target="_blank" rel="noopener">${esc(v)}</a>`;
+      case "name": return `${esc(v)}${b.is_sample ? ' <span class="dot-illus" title="Placeholder jeweller, not a real competitor">●</span>' : ""}`;
+      case "handle": return !v ? "—" : b.is_sample ? esc(v) : `<a href="${igUrl(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
       case "distanceKm": return b === ctx.client ? "—" : v == null ? "?" : `${v} km`;
       case "followers": return val(b, k, fmt(v));
       case "engagement": return val(b, k, v?.toFixed(2) + "%");
@@ -355,7 +378,8 @@ function benchmarkTable(ctx) {
   };
   return `<div class="table-scroll"><table id="bench"><thead><tr>${cols.map(([k, l]) => `<th data-k="${k}" class="${state.sortKey === k ? "sorted" + (state.sortAsc ? " asc" : "") : ""}">${l}</th>`).join("")}</tr></thead>
   <tbody>${rows.map((b) => `<tr class="${b === ctx.client ? "client" : ""}">${cols.map(([k]) => `<td class="${cmp(b, k, getV(b, k))}">${cell(b, k)}</td>`).join("")}</tr>`).join("")}
-  <tr class="median-row">${cols.map(([k]) => `<td>${medCell(k)}</td>`).join("")}</tr></tbody></table></div>`;
+  <tr class="median-row">${cols.map(([k]) => `<td>${medCell(k)}</td>`).join("")}</tr></tbody></table></div>
+  ${ctx.comps.some((c) => c.is_sample) ? `<p class="hint"><span class="dot-illus">●</span> Placeholder jeweller, not a real competitor yet.</p>` : ""}`;
 }
 
 function heatStrip(ctx) {
@@ -365,34 +389,34 @@ function heatStrip(ctx) {
     const acts = b.m.activity.slice(-weeks);
     const cells = acts.map((n, i) => {
       const gap = n === 0 && (acts[i - 1] === 0 || acts[i + 1] === 0);
-      const bg = n === 0 ? "#f1ece0" : `rgba(201,151,74,${0.25 + Math.min(1, n / 7) * 0.75})`;
-      return `<div class="cell ${gap ? "gap" : ""}" style="background:${bg}" title="${n} posts · week ${i + 1} of ${weeks}${gap ? " · activity gap ≥14 days" : ""}"></div>`;
+      const bg = n === 0 ? "#e3ded2" : `rgba(22,19,15,${0.18 + Math.min(1, n / 7) * 0.82})`;
+      return `<div class="cell ${gap ? "gap" : ""}" style="background:${bg}" title="${n} posts · week ${i + 1} of ${weeks}${gap ? " · gap of 14+ days" : ""}"></div>`;
     }).join("");
     let gaps = 0; for (let i = 0; i < acts.length; i++) if (acts[i] === 0 && acts[i + 1] === 0 && acts[i - 1] !== 0) gaps++;
-    return `<div class="name" style="${b === ctx.client ? "font-weight:600" : ""}">${esc(ctx.label(b))}${b.illus.has("activity") ? ' <span class="dot-illus" title="Illustrative">●</span>' : ""}</div><div class="cells" style="grid-template-columns:repeat(${weeks},1fr)">${cells}</div><div class="${gaps ? "cell-bad" : "cell-good"}">${gaps ? gaps + " gap" + (gaps > 1 ? "s" : "") : "No gaps"}</div>`;
+    return `<div class="name" style="${b === ctx.client ? "font-weight:600" : ""}">${esc(ctx.label(b))}${b.illus.has("activity") ? ' <span class="dot-illus" title="Illustrative">●</span>' : ""}</div><div class="cells" style="grid-template-columns:repeat(${weeks},1fr)">${cells}</div><div class="g ${gaps ? "down" : "up"}">${gaps ? gaps + " gap" + (gaps > 1 ? "s" : "") : "steady"}</div>`;
   };
-  return `<div class="heat">${ctx.set.map(row).join("")}<div></div><div class="weeks"><span>${state.period} months ago</span><span>This week</span></div><div></div></div>
-  <div class="legend"><span><i style="background:#f1ece0"></i>No posts</span><span><i style="background:rgba(201,151,74,.5)"></i>1–3</span><span><i style="background:#c9974a"></i>6+</span><span><i style="outline:1.5px solid #c0503a"></i>Gap ≥14 days</span><span><span class="dot-illus">●</span> illustrative</span></div>`;
+  return `<div class="heat">${ctx.set.map(row).join("")}<div></div><div class="weeks"><span>${state.period} MONTHS AGO</span><span>THIS WEEK</span></div><div></div></div>
+  <div class="legend"><span><i class="sw" style="background:#e3ded2"></i>No posts</span><span><i class="sw" style="background:rgba(22,19,15,.45)"></i>1 to 3</span><span><i class="sw" style="background:#16130f"></i>6 or more</span><span><i class="sw" style="box-shadow:inset 0 -3px 0 #b8321e;background:#e3ded2"></i>Gap of 14+ days</span><span><span class="dot-illus">●</span> illustrative</span></div>`;
 }
 
 function contentMix(ctx) {
-  const bar = (b) => `<div class="name" style="font-size:12px;${b === ctx.client ? "font-weight:600" : ""}">${esc(ctx.label(b))}</div>` +
+  const bar = (b) => `<div class="name" style="${b === ctx.client ? "font-weight:600" : ""}">${esc(ctx.label(b))}</div>` +
     (b.m.contentMix ? `<div class="stack">${Object.entries(b.m.contentMix).map(([k, v]) => `<span style="width:${v * 100}%;background:${CT_COLORS[k]}" title="${CT_LABEL[k]}: ${pct(v)}${b.illus.has("contentMix") ? " (illustrative)" : ""}"></span>`).join("")}</div>` : `<div class="na-row">Not analysed yet</div>`);
   return `<div class="hbar">${ctx.set.map(bar).join("")}</div>
-    <div class="legend">${Object.keys(CT_COLORS).map((k) => `<span><i style="background:${CT_COLORS[k]}"></i>${CT_LABEL[k]}</span>`).join("")}</div>`;
+    <div class="legend">${Object.keys(CT_COLORS).map((k) => `<span><i class="sw" style="background:${CT_COLORS[k]}"></i>${CT_LABEL[k]}</span>`).join("")}</div>`;
 }
 
 function contentTable(ctx) {
   const rows = ctx.set.map((b) => `<tr class="${b === ctx.client ? "client" : ""}"><td>${esc(ctx.label(b))}</td>
-    <td>${val(b, "proShare", pct(metric(b, "proShare")))}</td><td>${val(b, "syntheticShare", pct(b.m.syntheticShare))} <small class="muted">likely</small></td>
+    <td>${val(b, "proShare", pct(metric(b, "proShare")))}</td><td>${val(b, "syntheticShare", pct(b.m.syntheticShare))}</td>
     <td>${val(b, "gridCohesion", b.m.gridCohesion)}</td><td>${b.m.formatMix ? val(b, "formatMix", `${pct(b.m.formatMix.reel)} / ${pct(b.m.formatMix.carousel)} / ${pct(b.m.formatMix.image)}`) : "—"}</td><td>${val(b, "ctaRate", pct(b.m.ctaRate))}</td></tr>`).join("");
-  return `<div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Pro shoots</th><th>Synthetic (AI)</th><th>Grid cohesion</th><th>Reel / Carousel / Image</th><th>Posts with CTA</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="hint" style="margin-top:8px">Synthetic share is a probabilistic flag (admins can override a post's label) and is never shown on client-facing pitch pages.</p>`;
+  return `<div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Pro shoots</th><th>Likely AI-made</th><th>Cohesion</th><th>Reel / carousel / image</th><th>With a call to action</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="hint">“Likely AI-made” is a probability flag that admins can override per post. It never appears on client-facing pitch pages.</p>`;
 }
 
 function whatWorks(ctx) {
   const set = ctx.set.filter((b) => b.m.contentMix && b.m.engagement != null);
-  if (set.length < 3) return `<p class="hint">Needs content tags and engagement for at least 3 brands.</p>`;
+  if (set.length < 3) return `<p class="hint">Needs content tags and engagement for at least 3 jewellers.</p>`;
   const types = Object.keys(CT_LABEL).map((k) => {
     const xs = set.map((b) => b.m.contentMix[k] || 0), ys = set.map((b) => b.m.engagement);
     const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
@@ -400,19 +424,19 @@ function whatWorks(ctx) {
     return { k, r: num / Math.sqrt(dx * dy || 1) };
   }).sort((a, b) => b.r - a.r);
   const top = ctx.client.m.topPosts;
-  return `<ol style="margin:0;padding-left:18px;font-size:13px">${types.slice(0, 3).map((t) => `<li><b>${CT_LABEL[t.k]}</b> correlates ${t.r > 0.2 ? "positively" : "weakly"} with engagement (r = ${t.r.toFixed(2)})</li>`).join("")}</ol>
-  <p class="hint" style="margin-top:8px">Indicative only: ${set.length} brands in the sample.</p>
-  ${top ? `<h4 style="margin:10px 0 4px;font-size:12.5px;color:#0b1b3f">${esc(ctx.client.name)} top posts</h4><ol style="margin:0;padding-left:18px;font-size:12.5px">${top.map((p) => `<li><a href="${esc(p.permalink)}" target="_blank" rel="noopener">${fmtDate(new Date(p.posted_at))}</a> · ${fmt(p.likes)} likes · ${fmt(p.comments)} comments</li>`).join("")}</ol>` : ""}`;
+  return `<ul class="works">${types.slice(0, 3).map((t) => `<li><b>${CT_LABEL[t.k]}</b> ${t.r > 0.2 ? "tracks with higher engagement" : "has little link to engagement"} here <span class="muted">(r = ${t.r.toFixed(2)})</span></li>`).join("")}</ul>
+  <p class="hint">Indicative only: ${set.length} jewellers in the sample.</p>
+  ${top ? `<h4 class="works">Best posts, ${esc(ctx.client.name)}</h4><ul class="works">${top.map((p) => `<li><a href="${esc(p.permalink)}" target="_blank" rel="noopener">${fmtDate(new Date(p.posted_at))}</a> · ${fmt(p.likes)} likes · ${fmt(p.comments)} comments</li>`).join("")}</ul>` : ""}`;
 }
 
 function websiteCard(c) {
   const checks = [["siteHttps", "HTTPS"], ["siteTitle", "Page title"], ["siteH1", "H1 heading"], ["siteMetaDescription", "Meta description"],
     ["siteSchemaLocal", "LocalBusiness schema"], ["siteSchemaProduct", "Product schema"], ["siteFaq", "FAQ schema"], ["siteSitemap", "Sitemap"]];
   const raw = c.mRaw || {};
-  if (raw.siteHealth == null) return `<p class="hint">Website not checked yet. Run a refresh (admin).</p>`;
+  if (raw.siteHealth == null) return `<p class="hint">Website not checked yet. Run a refresh from admin.</p>`;
   const s = c.src.siteHealth;
-  return `<div class="checks">${checks.map(([k, l]) => `<div class="${raw[k] ? "ok" : "bad"}">${raw[k] ? "✓" : "✕"} ${l}</div>`).join("")}</div>
-    <p class="hint" style="margin-top:8px">${raw.siteHealth}/100 · ${esc(s?.src || "")} · ${esc(s?.date || "")}${raw.pagespeed == null ? " · PageSpeed needs an API key" : ""}</p>`;
+  return `<div class="checks">${checks.map(([k, l]) => `<div class="${raw[k] ? "ok" : "bad"}"><span class="ck">${raw[k] ? "PASS" : "MISSING"}</span>${l}</div>`).join("")}</div>
+    <p class="hint">${raw.siteHealth}/100 · ${esc(s?.src || "")} · ${esc(s?.date || "")}${raw.pagespeed == null ? " · mobile speed needs a PageSpeed key" : ""}</p>`;
 }
 
 function peaksList(ctx, limit) {
@@ -420,30 +444,32 @@ function peaksList(ctx, limit) {
   const peaks = peaksFrom(ctx.data.season_events, limit);
   if (!peaks.length) return `<p class="hint">No upcoming events. Add them in Settings.</p>`;
   return peaks.map((p) => {
-    const startTxt = p.daysToStart < 0 ? `<span class="urgent">Content should have started ${-p.daysToStart} days ago: start now</span>`
-      : p.daysToStart <= 21 ? `<span class="urgent">Start content in ${p.daysToStart} days (${fmtDate(p.start)})</span>` : `Start content by ${fmtDate(p.start)} · ${p.lead_weeks} wks ahead`;
-    return `<div class="peak"><div class="top"><div><b>${esc(p.name)}</b><div class="when">${fmtDate(p.dateObj)}${p.end_date ? " – " + fmtDate(new Date(p.end_date + "T00:00:00")) : ""}${p.verified ? " · verified" : " · approx, verify"}</div></div><span class="lvl lvl-${esc(p.level.split(" ")[0])}">${esc(p.level)}</span></div>
-      <div class="start">${startTxt}</div><ul>${p.themes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-      ${ctx.client.m.festivePosts != null ? `<div class="when" style="margin-top:4px">Festive posts, last 6 months: ${esc(ctx.client.name)} ${val(ctx.client, "festivePosts", ctx.client.m.festivePosts)} · local median ${mFest == null ? "—" : Math.round(mFest)}</div>` : ""}</div>`;
+    const startTxt = p.daysToStart < 0 ? `<span class="urgent">Content should have started ${-p.daysToStart} days ago</span>`
+      : p.daysToStart <= 21 ? `<span class="urgent">Start content in ${p.daysToStart} days, by ${fmtDate(p.start)}</span>` : `Start content by ${fmtDate(p.start)}, ${p.lead_weeks} weeks ahead`;
+    return `<div class="peak"><div class="pk-d"><b>${p.dateObj.getDate()}</b><span>${p.dateObj.toLocaleDateString("en-IN", { month: "short", year: "2-digit" })}</span></div>
+      <div class="pk-b"><h4>${esc(p.name)} <span class="lvl lvl-${esc(p.level.split(" ")[0])}">${esc(p.level)} demand</span></h4>
+      <p class="pk-s">${startTxt}${p.verified ? "" : ` <span class="muted">· date approximate</span>`}</p>
+      ${p.themes.length ? `<p class="pk-t">${p.themes.map(esc).join(" · ")}</p>` : ""}
+      ${ctx.client.m.festivePosts != null ? `<p class="pk-t muted">Festive posts in 6 months: ${val(ctx.client, "festivePosts", ctx.client.m.festivePosts)} vs local median ${mFest == null ? "—" : Math.round(mFest)}</p>` : ""}</div></div>`;
   }).join("");
 }
 
 function funnel(ctx) {
   const c = ctx.client, f = c.m.funnel;
-  const stages = [["Reach", f.reach, "Impressions + profile visits · Instagram Insights (client must connect)"], ["Engaged", f.engaged, "Likes, comments, saves, shares"],
-    ["Intent actions", f.intent, "Calls, directions, website clicks · GBP Performance (client must grant access)"],
-    ["Store visits", f.visits, c.walkins ? `Store entry for week of ${c.walkins.week_start} (real)` : "Weekly walk-ins · enter below"]];
+  const stages = [["Reach", f.reach, "Impressions and profile visits · Instagram Insights (client must connect)"], ["Engaged", f.engaged, "Likes, comments, saves, shares"],
+    ["Intent", f.intent, "Calls, directions, website clicks · Google profile performance (client must grant access)"],
+    ["Store visits", f.visits, c.walkins ? `Walk-ins entered for the week of ${c.walkins.week_start}` : "Weekly walk-ins · enter below"]];
   const max = Math.log10(Math.max(10, f.reach));
   const monday = new Date(TODAY); monday.setDate(TODAY.getDate() - ((TODAY.getDay() + 6) % 7));
-  return `<div class="funnel">${stages.map(([l, v, s], i) => `<div class="stage"><div class="bar" style="width:${Math.max(28, (Math.log10(Math.max(v, 1)) / max) * 100)}%;${i === 3 ? "background:#c9974a;color:#0b1b3f" : ""}">${l}: ${fmt(v)}</div><small>${s}</small></div>`).join("")}</div>
-  ${ctx.data.share || ctx.data.preview || !state.me.admin ? "" : `<div class="walkin no-print"><input id="wk" type="date" value="${monday.toISOString().slice(0, 10)}"/><input id="walkins" type="number" min="0" placeholder="Walk-ins that week"/><button class="btn-ghost" id="savewalk">Save</button></div>`}
-  <p class="hint" style="margin-top:8px">Reach and intent are illustrative until the jeweller connects Instagram Insights and Google Business Profile. Store visits are real once entered.</p>`;
+  return `<div class="funnel">${stages.map(([l, v, s], i) => `<div class="stage ${i === 3 ? "last" : ""}"><div class="r1"><span>${l}</span><b>${fmt(v)}</b></div><div class="bar" style="width:${Math.max(6, (Math.log10(Math.max(v, 1)) / max) * 100)}%"></div><small>${s}</small></div>`).join("")}</div>
+  ${ctx.data.share || ctx.data.preview || !state.me.admin ? "" : `<div class="walkin no-print"><input id="wk" type="date" value="${monday.toISOString().slice(0, 10)}" aria-label="Week starting"/><input id="walkins" type="number" min="0" placeholder="Walk-ins that week"/><button class="btn sm" id="savewalk">Save</button></div>`}
+  <p class="hint">Reach and intent stay illustrative until the jeweller connects Instagram Insights and Google Business Profile. Store visits are real once entered.</p>`;
 }
 
 function runBadge(run) {
-  if (!run) return `<span class="hint" style="margin:0">Never refreshed</span>`;
+  if (!run) return `<span class="muted">Never refreshed</span>`;
   const cls = run.status === "done" ? "ok" : run.status === "running" ? "run" : "bad";
-  return `<span class="runstat ${cls}">${esc(run.status)}</span> <span class="hint" style="margin:0">last refresh ${fmtTime(run.started_at)}${run.cost_usd ? ` · $${run.cost_usd.toFixed(2)}` : ""}</span>`;
+  return `<span>Last refresh ${fmtTime(run.started_at)} <span class="runstat ${cls}">${esc(run.status)}</span>${run.cost_usd ? ` <span class="muted">$${run.cost_usd.toFixed(2)}</span>` : ""}</span>`;
 }
 
 async function viewAudit(id, preview = false) {
@@ -462,85 +488,81 @@ async function viewAudit(id, preview = false) {
     const topComp = [...ctx.comps].sort((a, b) => (ctx.scores[b.id].social ?? -1) - (ctx.scores[a.id].social ?? -1))[0];
     const samples = ctx.comps.filter((c) => c.is_sample).length;
     const notConfigured = payload.connectors ? Object.entries(payload.connectors).filter(([, v]) => !v.configured).map(([k]) => k) : [];
+    const delta = s.score == null || medScore == null ? "Needs more data" : `<span class="${s.score >= medScore ? "up" : "down"}">${s.score >= medScore ? "+" : "−"}${Math.abs(s.score - Math.round(medScore))}</span> vs local median ${Math.round(medScore)}`;
+    const meta = [client.store?.address ? esc(client.store.address) : esc([client.locality, client.city].filter(Boolean).join(", ")),
+      client.handle ? `<a href="${igUrl(client.handle)}" target="_blank" rel="noopener">${esc(client.handle)}</a>` : "",
+      client.website ? `<a href="${esc(extUrl(client.website))}" target="_blank" rel="noopener">${esc(client.website.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : "",
+      client.since ? `Since ${client.since}` : ""].filter(Boolean).map((x) => `<span>${x}</span>`).join("");
     $app.innerHTML = `
       ${filterBar(client, "audit", data)}
-      ${data.preview ? `<div class="banner warn"><b>${esc(client.name)} is not in the KYU index.</b> This preview is entirely illustrative and nothing is saved. ${state.me.admin ? `<a href="#/admin/new?name=${encodeURIComponent(client.name)}">Add it to the index</a> to pull real data.` : "Log in to add it."}</div>`
-        : `<div class="banner">Hover any number for its source and capture date. A solid green underline means live data; a dotted underline means ${state.fill ? "<b>illustrative data</b> filling a gap" : "illustrative"}; a dash means the data isn't available yet.
-          ${samples ? `<br/><b>${samples} competitor${samples > 1 ? "s are" : " is a"} placeholder${samples > 1 ? "s" : ""}.</b> ${state.me.admin ? `<a href="#/admin/brand/${esc(client.id)}">Confirm the real local set</a>.` : ""}` : ""}
-          ${notConfigured.length && state.me.admin ? `<br/>Not connected yet: ${notConfigured.join(", ")}. <a href="#/admin">Connector status</a>.` : ""}</div>`}
-      <div class="brandcard">
-        <div class="avatar">${initials(client.name)}</div>
-        <div style="flex:1">
-          <h2>${esc(client.full_name || client.name)}</h2>
-          <div class="meta">${client.store?.address ? esc(client.store.address) + " · " : esc(client.locality) + " · "}
-            ${client.handle ? `<a href="https://www.instagram.com/${esc(client.handle.slice(1))}/" target="_blank" rel="noopener">${esc(client.handle)}</a>` : ""}
-            ${client.website ? ` · <a href="${esc(client.website.startsWith("http") ? client.website : "https://" + client.website)}" target="_blank" rel="noopener">${esc(client.website.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : ""}
-            ${client.since ? ` · Since ${client.since}` : ""}</div>
-          ${client.categories?.length ? `<div class="tags">${client.categories.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}
+      ${data.preview ? `<div class="note warn"><p><b>${esc(client.name)} is not in the KYU index.</b> Everything below is sample data and nothing is saved. ${state.me.admin ? `<a href="#/admin/new?name=${encodeURIComponent(client.name)}">Add it to the index</a> to pull real numbers.` : "Log in to add it."}</p></div>`
+        : `<div class="note"><p>Hover any number for its source and capture date. Solid green underline: live data. Dotted ochre underline: ${state.fill ? "<b>illustrative</b>, filling a gap" : "illustrative"}. A dash: not available yet.</p>
+          ${samples ? `<p><b>${samples} of the competitors ${samples > 1 ? "are placeholders" : "is a placeholder"}.</b> ${state.me.admin ? `<a href="#/admin/brand/${esc(client.id)}">Confirm the real local set</a>.` : ""}</p>` : ""}
+          ${notConfigured.length && state.me.admin ? `<p>Not connected yet: ${notConfigured.join(", ")}. <a href="#/admin">Data sources</a>.</p>` : ""}</div>`}
+      <header class="mast">
+        <div>
+          <p class="kicker">${esc([client.locality, client.city].filter(Boolean).join(", ") || "Jeweller")} &nbsp;/&nbsp; ${ctx.scope}</p>
+          <h1>${esc(client.full_name || client.name)}</h1>
+          <p class="mast-meta">${meta}</p>
+          ${client.categories?.length ? `<p class="mast-cats">${client.categories.map(esc).join(", ")}</p>` : ""}
         </div>
-        <div style="text-align:right;font-size:12px;color:#6b7285">${ctx.scope}<br/>
-          ${client.m.followers != null ? `${val(client, "followers", fmt(client.m.followers))} followers` : ""}${client.mRaw?.totalPosts ? ` · ${fmt(client.mRaw.totalPosts)} posts` : ""}
-          ${data.preview ? "" : `<br/>${runBadge(payload.last_run)}${state.me.admin ? `<br/><button class="btn-ghost sm no-print" id="refresh">Refresh data</button> <a class="btn-ghost sm no-print" href="#/admin/brand/${esc(client.id)}">Manage</a>` : ""}`}</div>
+        ${s.score == null ? hallmark(null, delta) : hallmark(`<span class="calc" title="Computed by the KYU scoring engine from the metrics in this view">${s.score}</span>`, delta)}
+      </header>
+      <div class="strip">
+        <div class="fig"><div class="fig-k">Local search rank</div><div class="fig-v">${localRank ? val(client, "localRank", "#" + localRank) : "—"} <small>of ${ctx.set.length}</small></div>
+          <div class="fig-d">${client.m.localRank != null ? `Average position ${val(client, "localRank", client.m.localRank)} on local searches` : "Needs SerpAPI"}</div></div>
+        <div class="fig"><div class="fig-k">Share of AI answers</div><div class="fig-v">${client.m.aeoShare != null ? val(client, "aeoShare", client.m.aeoShare.toFixed(0) + "%") : "—"}</div>
+          <div class="fig-d">${sovRank ? `Rank ${sovRank} of ${ctx.set.length}` : "Needs the AEO panel"}${client.m.aeoPosition != null ? ` · named ${ordinal(Math.round(client.m.aeoPosition))} on average` : ""}</div></div>
+        <div class="fig"><div class="fig-k">Posts per week</div><div class="fig-v">${ppw == null ? "—" : val(client, "postsPerWeek", ppw)}</div>
+          <div class="fig-d ${ppw != null && mPpw != null ? (ppw >= mPpw ? "up" : "down") : ""}">${mPpw == null ? "" : `Local median ${mPpw.toFixed(1)}`}</div></div>
+        <div class="fig"><div class="fig-k">Instagram followers</div><div class="fig-v">${client.m.followers != null ? val(client, "followers", compact(client.m.followers)) : "—"}</div>
+          <div class="fig-d">${client.mRaw?.totalPosts ? `${fmt(client.mRaw.totalPosts)} posts in total` : client.m.followerGrowth90 != null ? `${val(client, "followerGrowth90", (client.m.followerGrowth90 > 0 ? "+" : "") + client.m.followerGrowth90 + "%")} in 90 days` : ""}</div></div>
       </div>
+      ${data.preview ? "" : `<div class="opsline no-print">${runBadge(payload.last_run)}${state.me.admin ? `<span class="spacer"></span><button class="btn sm" id="refresh">Refresh data</button><a class="btn sm quiet" href="#/admin/brand/${esc(client.id)}">Manage</a>` : ""}</div>`}
       <div id="runlog"></div>
 
-      <div class="kpis">
-        <div class="kpi"><div class="lbl">Digital Presence Score</div><div class="val">${s.score == null ? "—" : val(client, "score", s.score)} <small>/ 100</small></div>
-          <div class="sub ${s.score >= medScore ? "up" : "down"}">${s.score == null || medScore == null ? "Needs more data" : `${s.score >= medScore ? "▲" : "▼"} ${Math.abs(s.score - Math.round(medScore))} vs local median (${Math.round(medScore)})`}</div></div>
-        <div class="kpi"><div class="lbl">Local search rank</div><div class="val">${localRank ? val(client, "localRank", "#" + localRank) : "—"} <small>of ${ctx.set.length}</small></div>
-          <div class="sub">${client.m.localRank != null ? `Avg position ${val(client, "localRank", client.m.localRank)} across jewellery queries` : "Needs SerpAPI"}</div></div>
-        <div class="kpi"><div class="lbl">AI answer share of voice</div><div class="val">${client.m.aeoShare != null ? val(client, "aeoShare", client.m.aeoShare.toFixed(0) + "%") : "—"}</div>
-          <div class="sub">${sovRank ? `Rank #${sovRank} of ${ctx.set.length}` : "Needs the AEO panel"}${client.m.aeoPosition != null ? ` · avg position ${client.m.aeoPosition}` : ""}</div></div>
-        <div class="kpi"><div class="lbl">Posting consistency</div><div class="val">${ppw == null ? "—" : val(client, "postsPerWeek", ppw)} <small>/ wk</small></div>
-          <div class="sub ${ppw >= mPpw ? "up" : "down"}">${mPpw == null ? "" : `Local median ${mPpw.toFixed(1)} / wk`}</div></div>
-      </div>
+      ${sec("01", "Standing", "Percentile within the local set on each pillar. Content is shown for context; it is not in the score.", pillarPlot(ctx))}
 
-      <div class="row r-2-1">
-        <div class="card"><h3>Local competitor benchmark ${panelBadge(ctx.set, ["followers", "posts", "engagement", "gbpRating", "aeoShare"])}<span class="spacer"></span><span class="hint" style="margin:0">Click a column to sort · green/red = vs local median</span></h3>${ctx.comps.length ? benchmarkTable(ctx) : `<p class="hint">No competitors yet. ${state.me.admin ? `<a href="#/admin/brand/${esc(client.id)}">Add the local set</a>.` : ""}</p>`}</div>
-        <div class="card"><h3>${esc(client.name)} vs market</h3>${radarSVG(ctx)}
-          <div class="pillnums">${["seo", "aeo", "social", "content"].map((p) => `<div><b>${s[p] ?? "—"}</b><br/>${PILLAR_LABEL[p]}</div>`).join("")}</div></div>
-      </div>
+      ${sec("02", "The local field", `${ctx.scope}. Click a column to sort. Arrows compare ${esc(client.name)} with the local median.`,
+        ctx.comps.length ? `${panelBadge(ctx.set, ["followers", "posts", "engagement", "gbpRating", "aeoShare"])}<div style="height:12px"></div>${benchmarkTable(ctx)}` : `<p class="hint">No competitors yet. ${state.me.admin ? `<a href="#/admin/brand/${esc(client.id)}">Add the local set</a>.` : ""}</p>`)}
 
-      <h2 class="section-title">Activity history</h2>
-      <div class="card" style="margin-top:10px"><h3>Posting cadence, last ${state.period} months ${panelBadge(ctx.set, ["activity"])}</h3>${heatStrip(ctx)}</div>
+      ${sec("03", "Cadence", `Posts per week across the last ${state.period} months. A red base marks two or more silent weeks.`,
+        blk(`Posting, week by week ${panelBadge(ctx.set, ["activity"])}`, heatStrip(ctx)))}
 
-      <h2 class="section-title">Content analysis</h2>
-      <div class="row r-1-1">
-        <div class="card"><h3>Content style mix (last 30 posts) ${panelBadge(ctx.set, ["contentMix"])}</h3>${contentMix(ctx)}</div>
-        <div class="card"><h3>Instagram grid: ${esc(client.name)}${topComp ? ` vs ${esc(ctx.label(topComp))}` : ""} ${panelBadge([client, topComp].filter(Boolean), ["contentMix"])}</h3>
-          <div class="igwrap"><div><div class="ig-head"><span>${esc(client.name)}</span><span>Cohesion ${val(client, "gridCohesion", client.m.gridCohesion)}</span></div>${igGrid(client)}</div>
-          ${topComp ? `<div><div class="ig-head"><span>${esc(ctx.label(topComp))}</span><span>Cohesion ${val(topComp, "gridCohesion", topComp.m.gridCohesion)}</span></div>${igGrid(topComp)}</div>` : ""}</div>
-          <p class="hint" style="margin-top:8px">Latest 12 posts. Real thumbnails appear once the Instagram connector is live; competitor images are for internal comparison only.</p></div>
-      </div>
-      <div class="row r-2-1">
-        <div class="card"><h3>Shoot quality, synthetic content, format ${panelBadge(ctx.set, ["contentMix", "syntheticShare", "formatMix"])}</h3>${contentTable(ctx)}</div>
-        <div class="card"><h3>What works locally</h3>${whatWorks(ctx)}</div>
-      </div>
+      ${sec("04", "Content", "What the feed is made of, and what earns engagement locally.", `
+        <div class="cols">
+          ${blk(`Style mix, last 30 posts ${panelBadge(ctx.set, ["contentMix"])}`, contentMix(ctx))}
+          ${blk(`The grid${topComp ? `, against ${esc(ctx.label(topComp))}` : ""} ${panelBadge([client, topComp].filter(Boolean), ["contentMix"])}`,
+            `<div class="igwrap"><div><div class="ig-head"><span>${esc(client.name)}</span><span>Cohesion ${val(client, "gridCohesion", client.m.gridCohesion)}</span></div>${igGrid(client)}</div>
+            ${topComp ? `<div><div class="ig-head"><span>${esc(ctx.label(topComp))}</span><span>Cohesion ${val(topComp, "gridCohesion", topComp.m.gridCohesion)}</span></div>${igGrid(topComp)}</div>` : ""}</div>
+            <p class="hint">Latest 12 posts. Competitor images are for internal comparison only.</p>`)}
+        </div>
+        <div style="margin-top:40px">${blk(`Shoots, format, calls to action ${panelBadge(ctx.set, ["contentMix", "syntheticShare", "formatMix"])}`, contentTable(ctx))}</div>
+        <div class="cols" style="margin-top:40px">${blk("What works locally", whatWorks(ctx))}<div></div></div>`)}
 
-      <h2 class="section-title">Website & search basics</h2>
-      <div class="row r-1-1">
-        <div class="card"><h3>${esc(client.name)} website checks ${payload.client.m.siteHealth != null ? liveBadge : ""}</h3>${websiteCard(client)}</div>
-        <div class="card"><h3>Google Business Profile ${panelBadge([client], ["gbpRating", "gbpReviews", "gbpPhotos", "gbpComplete"])}</h3>
-          <div class="checks"><div>Rating ${val(client, "gbpRating", client.m.gbpRating?.toFixed?.(1))}</div><div>Reviews ${val(client, "gbpReviews", fmt(client.m.gbpReviews))}</div>
-          <div>Photos ${val(client, "gbpPhotos", client.m.gbpPhotos)}</div><div>Profile completeness ${val(client, "gbpComplete", client.m.gbpComplete + "%")}</div>
-          <div>Name, address, phone consistent ${val(client, "napConsistent", client.m.napConsistent ? "Yes" : "No")}</div><div>Review growth, 90 days ${val(client, "gbpReviewGrowth", "+" + client.m.gbpReviewGrowth)}</div></div>
-          ${payload.client.m.gbpMapsUrl ? `<p class="hint" style="margin-top:8px"><a href="${esc(payload.client.m.gbpMapsUrl)}" target="_blank" rel="noopener">Open on Google Maps</a></p>` : ""}</div>
-      </div>
+      ${sec("05", "Search basics", "The website and Google profile: what search engines and AI answers read first.", `
+        <div class="cols">
+          ${blk(`Website ${payload.client.m.siteHealth != null ? liveBadge : ""}`, websiteCard(client))}
+          ${blk(`Google Business Profile ${panelBadge([client], ["gbpRating", "gbpReviews", "gbpPhotos", "gbpComplete"])}`,
+            `<dl class="kv"><dt>Rating</dt><dd>${val(client, "gbpRating", client.m.gbpRating?.toFixed?.(1))}</dd><dt>Reviews</dt><dd>${val(client, "gbpReviews", fmt(client.m.gbpReviews))}</dd>
+            <dt>New reviews, 90 days</dt><dd>${val(client, "gbpReviewGrowth", "+" + client.m.gbpReviewGrowth)}</dd><dt>Photos</dt><dd>${val(client, "gbpPhotos", client.m.gbpPhotos)}</dd>
+            <dt>Profile completeness</dt><dd>${val(client, "gbpComplete", client.m.gbpComplete + "%")}</dd><dt>Same name, address, phone as the website</dt><dd>${val(client, "napConsistent", client.m.napConsistent ? "Yes" : "No")}</dd></dl>
+            ${payload.client.m.gbpMapsUrl ? `<p class="hint"><a href="${esc(payload.client.m.gbpMapsUrl)}" target="_blank" rel="noopener">Open on Google Maps</a></p>` : ""}`)}
+        </div>`)}
 
-      <h2 class="section-title">Season ahead</h2>
-      <div class="row r-1-1">
-        <div class="card"><h3>Jewellery demand index, next 12 months ${payload.trend.real ? liveBadge : illusBadge}</h3><p class="hint">Search interest ÷ 5-year average for gold, bridal, diamond and coin terms${payload.trend.real ? ` (${esc(payload.trend.region)}, Google Trends, ${esc(payload.trend.captured_at)})` : ""}. Gold bars are peaks (≥1.3).</p>${seasonSVG(payload.trend)}</div>
-        <div class="card"><h3>Upcoming demand moments</h3><p class="hint">Festival and muhurat dates follow the lunar calendar: mark each verified in Settings.</p><div class="peaks">${peaksList(ctx, 6)}</div></div>
-      </div>
+      ${sec("06", "The season ahead", "Jewellery demand by month, and the dates content has to start.", `
+        <div class="cols">
+          ${blk(`Demand index, next 12 months ${payload.trend.real ? liveBadge : illusBadge}`, `<p class="hint" style="margin:0 0 12px">Search interest against the 5-year average for gold, bridal, diamond and coin searches${payload.trend.real ? ` (${esc(payload.trend.region)}, Google Trends, ${esc(payload.trend.captured_at)})` : ""}.</p>${seasonSVG(payload.trend)}`)}
+          ${blk("Coming up", `<div class="peaks">${peaksList(ctx, 4)}</div><p class="hint">Festival and muhurat dates follow the lunar calendar. Mark each as verified in Settings.</p>`)}
+        </div>`)}
 
-      <h2 class="section-title">Digital to footfall</h2>
-      <div class="row r-2-1">
-        <div class="card"><h3>Recommended next moves <span class="hint" style="margin:0">rule-based · each shows the data that triggered it</span></h3>
-          <div class="recs">${recs.slice(0, 6).map((r) => `<div class="rec"><b>${esc(r.title)}</b><div style="font-size:12.5px">${esc(r.body)}</div><div class="why">Why: ${esc(r.why)}</div></div>`).join("") || "<p>No gaps against the local median. Maintain cadence.</p>"}</div>
-          ${state.fill ? `<p class="hint" style="margin-top:8px">With gap-filling on, some triggers may come from illustrative numbers. Turn it off to see recommendations from live data only.</p>` : ""}</div>
-        <div class="card"><h3>Digital → footfall funnel ${illusBadge}</h3>${funnel(ctx)}</div>
-      </div>
-      <p class="footer-note">KYU Audit for Jewellery Brands · Official APIs and public business information only · No scraping behind logins.</p>`;
+      ${sec("07", "Next moves", "Rule-based. Each move shows the numbers that triggered it.", `
+        <div class="cols wide-l">
+          ${blk("Recommended", `<ol class="moves">${recs.slice(0, 6).map((r, i) => `<li><span class="mv-n">${two(i + 1)}</span><div><h4>${esc(r.title)}</h4><p>${esc(r.body)}</p><p class="why">${esc(r.why)}</p></div></li>`).join("") || "<li><span></span><p>No gaps against the local median. Keep the cadence.</p></li>"}</ol>
+            ${state.fill ? `<p class="hint">With gap-filling on, some triggers may come from illustrative numbers. Turn it off to see moves from live data only.</p>` : ""}`)}
+          ${blk(`From screen to store ${illusBadge}`, funnel(ctx))}
+        </div>`)}
+      <p class="footer-note">KYU Audit for jewellery brands · Official APIs and public business information only · No scraping behind logins.</p>`;
     bindFilters(render, client, data);
     document.querySelectorAll("#bench th").forEach((th) => (th.onclick = () => {
       const k = th.dataset.k; if (state.sortKey === k) state.sortAsc = !state.sortAsc; else { state.sortKey = k; state.sortAsc = ["name", "handle", "distanceKm"].includes(k); } render();
@@ -556,30 +578,73 @@ async function viewAudit(id, preview = false) {
   };
   render();
 }
+const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || "th");
 
 async function startRefresh(id, logEl, onDone, force = false) {
   let run;
+  runPending(logEl, "Refresh");
   try { run = await api(`/brands/${id}/refresh${force ? "?force=true" : ""}`, { method: "POST" }); }
   catch (e) {
-    if (/once a day/.test(e.message) && confirm(e.message + ". Run anyway? (costs API credits)")) return startRefresh(id, logEl, onDone, true);
+    if (logEl) logEl.innerHTML = "";
+    if (/once a day/.test(e.message) && confirm(e.message + ". Run anyway? This uses API credits.")) return startRefresh(id, logEl, onDone, true);
     return toast(e.message);
   }
   pollRun(run.run_id, logEl, onDone);
 }
+
+// AEO is the costly step: a normal refresh runs it only when due; this panel runs it on demand with a cost estimate.
+async function aeoCard(id, el, onDone) {
+  let e;
+  try { e = await api(`/brands/${id}/aeo`); } catch (err) { el.innerHTML = `<h2>AI answer check</h2><p class="hint">${esc(err.message)}</p>`; return; }
+  const usd = (n) => "$" + Number(n || 0).toFixed(2);
+  const used = Math.min(100, Math.round((e.month_spent_usd / Math.max(0.01, e.month_budget_usd)) * 100));
+  el.innerHTML = `<h2>AI answer check <small>The most expensive step, so it runs on its own schedule and budget.</small></h2>
+    <p class="lead">A normal refresh skips it until it is due. Saved answers to the same question in the same city are reused for ${e.cache_days} days.</p>
+    <div class="aeo-grid">
+      <div><span class="ctl-k">Last checked</span><b>${e.last_run_at ? fmtDate(new Date(e.last_run_at)) : "Never"}</b><small>${e.last_run_at ? fmtTime(e.last_run_at) : "Runs with the next refresh"}</small></div>
+      <div><span class="ctl-k">Next automatic</span><b>${e.next_due_at ? fmtDate(new Date(e.next_due_at)) : "Next refresh"}</b><small>Every ${e.every_days} days</small></div>
+      <div><span class="ctl-k">Spent this month</span><b>${usd(e.month_spent_usd)}</b><small>of ${usd(e.month_budget_usd)} budget</small><div class="budget ${used >= 80 ? "hot" : ""}"><span style="width:${used}%"></span></div></div>
+      <div><span class="ctl-k">A check now</span><b>${usd(e.est_usd)}</b><small>${e.to_ask} new questions, ${e.reused} reused</small></div>
+    </div>
+    ${e.configured ? `<div class="inline-form"><label><input type="checkbox" id="aeofresh"/> Ask every question again, ignoring saved answers</label><span class="spacer"></span>
+      <button class="btn" id="aeorun" ${e.running ? "disabled" : ""}>Run AI check now</button></div>`
+    : `<p class="hint">Add ANTHROPIC_API_KEY to the environment to turn this on.</p>`}`;
+  const btn = document.getElementById("aeorun");
+  if (!btn) return;
+  btn.onclick = async () => {
+    const fresh = document.getElementById("aeofresh").checked;
+    const est = fresh ? await api(`/brands/${id}/aeo?fresh=true`) : e;
+    if (!est.fits_budget) return toast(`Over this month's AI budget: needs about ${usd(est.est_usd)}, ${usd(est.month_budget_usd - est.month_spent_usd)} left`);
+    if (!confirm(`Run the AI answer check now?\n\n${est.to_ask} new questions to Claude, ${est.reused} saved answers reused.\nEstimated cost: ${usd(est.est_usd)}\nSpent this month: ${usd(est.month_spent_usd)} of ${usd(est.month_budget_usd)}`)) return;
+    try {
+      runPending(document.getElementById("runlog"), "AI answer check");
+      const r = await api(`/brands/${id}/aeo${fresh ? "?fresh=true" : ""}`, { method: "POST" });
+      pollRun(r.run_id, document.getElementById("runlog"), onDone);
+    } catch (err) { toast(err.message); }
+  };
+}
+
+// On the hosted version a run happens inside the request, so the button waits for it; say so.
+function runPending(logEl, label) {
+  if (!logEl) return;
+  logEl.innerHTML = `<div class="runlog"><div class="rl-h">${label} <span class="runstat run">running</span> <span class="spin"></span></div>
+    <table><tbody><tr><td class="wrap">Pulling each source in turn. This can take a few minutes; keep this page open. A run that hits the time limit keeps what it collected, and the next one carries on.</td></tr></tbody></table></div>`;
+}
+
 async function pollRun(runId, logEl, onDone) {
   const r = await api("/runs/" + runId).catch(() => null);
   if (!r) return;
   if (logEl) logEl.innerHTML = runLog(r);
   if (r.status === "running") return setTimeout(() => pollRun(runId, logEl, onDone), 2000);
-  toast(`Refresh ${r.status}${r.cost_usd ? ` · $${r.cost_usd.toFixed(2)}` : ""}`);
+  toast(`${r.kind === "aeo" ? "AI answer check" : "Refresh"} ${r.status}${r.cost_usd ? ` · $${r.cost_usd.toFixed(2)}` : ""}`);
   onDone && onDone(r);
 }
 function runLog(r) {
-  return `<div class="card runlog"><h3>Refresh #${r.id} · ${esc(r.status)}${r.status === "running" ? ' <span class="spin"></span>' : ""}<span class="spacer"></span><span class="hint" style="margin:0">$${(r.cost_usd || 0).toFixed(2)} so far</span></h3>
+  return `<div class="runlog"><div class="rl-h">${r.kind === "aeo" ? "AI answer check" : "Refresh"} ${r.id} <span class="runstat ${r.status === "done" ? "ok" : r.status === "running" ? "run" : "bad"}">${esc(r.status)}</span>${r.status === "running" ? ' <span class="spin"></span>' : ""}<span class="spacer"></span><span class="muted">$${(r.cost_usd || 0).toFixed(2)} spent</span></div>
     <table><tbody>${r.log.map((l) => `<tr><td>${fmtTime(l.at)}</td><td>${esc(l.brand || "")}</td><td>${esc(l.step)}</td><td><span class="runstat ${l.status === "ok" ? "ok" : l.status === "skipped" ? "skip" : "bad"}">${esc(l.status)}</span></td><td class="wrap">${esc(l.detail)}</td></tr>`).join("") || `<tr><td>Starting…</td></tr>`}</tbody></table></div>`;
 }
 
-// ---------- pitch mode (also used for share links) ----------
+// ---------- pitch view (also used for share links) ----------
 async function viewPitch(id, opts = {}) {
   loading();
   let payload;
@@ -593,42 +658,40 @@ async function viewPitch(id, opts = {}) {
     const gaps = biggestGaps(ctx), wins = recommendations(ctx).slice(0, 3), peaks = peaksFrom(data.season_events, 3);
     const n = ctx.set.length;
     const illusCount = METRIC_KEYS.filter((k) => ctx.set.some((b) => b.illus.has(k))).length;
+    const overall = rankOf(client, ctx.set, (b) => ctx.scores[b.id].score);
     $app.innerHTML = `
-      ${payload.share ? `<div class="banner no-print">Read-only view shared by KYU · link expires ${fmtDate(new Date(payload.share.expires_at))}</div>` : filterBar(client, "pitch", data)}
+      ${payload.share ? `<div class="note no-print"><p>Read-only view shared by KYU. This link expires ${fmtDate(new Date(payload.share.expires_at))}.</p></div>` : filterBar(client, "pitch", data)}
       <div class="pitch-actions no-print">
-        <button class="btn-gold" id="pdf">Export PDF</button>
-        ${payload.share || data.preview || !state.me.admin ? "" : `<button class="btn-ghost" id="share">Create share link</button><select id="days" class="btn-ghost"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>`}
-        <span class="hint" style="margin:0">PDF uses your browser's Save as PDF. Numbers match the dashboard exactly.</span>
+        <button class="btn primary" id="pdf">Save as PDF</button>
+        ${payload.share || data.preview || !state.me.admin ? "" : `<button class="btn" id="share">Create share link</button><select id="days" aria-label="Link expiry"><option value="7">Expires in 7 days</option><option value="14" selected>Expires in 14 days</option><option value="30">Expires in 30 days</option></select>`}
+        <span class="hint" style="margin:0">Same numbers as the full audit.</span>
       </div>
-      <div class="pitch">
-        <div class="pitch-head">
-          <div class="eyebrow">KYU Audit for Jewellery Brands</div>
-          <h1>Where ${esc(client.name)} stands in ${esc(client.locality || client.city || "its locality")}</h1>
-          <p>Benchmarked against ${ctx.scope} · last ${state.period} months · ${fmtDate(TODAY)}</p>
-          <div class="pitch-score"><div>Digital Presence Score</div><b>${s.score ?? "—"}</b><span>/100</span>
-            <div>Overall rank #${rankOf(client, ctx.set, (b) => ctx.scores[b.id].score) ?? "—"} of ${n}</div></div>
+      <article class="report">
+        <header class="rp-head">
+          <div><p class="kicker">KYU Audit &nbsp;/&nbsp; ${fmtDate(TODAY)}</p>
+            <h1>Where ${esc(client.name)} stands in <em>${esc(client.locality || client.city || "its locality")}</em></h1>
+            <p class="rp-sub">Against ${ctx.scope} · last ${state.period} months</p></div>
+          ${hallmark(s.score, `Overall rank ${overall ?? "—"} of ${n}`)}
+        </header>
+        ${illusCount ? `<div class="note"><p>This page includes <b>illustrative data</b> for ${illusCount} metric${illusCount > 1 ? "s" : ""} not yet connected (dotted underline). Don't present those as results.</p></div>` : `<div class="note"><p>Every number is live data. Hover for source and capture date.</p></div>`}
+        <div class="rp-pillars">${["seo", "aeo", "social", "content"].map((p) => {
+          const r = rankOf(client, ctx.set, (b) => ctx.scores[b.id][p]);
+          return `<div class="rp-p"><div class="ctl-k">${PILLAR_LABEL[p]}</div><div class="r">${r ? ordinal(r) : "—"} <small>of ${n}</small></div><div class="meter"><span style="width:${s[p] ?? 0}%"></span></div><div class="s">SCORE ${s[p] ?? "—"} / 100</div></div>`;
+        }).join("")}</div>
+        <div class="cols">
+          <div><h2 class="rp-h">Three biggest gaps</h2><div class="rp-list">
+            ${gaps.map((g) => `<div class="it"><b>${g.label}${g.illus ? ' <span class="dot-illus" title="Uses illustrative data">●</span>' : ""}</b><div class="nums">${esc(client.name)} <span class="cell-bad">${g.v}</span> &nbsp;·&nbsp; local median ${g.m}${g.d > 0 ? ` &nbsp;·&nbsp; ${Math.round(-g.gap * 100)}% behind` : " &nbsp;·&nbsp; lower is better"}</div></div>`).join("") || "<p>Ahead of the local median on every tracked metric.</p>"}</div></div>
+          <div><h2 class="rp-h">Three quick wins</h2><ol class="moves">
+            ${wins.map((w, i) => `<li><span class="mv-n">${two(i + 1)}</span><div><h4>${esc(w.title)}</h4><p>${esc(w.body)}</p></div></li>`).join("")}</ol></div>
         </div>
-        <div class="pitch-body">
-          ${illusCount ? `<div class="banner" style="margin-top:0">This view includes <b>illustrative data</b> for ${illusCount} metric${illusCount > 1 ? "s" : ""} not yet connected (dotted underline). Don't present those as client results.</div>` : `<div class="banner" style="margin-top:0">All numbers are live data. Hover for source and capture date.</div>`}
-          <div class="pillars">${["seo", "aeo", "social", "content"].map((p) => {
-            const r = rankOf(client, ctx.set, (b) => ctx.scores[b.id][p]);
-            return `<div class="pillar"><div class="lbl">${PILLAR_LABEL[p]} rank</div><div class="rank">${r ? "#" + r : "—"} <small>of ${n}</small></div><div class="meter"><span style="width:${s[p] ?? 0}%"></span></div><div class="lbl" style="margin-top:4px">Score ${s[p] ?? "—"} / 100</div></div>`;
-          }).join("")}</div>
-          <div class="two">
-            <div><h3 class="ph3">3 biggest gaps vs local median</h3>
-              ${gaps.map((g) => `<div class="gap-item"><b>${g.label}</b>${g.illus ? ' <span class="dot-illus" title="Uses illustrative data">●</span>' : ""}<div class="nums">${esc(client.name)}: <span class="cell-bad">${g.v}</span> · local median: ${g.m}${g.d > 0 ? ` · ${Math.round(-g.gap * 100)}% behind` : " · lower is better"}</div></div>`).join("") || "<p>Ahead of the local median on every tracked metric.</p>"}</div>
-            <div><h3 class="ph3">3 quick wins</h3>
-              ${wins.map((w, i) => `<div class="win-item"><b>${i + 1}. ${esc(w.title)}</b><div class="nums" style="font-size:12.5px">${esc(w.body)}</div></div>`).join("")}</div>
-          </div>
-          <h3 class="ph3" style="margin-top:24px">Local positioning</h3>
-          <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>IG handle</th><th>Followers</th><th>Posts ${state.period}m</th><th>Eng %</th><th>GBP ★</th><th>AEO SoV</th><th>Score</th></tr></thead><tbody>
-            ${[...ctx.set].sort((a, b) => (ctx.scores[b.id].score ?? -1) - (ctx.scores[a.id].score ?? -1)).map((b) => `<tr class="${b === client ? "client" : ""}"><td>${esc(ctx.label(b))}</td><td>${esc(ctx.handle(b) || "—")}</td><td>${val(b, "followers", fmt(b.m.followers))}</td><td>${val(b, "posts", metric(b, "posts"))}</td><td>${val(b, "engagement", b.m.engagement?.toFixed(2) + "%")}</td><td>${val(b, "gbpRating", b.m.gbpRating?.toFixed(1))}</td><td>${val(b, "aeoShare", b.m.aeoShare?.toFixed(1) + "%")}</td><td><b>${ctx.scores[b.id].score ?? "—"}</b></td></tr>`).join("")}
-          </tbody></table></div>
-          ${peaks.length ? `<h3 class="ph3" style="margin-top:24px">The season ahead</h3>
-          <div class="row r-3" style="margin-top:0">${peaks.map((p) => `<div class="peak"><div class="top"><b>${esc(p.name)}</b><span class="lvl lvl-${esc(p.level.split(" ")[0])}">${esc(p.level)}</span></div><div class="when">${fmtDate(p.dateObj)}${p.verified ? "" : " (approx)"} · start content ${p.daysToStart < 0 ? "now" : "by " + fmtDate(p.start)}</div><ul>${p.themes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>` : ""}
-          <p class="footer-note">Prepared by KYU · ${fmtDate(TODAY)} · Sources: Instagram Graph API, Google Places, PageSpeed Insights, SerpAPI, AEO prompt panel, Google Trends, store entries. Illustrative values are labelled. Synthetic-content flags are excluded from this view.</p>
-        </div>
-      </div>`;
+        <h2 class="rp-h">Local positioning</h2>
+        <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Instagram</th><th>Followers</th><th>Posts, ${state.period} mo</th><th>Eng.</th><th>Rating</th><th>AI share</th><th>Score</th></tr></thead><tbody>
+          ${[...ctx.set].sort((a, b) => (ctx.scores[b.id].score ?? -1) - (ctx.scores[a.id].score ?? -1)).map((b) => `<tr class="${b === client ? "client" : ""}"><td>${esc(ctx.label(b))}</td><td>${esc(ctx.handle(b) || "—")}</td><td>${val(b, "followers", fmt(b.m.followers))}</td><td>${val(b, "posts", metric(b, "posts"))}</td><td>${val(b, "engagement", b.m.engagement?.toFixed(2) + "%")}</td><td>${val(b, "gbpRating", b.m.gbpRating?.toFixed(1))}</td><td>${val(b, "aeoShare", b.m.aeoShare?.toFixed(1) + "%")}</td><td><b>${ctx.scores[b.id].score ?? "—"}</b></td></tr>`).join("")}
+        </tbody></table></div>
+        ${peaks.length ? `<h2 class="rp-h">The season ahead</h2>
+        <div class="rp-season">${peaks.map((p) => `<div class="s-i"><span class="lvl lvl-${esc(p.level.split(" ")[0])}">${esc(p.level)} demand</span><h4>${esc(p.name)}</h4><p>${fmtDate(p.dateObj)}${p.verified ? "" : " (approx.)"} · start content ${p.daysToStart < 0 ? "now" : "by " + fmtDate(p.start)}</p>${p.themes.length ? `<p class="muted">${p.themes.map(esc).join(" · ")}</p>` : ""}</div>`).join("")}</div>` : ""}
+        <p class="footer-note">Prepared by KYU · ${fmtDate(TODAY)} · Sources: Instagram Graph API, Google Places, PageSpeed Insights, SerpAPI, AI answer panel, Google Trends, store entries. Illustrative values are labelled. Synthetic-content flags are left out of this view.</p>
+      </article>`;
     if (!payload.share) bindFilters(render, client, data);
     document.getElementById("pdf").onclick = () => window.print();
     const sh = document.getElementById("share");
@@ -636,7 +699,7 @@ async function viewPitch(id, opts = {}) {
       try {
         const r = await api("/share", { method: "POST", body: { brand_id: client.id, anon: state.anon, period: state.period, radius: state.radius, days: +document.getElementById("days").value } });
         const url = `${location.origin}/#/share/${r.token}`;
-        try { await navigator.clipboard.writeText(url); toast("Share link copied · expires " + fmtDate(new Date(r.expires_at))); } catch { prompt("Copy this link:", url); }
+        try { await navigator.clipboard.writeText(url); toast("Share link copied. Expires " + fmtDate(new Date(r.expires_at))); } catch { prompt("Copy this link:", url); }
       } catch (e) { toast(e.message); }
     };
   };
@@ -645,7 +708,8 @@ async function viewPitch(id, opts = {}) {
 
 // ---------- admin ----------
 async function viewLogin(params) {
-  $app.innerHTML = `<div class="formcard"><h2>KYU admin login</h2><form id="lf"><label>Password<input type="password" id="pw" autofocus/></label><button class="btn-gold">Log in</button></form><p class="hint" id="lerr"></p></div>`;
+  $app.innerHTML = `<div class="loginwrap"><p class="kicker">KYU staff</p><h1>Log in</h1>
+    <form id="lf"><label class="field">Password<input type="password" id="pw" autocomplete="current-password" autofocus/></label><button class="btn primary">Log in</button><p class="err" id="lerr"></p></form></div>`;
   document.getElementById("lf").onsubmit = async (e) => {
     e.preventDefault();
     try { await api("/login", { method: "POST", body: { password: document.getElementById("pw").value } }); state.me = await api("/me"); location.hash = params.get("next") || "#/admin"; }
@@ -653,40 +717,40 @@ async function viewLogin(params) {
   };
 }
 
+const SOURCE_NAMES = { website: "Website check", pagespeed: "PageSpeed Insights", places: "Google Places", instagram: "Instagram Graph API", serp: "SerpAPI local rank", aeo: "AI answers (Claude + web search)", vision: "Post tagging (Claude vision)", trends: "Google Trends" };
 async function viewAdmin() {
   loading();
   let st, list;
   try { [st, list] = await Promise.all([api("/status"), api("/brands")]); } catch (e) { return errorView(e); }
   const conn = Object.entries(st.connectors);
   $app.innerHTML = `
-    <div class="adminhead"><h2>Admin</h2><span class="spacer"></span><a class="btn-ghost" href="#/admin/settings">Settings</a> <a class="btn-gold" href="#/admin/new">Add jeweller</a></div>
-    <div class="row r-2-1">
-      <div class="card"><h3>Jewellers in the index</h3><div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Type</th><th>Locality</th><th>Competitors</th><th>Last refresh</th><th></th></tr></thead><tbody>
-        ${list.map((b) => `<tr><td><a href="#/admin/brand/${esc(b.id)}">${esc(b.name)}</a> <small class="muted">${esc(b.handle || "")}</small></td><td>${b.is_client ? '<span class="badge-real">Client</span>' : b.is_sample ? '<span class="badge-illus">Placeholder</span>' : "Competitor"}</td>
-          <td>${esc([b.locality, b.city].filter(Boolean).join(", "))}</td><td>${b.is_client ? b.competitors : ""}</td><td>${b.last_run ? `${esc(b.last_run.status)} · ${fmtTime(b.last_run.started_at)}` : "—"}</td>
-          <td>${b.is_client ? `<a href="#/audit/${esc(b.id)}">Dashboard</a>` : ""}</td></tr>`).join("")}</tbody></table></div></div>
-      <div class="card"><h3>Data connectors</h3>
-        ${conn.map(([k, v]) => `<div class="conn"><span class="runstat ${v.configured ? "ok" : "skip"}">${v.configured ? "on" : "off"}</span> <b>${esc(k)}</b><div class="hint" style="margin:2px 0 0">${esc(v.note)}</div></div>`).join("")}
-        <p class="hint" style="margin-top:10px">Keys go in <code>.env</code> (see <code>.env.example</code>), then restart the server. AI model: ${esc(st.model)}.</p></div>
+    <div class="page-h"><div><p class="kicker">Admin</p><h1>The index</h1></div><span class="spacer"></span><a class="btn quiet" href="#/admin/settings">Settings</a><a class="btn primary" href="#/admin/new">Add jeweller</a></div>
+    <div class="grid-admin">
+      <section class="panel"><h2>Jewellers <small>${list.length} in the index</small></h2>
+        <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Type</th><th>Locality</th><th>Rivals</th><th>Last refresh</th><th></th></tr></thead><tbody>
+        ${list.map((b) => `<tr><td><a href="#/admin/brand/${esc(b.id)}">${esc(b.name)}</a> <span class="muted">${esc(b.handle || "")}</span></td><td>${b.is_client ? '<span class="badge-client">Client</span>' : b.is_sample ? '<span class="badge-illus">Placeholder</span>' : '<span class="muted">Competitor</span>'}</td>
+          <td>${esc([b.locality, b.city].filter(Boolean).join(", "))}</td><td>${b.is_client ? b.competitors : ""}</td><td>${b.last_run ? `<span class="runstat ${b.last_run.status === "done" ? "ok" : "bad"}">${esc(b.last_run.status)}</span> ${fmtTime(b.last_run.started_at)}` : '<span class="muted">—</span>'}</td>
+          <td>${b.is_client ? `<a href="#/audit/${esc(b.id)}">Audit →</a>` : ""}</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="panel"><h2>Data sources</h2><p class="lead">Keys live in the server environment. AI model: ${esc(st.model)}.</p>
+        ${conn.map(([k, v]) => `<div class="conn"><span class="runstat ${v.configured ? "ok" : "skip"}">${v.configured ? "On" : "Off"}</span><div>${esc(SOURCE_NAMES[k] || k)}<small>${esc(v.note)}</small></div></div>`).join("")}</section>
     </div>
-    <div class="card" style="margin-top:14px"><h3>Recent refresh runs</h3><table><thead><tr><th>#</th><th>Jeweller</th><th>Status</th><th>Started</th><th>Finished</th><th>Cost</th><th>Error</th></tr></thead><tbody>
-      ${st.runs.map((r) => `<tr><td>${r.id}</td><td>${esc(r.brand_id)}</td><td><span class="runstat ${r.status === "done" ? "ok" : r.status === "running" ? "run" : "bad"}">${esc(r.status)}</span></td><td>${fmtTime(r.started_at)}</td><td>${fmtTime(r.finished_at)}</td><td>$${(r.cost_usd || 0).toFixed(2)}</td><td class="wrap">${esc(r.error || "")}</td></tr>`).join("") || `<tr><td colspan="7">No runs yet</td></tr>`}</tbody></table></div>`;
+    <section class="panel"><h2>Recent runs</h2><div class="table-scroll"><table><thead><tr><th>Run</th><th>Jeweller</th><th>Kind</th><th>Status</th><th>Started</th><th>Finished</th><th>Cost</th><th>Error</th></tr></thead><tbody>
+      ${st.runs.map((r) => `<tr><td>${r.id}</td><td>${esc(r.brand_id)}</td><td>${r.kind === "aeo" ? "AI check" : "Refresh"}</td><td><span class="runstat ${r.status === "done" ? "ok" : r.status === "running" ? "run" : "bad"}">${esc(r.status)}</span></td><td>${fmtTime(r.started_at)}</td><td>${fmtTime(r.finished_at)}</td><td>$${(r.cost_usd || 0).toFixed(2)}</td><td class="wrap">${esc(r.error || "")}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No runs yet</td></tr>`}</tbody></table></div></section>`;
 }
 
 function brandForm(b = {}) {
   const s = b.store || {};
-  const f = (id, label, v, ph = "", type = "text") => `<label>${label}<input id="${id}" type="${type}" value="${esc(v ?? "")}" placeholder="${esc(ph)}"/></label>`;
+  const f = (id, label, v, ph = "", type = "text") => `<label class="field">${label}<input id="${id}" type="${type}" value="${esc(v ?? "")}" placeholder="${esc(ph)}"/></label>`;
   return `<form id="bf" class="grid2">
-    ${f("name", "Brand name *", b.name, "PKB Jewellers")}${f("full_name", "Full / legal name", b.full_name)}
-    ${f("handle", "Instagram handle or URL", b.handle, "@brand")}${f("website", "Website", b.website, "https://…")}
-    ${f("facebook", "Facebook page", b.facebook)}${f("gbp_place_id", "Google place id (optional, auto-found)", b.gbp_place_id)}
-    ${f("aliases", "Other names (comma separated)", (b.aliases || []).join(", "), "Short names used in search / AI answers")}${f("categories", "Categories (comma separated)", (b.categories || []).join(", "))}
-    ${f("address", "Store address", s.address)}${f("locality", "Locality / area", s.locality, "Chickpet")}
-    ${f("city", "City", s.city, "Bengaluru")}${f("state", "State", s.state, "Karnataka")}
-    ${f("lat", "Latitude (optional, auto from Google)", s.lat, "", "number")}${f("lng", "Longitude", s.lng, "", "number")}
-    ${f("since", "Established (year)", b.since, "", "number")}<label>Type<select id="is_client"><option value="1" ${b.is_client !== false ? "selected" : ""}>Client / prospect</option><option value="0" ${b.is_client === false ? "selected" : ""}>Competitor only</option></select></label>
-    <label class="full">Notes<textarea id="notes">${esc(b.notes || "")}</textarea></label>
-    <div class="full"><button class="btn-gold">Save</button> <span class="hint" id="ferr"></span></div></form>`;
+    ${f("name", "Brand name *", b.name, "PKB Jewellers")}${f("full_name", "Full or legal name", b.full_name)}${f("handle", "Instagram handle or URL", b.handle, "@brand")}
+    ${f("website", "Website", b.website, "https://")}${f("facebook", "Facebook page", b.facebook)}${f("gbp_place_id", "Google place id (found automatically)", b.gbp_place_id)}
+    ${f("aliases", "Other names, comma separated", (b.aliases || []).join(", "), "Short names used in search and AI answers")}${f("categories", "Categories, comma separated", (b.categories || []).join(", "))}
+    ${f("since", "Established (year)", b.since, "", "number")}
+    ${f("address", "Store address", s.address)}${f("locality", "Locality or area", s.locality, "Chickpet")}${f("city", "City", s.city, "Bengaluru")}
+    ${f("state", "State", s.state, "Karnataka")}${f("lat", "Latitude (optional)", s.lat, "", "number")}${f("lng", "Longitude (optional)", s.lng, "", "number")}
+    <label class="field">Type<select id="is_client"><option value="1" ${b.is_client !== false ? "selected" : ""}>Client or prospect</option><option value="0" ${b.is_client === false ? "selected" : ""}>Competitor only</option></select></label>
+    <label class="field full">Notes<textarea id="notes">${esc(b.notes || "")}</textarea></label>
+    <div class="full"><button class="btn primary">Save</button> <span class="err" id="ferr"></span></div></form>`;
 }
 function readBrandForm() {
   const v = (id) => document.getElementById(id).value.trim();
@@ -698,7 +762,8 @@ function readBrandForm() {
 }
 
 function viewNewBrand(params) {
-  $app.innerHTML = `<div class="adminhead"><h2>Add jeweller</h2></div><div class="card">${brandForm({ name: params.get("name") || "" })}</div>`;
+  $app.innerHTML = `<div class="page-h"><div><p class="kicker">Admin / index</p><h1>Add a jeweller</h1></div></div>
+    <section class="panel"><p class="lead">Name and Instagram handle are enough to start. The first refresh finds the Google listing and store location.</p>${brandForm({ name: params.get("name") || "" })}</section>`;
   document.getElementById("bf").onsubmit = async (e) => {
     e.preventDefault();
     const body = readBrandForm();
@@ -714,24 +779,27 @@ async function viewBrandAdmin(id) {
   try { b = await api("/brands/" + encodeURIComponent(id)); } catch (e) { return errorView(e); }
   const lastRun = b.runs[0];
   $app.innerHTML = `
-    <div class="adminhead"><h2>${esc(b.name)}</h2>${b.is_client ? '<span class="badge-real">Client</span>' : ""}<span class="spacer"></span>
-      ${b.is_client ? `<a class="btn-ghost" href="#/audit/${esc(b.id)}">Open dashboard</a>` : ""}
-      <button class="btn-gold" id="refresh" ${b.can_refresh[0] ? "" : `title="${esc(b.can_refresh[1])}"`}>Refresh data</button></div>
+    <div class="page-h"><div><p class="kicker">Admin / ${b.is_client ? "client" : "competitor"}</p><h1>${esc(b.name)}</h1></div><span class="spacer"></span>
+      ${b.is_client ? `<a class="btn quiet" href="#/audit/${esc(b.id)}">Open audit</a>` : ""}
+      <button class="btn primary" id="refresh" ${b.can_refresh[0] ? "" : `title="${esc(b.can_refresh[1])}"`}>Refresh data</button></div>
     <div id="runlog">${lastRun ? runLog({ ...lastRun, log: JSON.parse(lastRun.log || "[]") }) : ""}</div>
-    ${b.is_client ? `<div class="card" style="margin-top:14px"><h3>Competitor set <span class="hint" style="margin:0">target 5–10 jewellers inside the radius</span></h3>
-      <table><thead><tr><th>Jeweller</th><th>Handle</th><th>Distance</th><th>Source</th><th></th></tr></thead><tbody>
-      ${b.competitors.map((c) => `<tr><td><a href="#/admin/brand/${esc(c.id)}">${esc(c.name)}</a>${c.is_sample ? ' <span class="badge-illus">Placeholder</span>' : ""}</td><td>${esc(c.handle || "—")}</td><td>${c.distance_km == null ? "?" : c.distance_km + " km"}</td><td>${esc(c.source)}</td><td><button class="btn-ghost sm" data-rm="${esc(c.id)}">Remove</button></td></tr>`).join("") || `<tr><td colspan="5">None yet</td></tr>`}</tbody></table>
-      <div class="inline-form"><input id="cname" placeholder="Add manually: competitor name"/><input id="chandle" placeholder="@instagram"/><input id="csite" placeholder="website"/><button class="btn-ghost" id="cadd">Add</button>
-        <span class="spacer"></span><select id="crad" class="btn-ghost"><option>3</option><option>5</option><option selected>10</option><option>15</option></select><button class="btn-gold" id="csug">Suggest from Google Places</button></div>
-      <div id="sugs"></div></div>` : ""}
-    <div class="card" style="margin-top:14px"><h3>Profile</h3>${brandForm(b)}<p class="hint">Delete: <button class="btn-ghost sm" id="del">Delete jeweller</button></p></div>
-    ${b.is_client ? `<div class="card" style="margin-top:14px"><h3>Weekly walk-ins (store footfall)</h3>
-      <div class="inline-form"><input id="fw" type="date"/><input id="fc" type="number" min="0" placeholder="Walk-ins"/><button class="btn-ghost" id="fadd">Save week</button></div>
-      <table><thead><tr><th>Week starting</th><th>Walk-ins</th><th>Source</th></tr></thead><tbody>${b.footfall.map((f) => `<tr><td>${esc(f.week_start)}</td><td>${fmt(f.count)}</td><td>${esc(f.source)}</td></tr>`).join("") || `<tr><td colspan="3">No entries yet</td></tr>`}</tbody></table></div>` : ""}
-    <div class="card" style="margin-top:14px"><h3>Latest stored metrics</h3><div class="table-scroll"><table><thead><tr><th>Metric</th><th>Value</th><th>Source</th><th>Captured</th></tr></thead><tbody>
-      ${Object.keys(b.m).sort().map((k) => `<tr><td>${esc(k)}</td><td class="wrap">${esc(typeof b.m[k] === "object" ? JSON.stringify(b.m[k]).slice(0, 120) : b.m[k])}</td><td>${esc(b.src[k]?.src)}</td><td>${esc(b.src[k]?.date)}</td></tr>`).join("") || `<tr><td colspan="4">No data yet: run a refresh</td></tr>`}</tbody></table></div></div>`;
+    ${b.is_client ? `<section class="panel" id="aeocard"><h2>AI answer check</h2><p class="hint">Loading…</p></section>` : ""}
+    ${b.is_client ? `<section class="panel"><h2>Competitor set <small>Aim for 5 to 10 jewellers inside the radius.</small></h2>
+      <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Instagram</th><th>Distance</th><th>Added from</th><th></th></tr></thead><tbody>
+      ${b.competitors.map((c) => `<tr><td><a href="#/admin/brand/${esc(c.id)}">${esc(c.name)}</a>${c.is_sample ? ' <span class="badge-illus">Placeholder</span>' : ""}</td><td>${esc(c.handle || "—")}</td><td>${c.distance_km == null ? "?" : c.distance_km + " km"}</td><td>${esc(c.source)}</td><td><button class="btn sm quiet" data-rm="${esc(c.id)}">Remove</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">None yet</td></tr>`}</tbody></table></div>
+      <div class="inline-form"><input id="cname" placeholder="Competitor name" aria-label="Competitor name"/><input id="chandle" placeholder="@instagram" aria-label="Instagram"/><input id="csite" placeholder="Website" aria-label="Website"/><button class="btn" id="cadd">Add</button></div>
+      <div class="inline-form"><label>Find on Google within <select id="crad"><option>3</option><option>5</option><option selected>10</option><option>15</option></select> km</label><button class="btn" id="csug">Suggest from Google Places</button></div>
+      <div id="sugs"></div></section>` : ""}
+    <section class="panel"><h2>Profile</h2>${brandForm(b)}</section>
+    ${b.is_client ? `<section class="panel"><h2>Weekly walk-ins <small>Store footfall, entered by the store.</small></h2>
+      <div class="inline-form"><input id="fw" type="date" aria-label="Week starting"/><input id="fc" type="number" min="0" placeholder="Walk-ins" aria-label="Walk-ins"/><button class="btn" id="fadd">Save week</button></div>
+      <div class="table-scroll" style="margin-top:16px"><table><thead><tr><th>Week starting</th><th>Walk-ins</th><th>Source</th></tr></thead><tbody>${b.footfall.map((f) => `<tr><td>${esc(f.week_start)}</td><td>${fmt(f.count)}</td><td>${esc(f.source)}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">No entries yet</td></tr>`}</tbody></table></div></section>` : ""}
+    <section class="panel"><h2>Stored metrics <small>Latest value of each, with source.</small></h2><div class="table-scroll"><table><thead><tr><th>Metric</th><th>Value</th><th>Source</th><th>Captured</th></tr></thead><tbody>
+      ${Object.keys(b.m).sort().map((k) => `<tr><td>${esc(k)}</td><td class="wrap">${esc(typeof b.m[k] === "object" ? JSON.stringify(b.m[k]).slice(0, 120) : b.m[k])}</td><td>${esc(b.src[k]?.src)}</td><td>${esc(b.src[k]?.date)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No data yet. Run a refresh.</td></tr>`}</tbody></table></div></section>
+    <section class="panel"><h2>Delete</h2><p class="lead">Removes the jeweller and everything stored about it.</p><button class="btn quiet" id="del">Delete ${esc(b.name)}</button></section>`;
   const reload = () => viewBrandAdmin(id);
   document.getElementById("refresh").onclick = () => startRefresh(b.id, document.getElementById("runlog"), reload);
+  if (b.is_client) aeoCard(b.id, document.getElementById("aeocard"), reload);
   if (lastRun && lastRun.status === "running") pollRun(lastRun.id, document.getElementById("runlog"), reload);
   document.getElementById("bf").onsubmit = async (e) => {
     e.preventDefault();
@@ -754,7 +822,7 @@ async function viewBrandAdmin(id) {
     box.innerHTML = `<p class="hint">Searching Google Places…</p>`;
     try {
       const list = await api(`/brands/${b.id}/suggest?radius=${document.getElementById("crad").value}`);
-      box.innerHTML = `<table><thead><tr><th>Jeweller</th><th>Address</th><th>Distance</th><th>Rating</th><th></th></tr></thead><tbody>${list.map((p, i) => `<tr><td>${esc(p.name)}</td><td class="wrap">${esc(p.address)}</td><td>${p.distance_km} km</td><td>${p.rating ?? "—"} (${fmt(p.reviews)})</td><td>${p.already_linked ? "Added" : `<button class="btn-ghost sm" data-add="${i}">Add</button>`}</td></tr>`).join("")}</tbody></table>`;
+      box.innerHTML = `<div class="table-scroll" style="margin-top:16px"><table><thead><tr><th>Jeweller</th><th>Address</th><th>Distance</th><th>Rating</th><th></th></tr></thead><tbody>${list.map((p, i) => `<tr><td>${esc(p.name)}</td><td class="wrap">${esc(p.address)}</td><td>${p.distance_km} km</td><td>${p.rating ?? "—"} (${fmt(p.reviews)})</td><td>${p.already_linked ? '<span class="muted">Added</span>' : `<button class="btn sm" data-add="${i}">Add</button>`}</td></tr>`).join("")}</tbody></table></div>`;
       box.querySelectorAll("[data-add]").forEach((btn) => (btn.onclick = async () => {
         const p = list[+btn.dataset.add];
         await api(`/brands/${b.id}/competitors`, { method: "POST", body: { place_id: p.place_id, name: p.name, address: p.address, website: p.website, lat: p.lat, lng: p.lng, distance_km: p.distance_km } });
@@ -774,29 +842,31 @@ async function viewSettings() {
   loading();
   let s;
   try { s = await api("/settings"); } catch (e) { return errorView(e); }
-  const evRow = (e = {}) => `<tr><td><input data-f="name" value="${esc(e.name || "")}"/></td><td><input data-f="date" type="date" value="${esc(e.date || "")}"/></td><td><input data-f="end_date" type="date" value="${esc(e.end_date || "")}"/></td>
-    <td><select data-f="level">${["Low", "Medium", "High", "Very high"].map((l) => `<option ${l === e.level ? "selected" : ""}>${l}</option>`).join("")}</select></td>
-    <td><input data-f="lead_weeks" type="number" min="0" style="width:60px" value="${e.lead_weeks ?? 4}"/></td><td><input data-f="themes" value="${esc((e.themes || []).join(" | "))}" placeholder="Theme 1 | Theme 2 | Theme 3"/></td>
-    <td><input data-f="verified" type="checkbox" ${e.verified ? "checked" : ""}/></td><td><button class="btn-ghost sm" data-del>✕</button></td></tr>`;
-  const prRow = (p = {}) => `<tr><td><select data-f="grp">${["Discovery", "Occasion", "Product", "Trust", "Brand"].map((g) => `<option ${g === p.grp ? "selected" : ""}>${g}</option>`).join("")}</select></td>
-    <td><input data-f="text" value="${esc(p.text || "")}" style="width:100%"/></td><td><input data-f="active" type="checkbox" ${p.active !== 0 ? "checked" : ""}/></td><td><button class="btn-ghost sm" data-del>✕</button></td></tr>`;
+  const evRow = (e = {}) => `<tr><td><input data-f="name" value="${esc(e.name || "")}" aria-label="Name"/></td><td><input data-f="date" type="date" value="${esc(e.date || "")}" aria-label="Date"/></td><td><input data-f="end_date" type="date" value="${esc(e.end_date || "")}" aria-label="End date"/></td>
+    <td><select data-f="level" aria-label="Demand">${["Low", "Medium", "High", "Very high"].map((l) => `<option ${l === e.level ? "selected" : ""}>${l}</option>`).join("")}</select></td>
+    <td><input data-f="lead_weeks" type="number" min="0" style="width:60px" value="${e.lead_weeks ?? 4}" aria-label="Lead weeks"/></td><td><input data-f="themes" value="${esc((e.themes || []).join(" | "))}" placeholder="Theme 1 | Theme 2" aria-label="Themes"/></td>
+    <td><input data-f="verified" type="checkbox" ${e.verified ? "checked" : ""} aria-label="Verified"/></td><td><button class="btn sm quiet" data-del aria-label="Remove">Remove</button></td></tr>`;
+  const prRow = (p = {}) => `<tr><td><select data-f="grp" aria-label="Group">${["Discovery", "Occasion", "Product", "Trust", "Brand"].map((g) => `<option ${g === p.grp ? "selected" : ""}>${g}</option>`).join("")}</select></td>
+    <td style="width:100%"><input data-f="text" value="${esc(p.text || "")}" aria-label="Prompt"/></td><td><input data-f="active" type="checkbox" ${p.active !== 0 ? "checked" : ""} aria-label="Active"/></td><td><button class="btn sm quiet" data-del>Remove</button></td></tr>`;
   $app.innerHTML = `
-    <div class="adminhead"><h2>Settings</h2></div>
-    <div class="card"><h3>Score weights</h3><div class="inline-form">${["seo", "aeo", "social"].map((k) => `<label>${k.toUpperCase()} <input id="w_${k}" type="number" min="0" value="${s.weights[k]}" style="width:70px"/></label>`).join("")}<button class="btn-gold" id="wsave">Save weights</button></div>
-      <p class="hint" style="margin-top:8px">Limits per refresh: ${s.limits.aeo_max_prompts} prompts × ${s.limits.aeo_runs_per_prompt} runs, ${s.limits.vision_max_posts} posts tagged per brand, cost cap $${s.limits.run_cost_cap_usd}. Change in <code>.env</code>.</p></div>
-    <div class="card" style="margin-top:14px"><h3>Seasonal demand moments <span class="hint" style="margin:0">verify lunar dates each year</span></h3>
-      <div class="table-scroll"><table class="edit" id="evt"><thead><tr><th>Name</th><th>Date</th><th>End</th><th>Demand</th><th>Lead wks</th><th>Themes</th><th>Verified</th><th></th></tr></thead><tbody>${s.season_events.map(evRow).join("")}</tbody></table></div>
-      <div class="inline-form"><button class="btn-ghost" id="evadd">Add event</button><button class="btn-gold" id="evsave">Save events</button></div></div>
-    <div class="card" style="margin-top:14px"><h3>AEO prompt panel <span class="hint" style="margin:0">[area], [city], [jeweller], [competitor] are filled per client</span></h3>
-      <div class="table-scroll"><table class="edit" id="prt"><thead><tr><th>Group</th><th>Prompt</th><th>Active</th><th></th></tr></thead><tbody>${s.aeo_prompts.map(prRow).join("")}</tbody></table></div>
-      <div class="inline-form"><button class="btn-ghost" id="pradd">Add prompt</button><button class="btn-gold" id="prsave">Save prompts</button></div></div>`;
+    <div class="page-h"><div><p class="kicker">Admin</p><h1>Settings</h1></div></div>
+    <section class="panel"><h2>Score weights</h2><p class="lead">How much each pillar counts toward the digital presence score.</p>
+      <div class="inline-form">${["seo", "aeo", "social"].map((k) => `<label>${k.toUpperCase()} <input id="w_${k}" type="number" min="0" value="${s.weights[k]}"/></label>`).join("")}<button class="btn primary" id="wsave">Save weights</button></div>
+      <p class="hint">Limits per refresh: ${s.limits.aeo_max_prompts} questions × ${s.limits.aeo_runs_per_prompt} runs, ${s.limits.vision_max_posts} posts tagged per jeweller, cost cap $${s.limits.run_cost_cap_usd}. Change them in the server environment.</p></section>
+    <section class="panel"><h2>Demand calendar <small>Verify lunar dates each year.</small></h2>
+      <div class="table-scroll"><table class="edit" id="evt"><thead><tr><th>Name</th><th>Date</th><th>Ends</th><th>Demand</th><th>Lead wks</th><th>Themes</th><th>Verified</th><th></th></tr></thead><tbody>${s.season_events.map(evRow).join("")}</tbody></table></div>
+      <div class="inline-form"><button class="btn quiet" id="evadd">Add event</button><button class="btn primary" id="evsave">Save calendar</button></div></section>
+    <section class="panel"><h2>AI answer questions <small>[area], [city], [jeweller] and [competitor] are filled per client.</small></h2>
+      <div class="table-scroll"><table class="edit" id="prt"><thead><tr><th>Group</th><th>Question</th><th>Active</th><th></th></tr></thead><tbody>${s.aeo_prompts.map(prRow).join("")}</tbody></table></div>
+      <div class="inline-form"><button class="btn quiet" id="pradd">Add question</button><button class="btn primary" id="prsave">Save questions</button></div></section>`;
   const bindDel = () => document.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => b.closest("tr").remove()));
   bindDel();
   const rows = (sel) => [...document.querySelectorAll(sel + " tbody tr")].map((tr) => Object.fromEntries([...tr.querySelectorAll("[data-f]")].map((i) => [i.dataset.f, i.type === "checkbox" ? i.checked : i.value])));
   document.getElementById("evadd").onclick = () => { document.querySelector("#evt tbody").insertAdjacentHTML("beforeend", evRow()); bindDel(); };
   document.getElementById("pradd").onclick = () => { document.querySelector("#prt tbody").insertAdjacentHTML("beforeend", prRow()); bindDel(); };
   document.getElementById("wsave").onclick = async () => {
-    try { await api("/settings/weights", { method: "PUT", body: { seo: +w_seo.value, aeo: +w_aeo.value, social: +w_social.value } }); toast("Weights saved"); } catch (e) { toast(e.message); }
+    const w = (k) => +document.getElementById("w_" + k).value;
+    try { await api("/settings/weights", { method: "PUT", body: { seo: w("seo"), aeo: w("aeo"), social: w("social") } }); toast("Weights saved"); } catch (e) { toast(e.message); }
   };
   document.getElementById("evsave").onclick = async () => {
     const ev = rows("#evt").filter((r) => r.name && r.date).map((r) => ({ ...r, lead_weeks: +r.lead_weeks, end_date: r.end_date || null, themes: r.themes.split("|").map((t) => t.trim()).filter(Boolean) }));
@@ -804,7 +874,7 @@ async function viewSettings() {
   };
   document.getElementById("prsave").onclick = async () => {
     const pr = rows("#prt").filter((r) => r.text.trim());
-    try { await api("/settings/prompts", { method: "PUT", body: pr }); toast(`${pr.length} prompts saved`); } catch (e) { toast(e.message); }
+    try { await api("/settings/prompts", { method: "PUT", body: pr }); toast(`${pr.length} questions saved`); } catch (e) { toast(e.message); }
   };
 }
 
@@ -812,35 +882,36 @@ function viewMethodology() {
   const defs = [
     ["Engagement rate", "(likes + comments) ÷ followers, averaged over the last 30 posts."],
     ["Posts per week", "Posts in the selected window ÷ weeks in that window (13 or 26)."],
-    ["Activity gap", "Any period of 14 or more days with no post."],
-    ["AEO share of voice", "Mentions of the brand across all prompt answers ÷ total mentions of all brands in the set."],
-    ["AEO mention position", "Average order in which the brand is named in an answer (1 is first), only where it appears."],
-    ["Local rank", "Average position in Google local and organic results across 5 local jewellery queries (21 = not on page one)."],
-    ["Pillar sub-score", "Percentile of the brand within the local competitor set, 0–100, averaged across the pillar's metrics that have data."],
-    ["Digital Presence Score", "Weighted average of the SEO, AEO and Social sub-scores (weights in Settings). Pillars without data are left out and the weights re-balanced."],
-    ["Grid cohesion", "0–100: how close the dominant colours of the latest 12 posts are to each other (vision model palettes)."],
-    ["Seasonality index", "Month search interest ÷ five-year average: 1.0 is normal, 1.5 is 50% above normal."],
+    ["Activity gap", "Any stretch of 14 or more days with no post."],
+    ["Share of AI answers", "Mentions of the jeweller across all answers ÷ mentions of every jeweller in the set."],
+    ["AI mention position", "The average order in which the jeweller is named in an answer (1 is first), counted only where it appears."],
+    ["Local rank", "Average position in Google local and organic results across 5 local jewellery searches (21 means not on page one)."],
+    ["Pillar score", "The jeweller's percentile within the local set, 0 to 100, averaged across the pillar's metrics that have data."],
+    ["Digital presence score", "Weighted average of the SEO, AEO and Social pillar scores (weights in Settings). Pillars without data are left out and the weights rebalanced."],
+    ["Grid cohesion", "0 to 100: how close the dominant colours of the latest 12 posts are to each other."],
+    ["Demand index", "A month's search interest ÷ the five-year average. 1.0 is normal; 1.5 is 50% above normal."],
   ];
-  const pill = Object.entries(PILLARS).map(([p, ms]) => `<tr><td><b>${PILLAR_LABEL[p]}</b></td><td>${ms.map(([k, d]) => `${k}${d < 0 ? " (lower is better)" : ""}`).join(", ")}</td></tr>`).join("");
-  $app.innerHTML = `<div class="method">
-    <h2>Methodology</h2>
-    <p>Every brand, client or competitor, is scored the same way, so the numbers are comparable. Scores read as <b>“where you stand locally”</b>: each metric is turned into a percentile within the jewellers inside the selected radius.</p>
-    <h3>Pillars and metrics</h3><table><tbody>${pill}</tbody></table>
-    <p class="hint" style="margin-top:6px">Content is shown on the radar for context but is not part of the Digital Presence Score.</p>
-    <h3>Metric definitions</h3><table><tbody>${defs.map(([a, b]) => `<tr><td style="width:220px"><b>${a}</b></td><td>${b}</td></tr>`).join("")}</tbody></table>
-    <h3>Data sources</h3>
-    <ul><li>Instagram: Graph API Business Discovery through a KYU-owned business account (public business and creator accounts only).</li>
-    <li>Google Business Profile: Google Places API. Competitors are suggested from Places within the radius and confirmed by an admin.</li>
-    <li>Website: a plain fetch of the public homepage, plus PageSpeed Insights for mobile performance.</li>
+  const pill = Object.entries(PILLARS).map(([p, ms]) => `<tr><td>${PILLAR_LABEL[p]}</td><td>${ms.map(([k, d]) => `${k}${d < 0 ? " (lower is better)" : ""}`).join(", ")}</td></tr>`).join("");
+  $app.innerHTML = `<article class="prose">
+    <p class="kicker">How the assay works</p>
+    <h1>Methodology</h1>
+    <p>Every jeweller, client or competitor, is measured the same way, so the numbers compare. A score reads as <em>where you stand locally</em>: each metric becomes a percentile among the jewellers inside the chosen radius.</p>
+    <h2>Pillars and their metrics</h2><table><tbody>${pill}</tbody></table>
+    <p class="hint">Content appears in the standing chart for context; it is not part of the digital presence score.</p>
+    <h2>Definitions</h2><table><tbody>${defs.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table>
+    <h2>Where the numbers come from</h2>
+    <ul><li>Instagram: Graph API Business Discovery, through a KYU-owned business account. Public business and creator accounts only.</li>
+    <li>Google Business Profile: Google Places API. Competitors are suggested from Places within the radius and confirmed by a person.</li>
+    <li>Website: a plain fetch of the public homepage, plus PageSpeed Insights for mobile speed.</li>
     <li>Local rank: SerpAPI Google results for the store's city.</li>
-    <li>AEO: each prompt is asked of Claude with web search, several times; brand mentions are matched by name and alias.</li>
-    <li>Content: Claude vision labels each recent post (shoot type, likely-synthetic, palette). Labels are cached and can be overridden.</li>
-    <li>Seasonality: Google Trends (5 years) when available; festival dates are kept in an editable table.</li>
+    <li>AI answers: each question is put to Claude with web search, more than once. Jewellers are matched by name and alias. Answers are reused for a month to keep costs down.</li>
+    <li>Content: Claude vision labels each recent post (shoot type, likely AI-made, palette). Labels are cached and can be overridden.</li>
+    <li>Season: Google Trends over five years where available; festival dates sit in an editable table.</li>
     <li>Footfall: weekly walk-ins entered by the store.</li></ul>
-    <h3>Data honesty</h3>
-    <ul><li>Every number shows its source and capture time on hover.</li><li>Anything that is not real data is labelled <span class="badge-illus">Illustrative data</span>, including in PDFs; turning off “Fill gaps” shows live data only.</li>
-    <li>Official APIs only. No scraping behind logins. Public business information only, with no follower personal data.</li><li>If a source fails, the refresh log records it and the metric shows as unavailable.</li></ul>
-  </div>`;
+    <h2>Honesty rules</h2>
+    <ul><li>Every number shows its source and capture time on hover.</li><li>Anything that is not real data is marked <span class="badge-illus">Illustrative</span>, in PDFs too. Turning off “Fill gaps” shows live data only.</li>
+    <li>Official APIs only. No scraping behind logins. Public business information only; nothing about followers as people.</li><li>When a source fails, the refresh log records it and the metric shows as unavailable.</li></ul>
+  </article>`;
 }
 
 // ---------- router ----------
@@ -852,6 +923,8 @@ async function route() {
   document.getElementById("navadmin").hidden = !state.me.admin;
   document.getElementById("navlogin").hidden = state.me.admin || !state.me.auth_enabled;
   document.getElementById("navlogout").hidden = !(state.me.admin && state.me.auth_enabled);
+  const section = parts[0] === "methodology" ? "methodology" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
+  document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
   const needAdmin = ["audit", "pitch", "admin"].includes(parts[0]) && !state.me.admin;
   if (needAdmin) { location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
   if (parts[0] === "audit" && parts[1] === "preview" && parts[2]) return viewAudit(parts[2], true);

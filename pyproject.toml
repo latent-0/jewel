@@ -1,0 +1,19 @@
+[project]
+name = "kyu-audit"
+version = "0.1.0"
+description = "KYU Audit for Jewellery Brands"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "itsdangerous>=2.1",
+    "pydantic>=2",
+    "anthropic>=2",
+    "psycopg[binary]>=3.2",
+    "pytrends>=4.9",
+]
+
+[tool.vercel]
+entrypoint = "backend.app:app"

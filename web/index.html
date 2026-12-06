@@ -6,26 +6,27 @@
   <title>KYU Audit for Jewellery Brands</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#f3f0e8" />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
 </head>
 <body>
-  <header class="topbar no-print">
+  <header class="topbar">
     <a class="brand" href="#/">
       <span class="brand-mark">KYU</span>
-      <span class="brand-text">Audit <em>for Jewellery Brands</em></span>
+      <span class="brand-text">Audit <em>for jewellery brands</em></span>
     </a>
     <nav>
-      <a href="#/">Search</a>
-      <a href="#/methodology">Methodology</a>
-      <a href="#/admin" id="navadmin" hidden>Admin</a>
+      <a href="#/" data-nav="home">Search</a>
+      <a href="#/methodology" data-nav="methodology">Methodology</a>
+      <a href="#/admin" id="navadmin" data-nav="admin" hidden>Admin</a>
       <a href="#/login" id="navlogin" hidden>Log in</a>
       <a href="#/" id="navlogout" hidden>Log out</a>
     </nav>
   </header>
   <main id="app"></main>
-  <div id="toast" class="toast"></div>
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/data.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
