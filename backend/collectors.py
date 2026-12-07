@@ -218,7 +218,8 @@ def places(brand: dict, run: Run) -> None:
     phones = site_phones.get("sitePhones") or []
     if vals["gbpPhone"] and phones:
         db.snapshot(brand["id"], "napConsistent", _digits(vals["gbpPhone"]) in phones, "Website vs Google Business Profile phone", run.id)
-    run.add("places", "ok", f"{p.get('displayName', {}).get('text')}: {vals['gbpRating']}★ from {vals['gbpReviews']} reviews", brand["id"])
+    rated = f"{vals['gbpRating']}★ from {vals['gbpReviews']} reviews" if vals["gbpReviews"] else "no Google reviews yet"
+    run.add("places", "ok", f"{p.get('displayName', {}).get('text')}: {rated}", brand["id"])
 
 
 def suggest_competitors(client_id: str, radius_km: float) -> list[dict]:
