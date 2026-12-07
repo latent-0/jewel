@@ -355,23 +355,30 @@ def refresh(bid: str, force: bool = False, steps: str = ""):
 def health():
     """Liveness and seed state, nothing private."""
     return {"ok": True, "db": "postgres" if config.DATABASE_URL else "sqlite",
-            "local_set_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='area_seed_v2'"))}
+            "local_set_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='area_seed_v3'"))}
 
 
 @app.get("/api/cron")
-def cron(request: Request):
+def cron(request: Request, client: str = "", steps: str = "", force: bool = False):
     """Vercel Cron (daily): refresh one client jeweller whose last full refresh is over a week old.
-    AEO inside it still only runs when due and within the monthly budget."""
+    AEO inside it still only runs when due and within the monthly budget.
+    With the same secret, an operator can also run chosen steps for one client now (client=, steps=, force=1)."""
     if not config.CRON_SECRET or not secrets.compare_digest(request.headers.get("authorization", ""), f"Bearer {config.CRON_SECRET}"):
         raise HTTPException(401, "Unauthorized")
-    bid = jobs.due_client()
+    bid = client if (force and client) else jobs.due_client()
     if not bid:
         return {"refreshed": None}
+    if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
+        raise HTTPException(404, "Client jeweller not found")
+    want = [s for s in steps.split(",") if s] or None
     try:
-        run_id = jobs.start_refresh(bid)
+        run_id = jobs.start_refresh(bid, want, kind="refresh" if want is None else "partial")
     except RuntimeError as e:
         return {"refreshed": None, "note": str(e)}
-    return {"refreshed": bid, "run_id": run_id}
+    r = db.q1("SELECT status, cost_usd, log FROM runs WHERE id=?", (run_id,))
+    log = json.loads(r["log"] or "[]")
+    return {"refreshed": bid, "run_id": run_id, "status": r["status"], "cost_usd": r["cost_usd"],
+            "log": [f'{l["brand"] or "-"} | {l["step"]} | {l["status"]} | {l["detail"][:140]}' for l in log]}
 
 
 @app.get("/api/brands/{bid}/aeo", dependencies=[Depends(admin)])

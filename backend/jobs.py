@@ -92,7 +92,7 @@ def _refresh(client_id: str, run_id: int, steps: list[str] | None, fresh: bool =
     want = lambda s: steps is None or s in steps
     status, error = "done", None
     try:
-        if steps is None:  # a full refresh keeps 3-4 same-PIN jewellers in the set
+        if want("area"):  # a full refresh keeps the same-PIN and nearby-PIN set filled
             try:
                 pick = collectors.area_pick(client_id)
                 run.add("area", "ok" if pick["added"] else "skipped", pick["note"], client_id)

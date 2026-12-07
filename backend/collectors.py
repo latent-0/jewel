@@ -188,6 +188,12 @@ def places(brand: dict, run: Run) -> None:
         if not p:
             return run.add("places", "error", "No matching Google Business Profile found; set the place id manually", brand["id"])
         db.x("UPDATE brands SET gbp_place_id=? WHERE id=?", (p["id"], brand["id"]))
+    status = p.get("businessStatus")
+    if status and status != "OPERATIONAL":
+        db.snapshot(brand["id"], "gbpStatus", status, "Google Places API", run.id)
+        if status == "CLOSED_PERMANENTLY":  # a closed shop is not a competitor: drop it, and never auto-add it again
+            db.x("UPDATE competitor_links SET active=0 WHERE competitor_id=?", (brand["id"],))
+            return run.add("places", "warning", f"Google lists this business as permanently closed; removed from competitor sets", brand["id"])
     loc = p.get("location")
     if store and loc and (store["approx_location"] or not store["lat"]):
         db.x("UPDATE stores SET lat=?, lng=?, approx_location=0, address=COALESCE(address, ?) WHERE id=?",
@@ -230,7 +236,7 @@ def suggest_competitors(client_id: str, radius_km: float) -> list[dict]:
                                                  WHERE l.client_id=? AND l.active=1""", (client_id,))}
     out = []
     for p in r.json().get("places", []):
-        if p["id"] == (client or {}).get("gbp_place_id"):
+        if p["id"] == (client or {}).get("gbp_place_id") or p.get("businessStatus", "OPERATIONAL") != "OPERATIONAL":
             continue
         loc = p.get("location", {})
         out.append({
@@ -295,7 +301,8 @@ def area_pick(client_id: str) -> dict:
                         WHERE l.client_id=? AND l.active=1 AND s.pincode=?""", (client_id, pin))["n"]
     now_near = db.q1("""SELECT COUNT(*) AS n FROM competitor_links l JOIN stores s ON s.brand_id=l.competitor_id JOIN brands b ON b.id=l.competitor_id
                         WHERE l.client_id=? AND l.active=1 AND b.is_sample=0 AND COALESCE(s.pincode,'')<>'' AND s.pincode<>?""", (client_id, pin))["n"]
-    note = f"{now_same} from {pin}, {now_near} from nearby PIN codes"
+    names = [r["name"] for r in db.q(f"SELECT name FROM brands WHERE id IN ({','.join('?' * len(added))})", tuple(added))] if added else []
+    note = f"{now_same} from {pin}, {now_near} from nearby PIN codes" + (f"; added {', '.join(names)}" if names else "")
     if now_same < AREA_MIN or now_near < NEAR_MAX:
         note += ("; Google Places found no more" if config.GOOGLE_PLACES_API_KEY
                  else "; add GOOGLE_PLACES_API_KEY to find more automatically, or add them by hand")

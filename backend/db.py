@@ -277,6 +277,7 @@ def init() -> None:
         if not q1("SELECT id FROM brands LIMIT 1"):
             _seed()
         _seed_area()
+        _seed_area_v3()
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -296,9 +297,10 @@ AREA_JEWELLERS = [
      "No. 231, 1st Floor, Chickpet Main Road, opposite Syndicate Bank, Chickpet, Bengaluru 560053", 12.97041, 77.57827, "same-pin",
      "No website found. Address agrees across Justdial, Sulekha (as Sudarshan Jewellers & Silks, 231-232 Chikpet Main Road) "
      "and todaygoldrateinchennai.com; established 2008 per directory listing."),
-    ("sri-kamadhenu-jewellers-chickpet", "Sri Kamadhenu Jewellers", None, "https://sri-kamdhenu-jewellers.ueniweb.com/",
-     "RT Street, Chickpet, Bengaluru 560053", 12.96975, 77.58044, "same-pin",
-     "Address and hours from the shop's own business website; no door number published."),
+    ("sunrise-jewellers-avenue-road", "Sunrise Jewellers", "@sunrise_jewellers", "https://www.sunrisejewellers.com/",
+     "No. 511, Avenue Road, Kumbarpet, Chickpet, Bengaluru 560053", 12.96835, 77.57880, "same-pin",
+     "Google Business Profile (511 Avenue Rd, 560053, operational, 376 reviews) links to the shop's own website, which "
+     "names Avenue Road; WeddingWire lists the same door number (511, Main Avenue Road, Chickpet) under PIN 560002."),
     ("sundeep-jewellers-avenue-road", "Sundeep Jewellers", None, "https://www.sundeepjewellers.com/",
      "Ground Floor, Shop No. 10, Ranganatha Mansion, Avenue Road, Bengaluru 560002", 12.96983, 77.57971, "nearby-pin",
      "Address from the shop's own website (contact page); founded 2001 by Praveen and Sandeep Jain per its about page."),
@@ -314,33 +316,29 @@ AREA_JEWELLERS = [
 ]
 # Seeded in the first pass but dropped after checking: one is listed as closed down, two have conflicting
 # or single-source addresses.
-AREA_DROPPED = ["sri-padmavathi-jewellers-chickpet", "anmol-jewellers-chickpet", "sampath-jewellers-chickpet"]
+AREA_DROPPED = ["sri-padmavathi-jewellers-chickpet", "anmol-jewellers-chickpet", "sampath-jewellers-chickpet",
+                "sri-kamadhenu-jewellers-chickpet"]  # Google Places: CLOSED_PERMANENTLY (checked 2026-12-07)
+# Google Business Profiles matched by hand where the name search missed; each address agrees with the shop's own site.
+AREA_PLACE_IDS = {"c-krishniah-chetty-commercial-street": "ChIJNYxx0okWrjsRXv4sNR7eVI8",
+                  "revaz-jewellery-basavanagudi": "ChIJX-z7Ce0VrjsRxEdgUqfAJ18",
+                  "tvc-jewel-gandhinagar": "ChIJKyC4RO8XrjsRAGzBMCCTWZg",
+                  # the name search matched a Rajajinagar shop; this is the Avenue Road one (10, 145 Avenue Rd, 560002)
+                  "sundeep-jewellers-avenue-road": "ChIJzSDjuLcXrjsRGDZ2uyo9bUo",
+                  "sunrise-jewellers-avenue-road": "ChIJlUegjgkWrjsRh7FYCGfkrCI"}
 
 
 def _seed_area() -> None:
     """Install the checked local set for PKB once (and undo the unverified first pass)."""
     if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='area_seed_v2'"):
         return
-    from .collectors import haversine_km
     for bid in AREA_DROPPED:
         delete_brand_data(bid)
     # PKB's own pin: B.V.K. Iyengar Road on OpenStreetMap (A.S. Char Street runs off it)
     x("UPDATE stores SET lat=?, lng=?, pincode='560053' WHERE brand_id='pkb' AND approx_location=1", (12.96961, 77.57550))
     base = q1("SELECT lat, lng FROM stores WHERE brand_id='pkb' ORDER BY id LIMIT 1")
     t = now()
-    for bid, name, handle, site, addr, lat, lng, tier, note in AREA_JEWELLERS:
-        if not q1("SELECT id FROM brands WHERE id=?", (bid,)):
-            x("INSERT INTO brands(id,name,handle,website,is_client,notes,created_at) VALUES(?,?,?,?,0,?,?)",
-              (bid, name, handle, site, note + " Pin placed on the street, not the door.", t))
-            x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode)
-                 VALUES(?,?,?,?,?,?,?,1,?)""", (bid, addr, None, "Bengaluru", "Karnataka", lat, lng, pincode_of(addr)))
-        else:  # carried over from the first pass: bring its record up to the checked version
-            x("UPDATE brands SET name=?, handle=?, website=?, notes=? WHERE id=?", (name, handle, site, note + " Pin placed on the street, not the door.", bid))
-            x("UPDATE stores SET address=?, locality=NULL, lat=?, lng=?, approx_location=1, pincode=? WHERE brand_id=?", (addr, lat, lng, pincode_of(addr), bid))
-        dist = haversine_km(base["lat"], base["lng"], lat, lng) if base and base["lat"] else None
-        x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
-             ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=excluded.distance_km, source=excluded.source""",
-          ("pkb", bid, dist, tier))
+    for row in AREA_JEWELLERS:
+        _upsert_area_jeweller(row, base, t)
     for bid, key, value, source, at in AREA_SNAPSHOTS:
         if q1("SELECT id FROM brands WHERE id=?", (bid,)) and not q1("SELECT 1 FROM metric_snapshots WHERE brand_id=? AND key=?", (bid, key)):
             snapshot(bid, key, value, source, captured_at=at)
@@ -349,6 +347,38 @@ def _seed_area() -> None:
             x("INSERT INTO trend_series(region,month,value,captured_at) VALUES(?,?,?,?)", ("IN-KA", month, value, at))
     retire_placeholders("pkb")
     set_setting("area_seed_v2", t)
+
+
+def _upsert_area_jeweller(row, base, t) -> None:
+    from .collectors import haversine_km
+    bid, name, handle, site, addr, lat, lng, tier, note = row
+    if not q1("SELECT id FROM brands WHERE id=?", (bid,)):
+        x("INSERT INTO brands(id,name,handle,website,is_client,notes,created_at) VALUES(?,?,?,?,0,?,?)",
+          (bid, name, handle, site, note + " Pin placed on the street, not the door.", t))
+        x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode)
+             VALUES(?,?,?,?,?,?,?,1,?)""", (bid, addr, None, "Bengaluru", "Karnataka", lat, lng, pincode_of(addr)))
+    else:  # carried over from an earlier pass: bring its record up to the checked version
+        x("UPDATE brands SET name=?, handle=?, website=?, notes=? WHERE id=?", (name, handle, site, note + " Pin placed on the street, not the door.", bid))
+        x("UPDATE stores SET address=?, locality=NULL, lat=?, lng=?, approx_location=1, pincode=? WHERE brand_id=?", (addr, lat, lng, pincode_of(addr), bid))
+    dist = haversine_km(base["lat"], base["lng"], lat, lng) if base and base["lat"] else None
+    x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+         ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=excluded.distance_km, source=excluded.source""",
+      ("pkb", bid, dist, tier))
+
+
+def _seed_area_v3() -> None:
+    """Second check, with Google Places: drop the shop listed as closed, pin the hand-matched profiles."""
+    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='area_seed_v3'"):
+        return
+    for bid in AREA_DROPPED:
+        delete_brand_data(bid)
+    base = q1("SELECT lat, lng FROM stores WHERE brand_id='pkb' ORDER BY id LIMIT 1")
+    for row in AREA_JEWELLERS:  # adds the replacement same-PIN shop where v2 already ran
+        if not q1("SELECT id FROM brands WHERE id=?", (row[0],)):
+            _upsert_area_jeweller(row, base, now())
+    for bid, pid in AREA_PLACE_IDS.items():
+        x("UPDATE brands SET gbp_place_id=? WHERE id=?", (pid, bid))
+    set_setting("area_seed_v3", now())
 
 
 # Measured with the app's own website collector on the date shown (PageSpeed was rate-limited without a key,
@@ -398,17 +428,6 @@ AREA_SNAPSHOTS: list = [
     ('sanjay-jewellers-chickpet', 'siteSchemaProduct', False, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
     ('sanjay-jewellers-chickpet', 'siteSitemap', True, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
     ('sanjay-jewellers-chickpet', 'siteTitle', True, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'schema', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteFaq', False, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteH1', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteHealth', 75, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteHttps', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteMetaDescription', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'sitePhones', ['9946464407'], 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteSchemaLocal', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteSchemaProduct', False, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteSitemap', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
-    ('sri-kamadhenu-jewellers-chickpet', 'siteTitle', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
     ('sundeep-jewellers-avenue-road', 'schema', False, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
     ('sundeep-jewellers-avenue-road', 'siteFaq', False, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
     ('sundeep-jewellers-avenue-road', 'siteH1', True, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
