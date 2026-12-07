@@ -373,4 +373,6 @@ table.edit input[type="checkbox"] { width: auto; display: inline; accent-color: 
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-.areamap{width:100%;height:auto;max-height:300px;display:block;border-top:1px solid var(--rule,#d9d3c4);border-bottom:1px solid var(--rule,#d9d3c4);margin:4px 0 8px}
+.areamap{width:100%;height:auto;max-height:380px;display:block;border-top:1px solid var(--rule,#d9d3c4);border-bottom:1px solid var(--rule,#d9d3c4);margin:4px 0 8px}
+.sec-b{min-width:0}
+.areamap{max-width:100%}

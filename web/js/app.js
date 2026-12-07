@@ -1,7 +1,7 @@
 /* KYU Audit for Jewellery Brands — web app (vanilla JS, talks to the FastAPI backend in /backend). */
 
 const $app = document.getElementById("app");
-const state = { period: 6, radius: 10, anon: false, fill: true, sortKey: "score", sortAsc: false, me: { admin: false, auth_enabled: false } };
+const state = { period: 6, radius: 10, anon: false, fill: false, sortKey: "score", sortAsc: false, me: { admin: false, auth_enabled: false } };
 const TODAY = new Date();
 const DEFAULT_WEIGHTS = { seo: 33, aeo: 33, social: 34 };
 
@@ -209,24 +209,39 @@ function areaMap(ctx) {
     return { b, dx, dy, d: Math.hypot(dx, dy), same: pin && b.store.pincode === pin, approx: !!b.store.approx_location };
   });
   if (!pts.length) return "";
-  const W = 900, H = 270, cx = W / 2, cy = H / 2;
+  const W = 900, H = 340, cx = W / 2, cy = H / 2;
   const maxD = Math.max(0.3, ...pts.map((p) => p.d));
   const ring = [0.25, 0.5, 1, 2, 3, 5, 10, 25].find((r) => r >= maxD) || maxD;
-  const k = (H / 2 - 28) / ring;
-  const rings = [ring / 2, ring].map((r) => `<circle cx="${cx}" cy="${cy}" r="${r * k}" fill="none" stroke="#16130f" stroke-opacity=".18" stroke-dasharray="2 4"/>
-    <text x="${cx + r * k + 4}" y="${cy - 4}" font-size="14" fill="#7a7266" font-family="IBM Plex Mono, monospace">${r < 1 ? Math.round(r * 1000) + " m" : r + " km"}</text>`).join("");
-  const dots = pts.map((p, i) => {
-    const x = cx + p.dx * k, y = cy - p.dy * k, right = p.dx >= 0 || x < 160;
-    return `<g><circle cx="${x}" cy="${y}" r="7" fill="${p.same ? "#16130f" : "#f3f0e8"}" stroke="#16130f" stroke-width="1.5"/>
-      <text x="${right ? x + 12 : x - 12}" y="${y + 6}" text-anchor="${right ? "start" : "end"}" font-size="17" fill="#16130f" font-family="IBM Plex Sans, sans-serif">${esc(ctx.label(p.b))}</text></g>`;
+  // square-root distance scale: close neighbours spread out, far ones still fit
+  const R = H / 2 - 30, rad = (d) => Math.sqrt(d / ring) * R;
+  const rings = [...new Set([0.5, 1, 2, 5, 10, 25].filter((r) => r < ring).slice(-2).concat(ring))].map((r) => `<circle cx="${cx}" cy="${cy}" r="${rad(r)}" fill="none" stroke="#16130f" stroke-opacity=".18" stroke-dasharray="2 4"/>
+    <text x="${cx}" y="${cy - rad(r) - 4}" text-anchor="middle" font-size="13" fill="#7a7266" font-family="IBM Plex Mono, monospace">${r < 1 ? Math.round(r * 1000) + " m" : r + " km"}</text>`).join("");
+  // place labels left or right of each pin, then push apart vertically so a tight cluster stays readable
+  const labels = pts.map((p) => {
+    const s = p.d ? rad(p.d) / p.d : 0, x = cx + p.dx * s, y = cy - p.dy * s;
+    const name = ctx.label(p.b), short = name.length > 26 ? name.slice(0, 25) + "…" : name;
+    return { p, x, y, right: p.dx >= 0, ly: y, text: short + (p.same || !p.b.store.pincode ? "" : ` · ${p.b.store.pincode}`) };
+  });
+  // balance the two label columns
+  const byX = [...labels].sort((a, b) => a.x - b.x);
+  byX.forEach((l, i) => (l.right = i >= Math.floor(byX.length / 2)));
+  for (const side of [true, false]) {
+    const col = labels.filter((l) => l.right === side).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < col.length; i++) col[i].ly = Math.max(col[i].ly, col[i - 1].ly + 22);
+  }
+  const dots = labels.map((l) => {
+    const lx = l.right ? Math.max(l.x + 16, cx + R + 24) : Math.min(l.x - 16, cx - R - 24);
+    return `<g><line x1="${l.x}" y1="${l.y}" x2="${lx}" y2="${l.ly}" stroke="#16130f" stroke-opacity=".35"/>
+      <circle cx="${l.x}" cy="${l.y}" r="7" fill="${l.p.same ? "#16130f" : "#f3f0e8"}" stroke="#16130f" stroke-width="1.5"/>
+      <text x="${l.right ? lx + 4 : lx - 4}" y="${l.ly + 6}" text-anchor="${l.right ? "start" : "end"}" font-size="17" fill="#16130f" font-family="IBM Plex Sans, sans-serif">${esc(l.text)}</text></g>`;
   }).join("");
   const samePin = pts.filter((p) => p.same).length, approx = pts.some((p) => p.approx) || c.approx_location;
   return blk(`Where they sit${pin ? `, PIN ${esc(pin)}` : ""}`, `<svg class="areamap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of competitor stores around ${esc(ctx.client.name)}">
     ${rings}<line x1="${cx}" y1="14" x2="${cx}" y2="30" stroke="#7a7266"/><text x="${cx}" y="11" text-anchor="middle" font-size="13" fill="#7a7266" font-family="IBM Plex Mono, monospace">N</text>
     ${dots}
     <rect x="${cx - 9}" y="${cy - 9}" width="18" height="18" fill="#b8321e" transform="rotate(45 ${cx} ${cy})"/>
-    <text x="${cx - 16}" y="${cy - 16}" text-anchor="end" font-size="18" font-weight="600" fill="#b8321e" font-family="IBM Plex Sans, sans-serif">${esc(ctx.client.name)}</text></svg>
-    <p class="hint">${samePin} of ${pts.length} in the same PIN code (filled dots). ${approx ? "Pins are approximate until each store is matched in Google Places." : ""}</p>`);
+    <text x="${cx}" y="${cy + 34}" text-anchor="middle" font-size="18" font-weight="600" fill="#b8321e" font-family="IBM Plex Sans, sans-serif">${esc(ctx.client.name)}</text></svg>
+    <p class="hint">Filled: same PIN code (${samePin}). Hollow: neighbouring PIN codes (${pts.length - samePin}), labelled with theirs. ${approx ? "Pins sit on the store's street (OpenStreetMap) until each is matched in Google Places." : ""}</p>`);
 }
 const extUrl = (u) => (u.startsWith("http") ? u : "https://" + u);
 const igUrl = (h) => `https://www.instagram.com/${encodeURIComponent(h.replace(/^@/, ""))}/`;
@@ -485,15 +500,17 @@ function peaksList(ctx, limit) {
 }
 
 function funnel(ctx) {
-  const c = ctx.client, f = c.m.funnel;
+  const c = ctx.client;
+  // Reach, engagement and intent need the jeweller's own Insights access; without gap-filling they show as not connected.
+  const f = state.fill ? c.m.funnel : { reach: null, engaged: null, intent: null, visits: c.walkins ? c.walkins.count : null };
   const stages = [["Reach", f.reach, "Impressions and profile visits · Instagram Insights (client must connect)"], ["Engaged", f.engaged, "Likes, comments, saves, shares"],
     ["Intent", f.intent, "Calls, directions, website clicks · Google profile performance (client must grant access)"],
     ["Store visits", f.visits, c.walkins ? `Walk-ins entered for the week of ${c.walkins.week_start}` : "Weekly walk-ins · enter below"]];
-  const max = Math.log10(Math.max(10, f.reach));
+  const max = Math.log10(Math.max(10, ...[f.reach, f.engaged, f.intent, f.visits].filter((v) => v != null)));
   const monday = new Date(TODAY); monday.setDate(TODAY.getDate() - ((TODAY.getDay() + 6) % 7));
-  return `<div class="funnel">${stages.map(([l, v, s], i) => `<div class="stage ${i === 3 ? "last" : ""}"><div class="r1"><span>${l}</span><b>${fmt(v)}</b></div><div class="bar" style="width:${Math.max(6, (Math.log10(Math.max(v, 1)) / max) * 100)}%"></div><small>${s}</small></div>`).join("")}</div>
+  return `<div class="funnel">${stages.map(([l, v, s], i) => `<div class="stage ${i === 3 ? "last" : ""}"><div class="r1"><span>${l}</span><b>${v == null ? '<span class="muted">Not connected</span>' : fmt(v)}</b></div>${v == null ? "" : `<div class="bar" style="width:${Math.max(6, (Math.log10(Math.max(v, 1)) / max) * 100)}%"></div>`}<small>${s}</small></div>`).join("")}</div>
   ${ctx.data.share || ctx.data.preview || !state.me.admin ? "" : `<div class="walkin no-print"><input id="wk" type="date" value="${monday.toISOString().slice(0, 10)}" aria-label="Week starting"/><input id="walkins" type="number" min="0" placeholder="Walk-ins that week"/><button class="btn sm" id="savewalk">Save</button></div>`}
-  <p class="hint">Reach and intent stay illustrative until the jeweller connects Instagram Insights and Google Business Profile. Store visits are real once entered.</p>`;
+  <p class="hint">${state.fill ? "Reach and intent are illustrative until the jeweller connects Instagram Insights and Google Business Profile." : "Reach, engagement and intent appear once the jeweller connects Instagram Insights and Google Business Profile."} Store visits are real once entered.</p>`;
 }
 
 function runBadge(run) {
@@ -582,7 +599,7 @@ async function viewAudit(id, preview = false) {
 
       ${sec("06", "The season ahead", "Jewellery demand by month, and the dates content has to start.", `
         <div class="cols">
-          ${blk(`Demand index, next 12 months ${payload.trend.real ? liveBadge : illusBadge}`, `<p class="hint" style="margin:0 0 12px">Search interest against the 5-year average for gold, bridal, diamond and coin searches${payload.trend.real ? ` (${esc(payload.trend.region)}, Google Trends, ${esc(payload.trend.captured_at)})` : ""}.</p>${seasonSVG(payload.trend)}`)}
+          ${blk(`Demand index, next 12 months ${payload.trend.real ? liveBadge : illusBadge}`, `<p class="hint" style="margin:0 0 12px">Search interest against the 5-year average for gold, bridal, diamond and coin searches${payload.trend.real ? ` (${esc(payload.trend.region)}, Google Trends, ${esc(payload.trend.captured_at)})` : ""}.</p>${payload.trend.real || state.fill ? seasonSVG(payload.trend) : `<p class="hint">No Google Trends pull yet for this region. It runs with the next refresh.</p>`}`)}
           ${blk("Coming up", `<div class="peaks">${peaksList(ctx, 4)}</div><p class="hint">Festival and muhurat dates follow the lunar calendar. Mark each as verified in Settings.</p>`)}
         </div>`)}
 
@@ -590,7 +607,7 @@ async function viewAudit(id, preview = false) {
         <div class="cols wide-l">
           ${blk("Recommended", `<ol class="moves">${recs.slice(0, 6).map((r, i) => `<li><span class="mv-n">${two(i + 1)}</span><div><h4>${esc(r.title)}</h4><p>${esc(r.body)}</p><p class="why">${esc(r.why)}</p></div></li>`).join("") || "<li><span></span><p>No gaps against the local median. Keep the cadence.</p></li>"}</ol>
             ${state.fill ? `<p class="hint">With gap-filling on, some triggers may come from illustrative numbers. Turn it off to see moves from live data only.</p>` : ""}`)}
-          ${blk(`From screen to store ${illusBadge}`, funnel(ctx))}
+          ${blk(`From screen to store ${state.fill ? illusBadge : ""}`, funnel(ctx))}
         </div>`)}
       <p class="footer-note">KYU Audit for jewellery brands · Official APIs and public business information only · No scraping behind logins.</p>`;
     bindFilters(render, client, data);
@@ -681,7 +698,7 @@ async function viewPitch(id, opts = {}) {
   try {
     payload = opts.preview ? previewPayload(decodeURIComponent(id)) : opts.token ? await api("/share/" + encodeURIComponent(opts.token)) : await api("/audit/" + encodeURIComponent(id));
   } catch (e) { return errorView(e); }
-  if (payload.share) { state.anon = payload.share.anon; state.period = payload.share.period; state.radius = payload.share.radius; state.fill = true; }
+  if (payload.share) { state.anon = payload.share.anon; state.period = payload.share.period; state.radius = payload.share.radius; state.fill = false; }
   const render = () => {
     const data = prepare(payload);
     const ctx = context(data), client = ctx.client, s = ctx.scores[client.id];
@@ -814,10 +831,10 @@ async function viewBrandAdmin(id) {
       <button class="btn primary" id="refresh" ${b.can_refresh[0] ? "" : `title="${esc(b.can_refresh[1])}"`}>Refresh data</button></div>
     <div id="runlog">${lastRun ? runLog({ ...lastRun, log: JSON.parse(lastRun.log || "[]") }) : ""}</div>
     ${b.is_client ? `<section class="panel" id="aeocard"><h2>AI answer check</h2><p class="hint">Loading…</p></section>` : ""}
-    ${b.is_client ? `<section class="panel"><h2>Competitor set <small>Keep 3 to 4 jewellers from the same PIN code${b.store?.pincode ? ` (${esc(b.store.pincode)})` : ""}; refreshes top this up automatically.</small></h2>
+    ${b.is_client ? `<section class="panel"><h2>Competitor set <small>3 to 4 jewellers from the same PIN code${b.store?.pincode ? ` (${esc(b.store.pincode)})` : ""} and up to 4 from nearby PIN codes; refreshes top this up automatically.</small></h2>
       <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Instagram</th><th>PIN</th><th>Distance</th><th>Added from</th><th></th></tr></thead><tbody>
       ${b.competitors.map((c) => `<tr><td><a href="#/admin/brand/${esc(c.id)}">${esc(c.name)}</a>${c.is_sample ? ' <span class="badge-illus">Placeholder</span>' : ""}</td><td>${esc(c.handle || "—")}</td><td>${esc(c.pincode || "—")}</td><td>${c.distance_km == null ? "?" : c.distance_km + " km"}</td><td>${esc(c.source)}</td><td><button class="btn sm quiet" data-rm="${esc(c.id)}">Remove</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">None yet</td></tr>`}</tbody></table></div>
-      <div class="inline-form"><button class="btn" id="cauto">Pick 3–4 from the same PIN code</button><span class="hint" id="cautonote"></span></div>
+      <div class="inline-form"><button class="btn" id="cauto">Fill from same and nearby PIN codes</button><span class="hint" id="cautonote"></span></div>
       <div class="inline-form"><input id="cname" placeholder="Competitor name" aria-label="Competitor name"/><input id="chandle" placeholder="@instagram" aria-label="Instagram"/><input id="csite" placeholder="Website" aria-label="Website"/><button class="btn" id="cadd">Add</button></div>
       <div class="inline-form"><label>Find on Google within <select id="crad"><option>3</option><option>5</option><option selected>10</option><option>15</option></select> km</label><button class="btn" id="csug">Suggest from Google Places</button></div>
       <div id="sugs"></div></section>` : ""}

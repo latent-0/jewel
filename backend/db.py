@@ -282,40 +282,164 @@ def init() -> None:
             raise
 
 
-# Real jewellers in PKB's PIN code (560053, Chickpet), entered by hand until Google Places picks the set.
-# Addresses come from each shop's own site or a public business directory; map pins are approximate.
+# The local set for PKB, entered by hand until Google Places can pick it. Each one was checked against the
+# shop's own website or, where it has none, two or more public directories that agree on the address.
+# Coordinates are the street's position on OpenStreetMap, so pins are approximate (street, not door).
+# (id, name, instagram, website, address, lat, lng, tier, evidence)
 AREA_JEWELLERS = [
     ("sanjay-jewellers-chickpet", "Sanjay Jewellers", "@sanjay_jewellers", "https://sanjayjewellers.in/",
-     "No. 233/1, Rangaswamy Temple Street, Anchepet, Chickpet, Bengaluru 560053", 12.9688, 77.5786,
-     "Address from the shop's own website (locations page)."),
-    ("sri-padmavathi-jewellers-chickpet", "Sri Padmavathi Jewellers", None, None,
-     "#213, R.T. Street, Chickpet, Bengaluru 560053", 12.9694, 77.5789, "Address from a public business directory (Sulekha)."),
-    ("anmol-jewellers-chickpet", "Anmol Jewellers", None, None,
-     "#8, R.T. Street, near Rangaswamy Temple, Chickpet, Bengaluru 560053", 12.9681, 77.5783, "Address from a public business directory (Sulekha)."),
-    ("sampath-jewellers-chickpet", "Sampath Jewellers", None, None,
-     "#58, Ranasinghpet, Police Road, Chickpet, Bengaluru 560053", 12.9702, 77.5748, "Address from a public business directory (Sulekha)."),
+     "No. 233/1, Rangaswamy Temple Street, Anchepet, Chickpet, Bengaluru 560053", 12.97089, 77.57813, "same-pin",
+     "Address and Instagram from the shop's own website (sanjayjewellers.in, locations page)."),
+    ("sudarshan-jewellers-chickpet", "Sudarshan Jewellers", None, None,
+     "No. 231, 1st Floor, Chickpet Main Road, opposite Syndicate Bank, Chickpet, Bengaluru 560053", 12.97041, 77.57827, "same-pin",
+     "No website found. Address agrees across Justdial, Sulekha (as Sudarshan Jewellers & Silks, 231-232 Chikpet Main Road) "
+     "and todaygoldrateinchennai.com; established 2008 per directory listing."),
+    ("sri-kamadhenu-jewellers-chickpet", "Sri Kamadhenu Jewellers", None, "https://sri-kamdhenu-jewellers.ueniweb.com/",
+     "RT Street, Chickpet, Bengaluru 560053", 12.96975, 77.58044, "same-pin",
+     "Address and hours from the shop's own business website; no door number published."),
+    ("sundeep-jewellers-avenue-road", "Sundeep Jewellers", None, "https://www.sundeepjewellers.com/",
+     "Ground Floor, Shop No. 10, Ranganatha Mansion, Avenue Road, Bengaluru 560002", 12.96983, 77.57971, "nearby-pin",
+     "Address from the shop's own website (contact page); founded 2001 by Praveen and Sandeep Jain per its about page."),
+    ("tvc-jewel-gandhinagar", "T. V. Chandrashekara Setty & Son (TVC Jewel)", None, "https://tvcjewel.in/",
+     "Ground Floor, No. 27, Chandrashekara Complex, 1st Main Road, Gandhinagar, Bengaluru 560009", 12.97642, 77.57801, "nearby-pin",
+     "Address from the shop's own website (contact page)."),
+    ("revaz-jewellery-basavanagudi", "Revaz Jewellery", "@revaz_diamonds", "https://revazdiamonds.com/",
+     "1st Floor, 81/2, Govindappa Road, Basavanagudi, Bengaluru 560004", 12.94659, 77.57178, "nearby-pin",
+     "Address and Instagram from the shop's own website; founded 2004 per its about page."),
+    ("c-krishniah-chetty-commercial-street", "C. Krishniah Chetty & Sons", "@ckcsons", "https://www.ckcjewellers.com/",
+     "The Heritage Showroom, 35 & 36, Commercial Street, Bengaluru 560001", 12.98222, 77.60825, "nearby-pin",
+     "Showroom address and Instagram from the brand's own website; in business since 1869."),
 ]
+# Seeded in the first pass but dropped after checking: one is listed as closed down, two have conflicting
+# or single-source addresses.
+AREA_DROPPED = ["sri-padmavathi-jewellers-chickpet", "anmol-jewellers-chickpet", "sampath-jewellers-chickpet"]
 
 
 def _seed_area() -> None:
-    """Add the hand-picked same-PIN jewellers once, link them to PKB and retire the placeholders."""
-    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='area_seed_560053'"):
+    """Install the checked local set for PKB once (and undo the unverified first pass)."""
+    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='area_seed_v2'"):
         return
     from .collectors import haversine_km
+    for bid in AREA_DROPPED:
+        delete_brand_data(bid)
+    # PKB's own pin: B.V.K. Iyengar Road on OpenStreetMap (A.S. Char Street runs off it)
+    x("UPDATE stores SET lat=?, lng=?, pincode='560053' WHERE brand_id='pkb' AND approx_location=1", (12.96961, 77.57550))
     base = q1("SELECT lat, lng FROM stores WHERE brand_id='pkb' ORDER BY id LIMIT 1")
     t = now()
-    for bid, name, handle, site, addr, lat, lng, note in AREA_JEWELLERS:
+    for bid, name, handle, site, addr, lat, lng, tier, note in AREA_JEWELLERS:
         if not q1("SELECT id FROM brands WHERE id=?", (bid,)):
             x("INSERT INTO brands(id,name,handle,website,is_client,notes,created_at) VALUES(?,?,?,?,0,?,?)",
-              (bid, name, handle, site, note + " Map pin approximate until matched in Google Places.", t))
+              (bid, name, handle, site, note + " Pin placed on the street, not the door.", t))
             x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode)
-                 VALUES(?,?,?,?,?,?,?,1,?)""", (bid, addr, "Chickpet", "Bengaluru", "Karnataka", lat, lng, pincode_of(addr)))
+                 VALUES(?,?,?,?,?,?,?,1,?)""", (bid, addr, None, "Bengaluru", "Karnataka", lat, lng, pincode_of(addr)))
+        else:  # carried over from the first pass: bring its record up to the checked version
+            x("UPDATE brands SET name=?, handle=?, website=?, notes=? WHERE id=?", (name, handle, site, note + " Pin placed on the street, not the door.", bid))
+            x("UPDATE stores SET address=?, locality=NULL, lat=?, lng=?, approx_location=1, pincode=? WHERE brand_id=?", (addr, lat, lng, pincode_of(addr), bid))
         dist = haversine_km(base["lat"], base["lng"], lat, lng) if base and base["lat"] else None
         x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
              ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=excluded.distance_km, source=excluded.source""",
-          ("pkb", bid, dist, "same-pin"))
+          ("pkb", bid, dist, tier))
+    for bid, key, value, source, at in AREA_SNAPSHOTS:
+        if q1("SELECT id FROM brands WHERE id=?", (bid,)) and not q1("SELECT 1 FROM metric_snapshots WHERE brand_id=? AND key=?", (bid, key)):
+            snapshot(bid, key, value, source, captured_at=at)
+    if not q1("SELECT 1 FROM trend_series WHERE region='IN-KA'"):
+        for month, value, at in AREA_TREND:
+            x("INSERT INTO trend_series(region,month,value,captured_at) VALUES(?,?,?,?)", ("IN-KA", month, value, at))
     retire_placeholders("pkb")
-    set_setting("area_seed_560053", t)
+    set_setting("area_seed_v2", t)
+
+
+# Measured with the app's own website collector on the date shown (PageSpeed was rate-limited without a key,
+# so mobile speed is left empty rather than estimated).
+AREA_SNAPSHOTS: list = [
+    ('c-krishniah-chetty-commercial-street', 'schema', True, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteFaq', False, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteH1', True, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteHealth', 75, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteHttps', True, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteMetaDescription', True, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'sitePhones', ['8040001869', '9740018415'], 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteSchemaLocal', True, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteSchemaProduct', False, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteSitemap', True, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('c-krishniah-chetty-commercial-street', 'siteTitle', True, 'Website fetch (https://www.ckcjewellers.com/)', '2026-12-07T05:40:02+00:00'),
+    ('pkb', 'schema', False, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteFaq', False, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteH1', False, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteHealth', 38, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteHttps', True, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteMetaDescription', False, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'sitePhones', ['9880511008'], 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteSchemaLocal', False, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteSchemaProduct', False, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteSitemap', True, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('pkb', 'siteTitle', True, 'Website fetch (https://pkbjewellers.com/)', '2026-12-07T05:40:00+00:00'),
+    ('revaz-jewellery-basavanagudi', 'schema', False, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteFaq', False, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteH1', True, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteHealth', 50, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteHttps', True, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteMetaDescription', True, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'sitePhones', ['9663944711'], 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteSchemaLocal', False, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteSchemaProduct', False, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteSitemap', False, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('revaz-jewellery-basavanagudi', 'siteTitle', True, 'Website fetch (https://revazdiamonds.com/)', '2026-12-07T05:40:04+00:00'),
+    ('sanjay-jewellers-chickpet', 'schema', True, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteFaq', False, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteH1', False, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteHealth', 62, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteHttps', True, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteMetaDescription', True, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'sitePhones', ['8867676486'], 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteSchemaLocal', True, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteSchemaProduct', False, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteSitemap', True, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sanjay-jewellers-chickpet', 'siteTitle', True, 'Website fetch (https://sanjayjewellers.in/)', '2026-12-07T05:40:10+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'schema', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteFaq', False, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteH1', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteHealth', 75, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteHttps', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteMetaDescription', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'sitePhones', ['9946464407'], 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteSchemaLocal', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteSchemaProduct', False, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteSitemap', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sri-kamadhenu-jewellers-chickpet', 'siteTitle', True, 'Website fetch (https://sri-kamdhenu-jewellers.ueniweb.com/)', '2026-12-07T05:40:12+00:00'),
+    ('sundeep-jewellers-avenue-road', 'schema', False, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteFaq', False, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteH1', True, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteHealth', 50, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteHttps', True, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteMetaDescription', True, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'sitePhones', ['8884103347'], 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteSchemaLocal', False, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteSchemaProduct', False, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteSitemap', False, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('sundeep-jewellers-avenue-road', 'siteTitle', True, 'Website fetch (https://www.sundeepjewellers.com/)', '2026-12-07T05:40:13+00:00'),
+    ('tvc-jewel-gandhinagar', 'schema', False, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteFaq', False, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteH1', True, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteHealth', 50, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteHttps', True, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteMetaDescription', True, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'sitePhones', ['9900032777'], 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteSchemaLocal', False, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteSchemaProduct', False, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteSitemap', False, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+    ('tvc-jewel-gandhinagar', 'siteTitle', True, 'Website fetch (https://tvcjewel.in/)', '2026-12-07T05:40:15+00:00'),
+]
+
+
+# Google Trends 5-year seasonality for Karnataka, pulled with the app's trends collector on the date shown.
+AREA_TREND = [('2026-12', 0.98, '2026-12-07T05:41:03+00:00'), ('2027-01', 1.0, '2026-12-07T05:41:03+00:00'), ('2027-02', 1.1, '2026-12-07T05:41:03+00:00'), ('2027-03', 0.97, '2026-12-07T05:41:03+00:00'), ('2027-04', 1.03, '2026-12-07T05:41:03+00:00'), ('2027-05', 0.95, '2026-12-07T05:41:03+00:00'), ('2027-06', 0.84, '2026-12-07T05:41:03+00:00'), ('2027-07', 0.88, '2026-12-07T05:41:03+00:00'), ('2027-08', 0.94, '2026-12-07T05:41:03+00:00'), ('2027-09', 0.93, '2026-12-07T05:41:03+00:00'), ('2027-10', 1.17, '2026-12-07T05:41:03+00:00'), ('2027-11', 1.21, '2026-12-07T05:41:03+00:00')]
+
+
+def delete_brand_data(bid: str) -> None:
+    for sql in ("DELETE FROM competitor_links WHERE competitor_id=? OR client_id=?", "DELETE FROM metric_snapshots WHERE brand_id=?",
+                "DELETE FROM posts WHERE brand_id=?", "DELETE FROM stores WHERE brand_id=?", "DELETE FROM brands WHERE id=?"):
+        x(sql, (bid, bid) if sql.count("?") == 2 else (bid,))
 
 
 def retire_placeholders(client_id: str) -> None:

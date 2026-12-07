@@ -243,53 +243,63 @@ def suggest_competitors(client_id: str, radius_km: float) -> list[dict]:
     return sorted(out, key=lambda o: (not o["same_pin"], o["distance_km"]))
 
 
-AREA_MIN, AREA_MAX = 3, 4
+AREA_MIN, AREA_MAX = 3, 4  # jewellers from the client's own PIN code
+NEAR_MAX, NEAR_KM = 4, 5.0  # plus up to this many from neighbouring PIN codes within this distance
 
 
 def area_pick(client_id: str) -> dict:
-    """Keep 3-4 competitors from the client's own PIN code linked.
+    """Keep the local set filled: 3-4 jewellers from the client's PIN code, plus up to 4 from nearby PIN codes.
 
-    With a Places key: nearby jewellery stores whose address carries the same PIN, most-reviewed first.
-    Without one: jewellers already in the database whose store has the same PIN, nearest first.
-    Returns what was added and why, so the admin page can say it."""
+    With a Places key: nearby jewellery stores, sorted into same-PIN and other-PIN by their address, most-reviewed first.
+    Without one: jewellers already in the database, nearest first.
+    A jeweller a person removed is never re-added. Returns what was added and why."""
     store = store_of(client_id)
     pin = (store or {}).get("pincode") or db.pincode_of((store or {}).get("address"))
     if not pin:
         return {"added": [], "note": "The client's store address has no PIN code"}
     linked = db.q("""SELECT b.id, b.gbp_place_id, s.pincode FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
                      LEFT JOIN stores s ON s.brand_id=b.id WHERE l.client_id=? AND l.active=1 AND b.is_sample=0""", (client_id,))
-    same = [r for r in linked if r["pincode"] == pin]
-    need = AREA_MAX - len(same)
-    if len(same) >= AREA_MIN or need <= 0:
-        db.retire_placeholders(client_id)
-        return {"added": [], "pin": pin, "note": f"{len(same)} jewellers from {pin} already linked"}
-    added, have_ids, have_places = [], {r["id"] for r in linked}, {r["gbp_place_id"] for r in linked if r["gbp_place_id"]}
-    if config.GOOGLE_PLACES_API_KEY and store.get("lat"):
-        removed = {r["gbp_place_id"] for r in db.q("""SELECT b.gbp_place_id FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
-                                                      WHERE l.client_id=? AND l.active=0""", (client_id,)) if r["gbp_place_id"]}
-        found = [p for p in suggest_competitors(client_id, 3) if p["place_id"] not in have_places and p["place_id"] not in removed
-                 and db.pincode_of(p.get("address")) == pin]
-        for p in sorted(found, key=lambda o: -(o.get("reviews") or 0))[:need]:
-            cid = _link_new(client_id, p["name"], p.get("address"), p.get("website"), p["place_id"], p.get("lat"), p.get("lng"),
-                            p.get("distance_km"), "places-pin", approx=False)
-            added.append(cid)
-    else:
-        rows = db.q("""SELECT b.id, s.lat, s.lng FROM brands b JOIN stores s ON s.brand_id=b.id
-                       WHERE b.is_client=0 AND b.is_sample=0 AND s.pincode=? AND b.id<>?""", (pin, client_id))
-        removed = {r["competitor_id"] for r in db.q("SELECT competitor_id FROM competitor_links WHERE client_id=? AND active=0", (client_id,))}
-        rows = [r for r in rows if r["id"] not in have_ids and r["id"] not in removed]  # never re-add one a person removed
-        for r in sorted(rows, key=lambda r: haversine_km(store["lat"], store["lng"], r["lat"], r["lng"]) if store.get("lat") and r["lat"] else 99)[:need]:
-            d = haversine_km(store["lat"], store["lng"], r["lat"], r["lng"]) if store.get("lat") and r["lat"] else None
-            db.x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
-                    ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, source=excluded.source""", (client_id, r["id"], d, "same-pin"))
-            added.append(r["id"])
+    removed = db.q("""SELECT b.id, b.gbp_place_id FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
+                      WHERE l.client_id=? AND l.active=0""", (client_id,))
+    skip_ids = {r["id"] for r in linked} | {r["id"] for r in removed}
+    skip_places = {r["gbp_place_id"] for r in linked + removed if r["gbp_place_id"]}
+    same = sum(1 for r in linked if r["pincode"] == pin)
+    near = sum(1 for r in linked if r["pincode"] and r["pincode"] != pin)
+    need_same = AREA_MAX - same if same < AREA_MIN else 0
+    need_near = max(0, NEAR_MAX - near)
+    added = []
+    if need_same or need_near:
+        if config.GOOGLE_PLACES_API_KEY and store.get("lat"):
+            found = [p for p in suggest_competitors(client_id, NEAR_KM) if p["place_id"] not in skip_places and p.get("pincode")]
+            found.sort(key=lambda o: -(o.get("reviews") or 0))
+            for tier, want, match in (("same-pin", need_same, lambda p: p["pincode"] == pin), ("nearby-pin", need_near, lambda p: p["pincode"] != pin)):
+                for p in [p for p in found if match(p)][:want]:
+                    added.append(_link_new(client_id, p["name"], p.get("address"), p.get("website"), p["place_id"],
+                                           p.get("lat"), p.get("lng"), p.get("distance_km"), tier, approx=False))
+        else:
+            rows = db.q("""SELECT b.id, s.lat, s.lng, s.pincode FROM brands b JOIN stores s ON s.brand_id=b.id
+                           WHERE b.is_client=0 AND b.is_sample=0 AND COALESCE(s.pincode,'')<>'' AND b.id<>?""", (client_id,))
+            def dist(r):
+                return haversine_km(store["lat"], store["lng"], r["lat"], r["lng"]) if store.get("lat") and r["lat"] else None
+            rows = [dict(r, d=dist(r)) for r in rows if r["id"] not in skip_ids]
+            rows.sort(key=lambda r: r["d"] if r["d"] is not None else 99)
+            pools = (("same-pin", need_same, [r for r in rows if r["pincode"] == pin]),
+                     ("nearby-pin", need_near, [r for r in rows if r["pincode"] != pin and r["d"] is not None and r["d"] <= NEAR_KM]))
+            for tier, want, pool in pools:
+                for r in pool[:want]:
+                    db.x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+                            ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, source=excluded.source""", (client_id, r["id"], r["d"], tier))
+                    added.append(r["id"])
     db.retire_placeholders(client_id)
-    total = len(same) + len(added)
-    note = f"{total} jewellers from {pin} linked"
-    if total < AREA_MIN:
-        note += ("; Google Places found no more in this PIN" if config.GOOGLE_PLACES_API_KEY
+    now_same = db.q1("""SELECT COUNT(*) AS n FROM competitor_links l JOIN stores s ON s.brand_id=l.competitor_id
+                        WHERE l.client_id=? AND l.active=1 AND s.pincode=?""", (client_id, pin))["n"]
+    now_near = db.q1("""SELECT COUNT(*) AS n FROM competitor_links l JOIN stores s ON s.brand_id=l.competitor_id JOIN brands b ON b.id=l.competitor_id
+                        WHERE l.client_id=? AND l.active=1 AND b.is_sample=0 AND COALESCE(s.pincode,'')<>'' AND s.pincode<>?""", (client_id, pin))["n"]
+    note = f"{now_same} from {pin}, {now_near} from nearby PIN codes"
+    if now_same < AREA_MIN or now_near < NEAR_MAX:
+        note += ("; Google Places found no more" if config.GOOGLE_PLACES_API_KEY
                  else "; add GOOGLE_PLACES_API_KEY to find more automatically, or add them by hand")
-    return {"added": added, "pin": pin, "note": note}
+    return {"added": added, "pin": pin, "same_pin": now_same, "nearby": now_near, "note": note}
 
 
 def _link_new(client_id, name, address, website, place_id, lat, lng, dist, source, approx=True) -> str:
