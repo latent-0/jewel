@@ -278,6 +278,8 @@ def init() -> None:
             _seed()
         _seed_area()
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
+        import traceback
+        traceback.print_exc()  # visible in the host's logs
         if not q1("SELECT id FROM brands LIMIT 1"):
             raise
 

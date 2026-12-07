@@ -351,6 +351,13 @@ def refresh(bid: str, force: bool = False, steps: str = ""):
     return {"run_id": run_id}
 
 
+@app.get("/api/health")
+def health():
+    """Liveness and seed state, nothing private."""
+    return {"ok": True, "db": "postgres" if config.DATABASE_URL else "sqlite",
+            "local_set_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='area_seed_v2'"))}
+
+
 @app.get("/api/cron")
 def cron(request: Request):
     """Vercel Cron (daily): refresh one client jeweller whose last full refresh is over a week old.
