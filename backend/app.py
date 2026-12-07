@@ -209,12 +209,12 @@ def _clean_handle(h):
 
 def _save_store(brand_id: str, body: BrandIn) -> None:
     s = collectors.store_of(brand_id)
-    vals = (body.address, body.locality, body.city, body.state, body.lat, body.lng, int(body.lat is None))
+    vals = (body.address, body.locality, body.city, body.state, body.lat, body.lng, int(body.lat is None), db.pincode_of(body.address))
     if s:
-        db.x("UPDATE stores SET address=?, locality=?, city=?, state=?, lat=COALESCE(?, lat), lng=COALESCE(?, lng), approx_location=? WHERE id=?",
+        db.x("UPDATE stores SET address=?, locality=?, city=?, state=?, lat=COALESCE(?, lat), lng=COALESCE(?, lng), approx_location=?, pincode=? WHERE id=?",
              (*vals, s["id"]))
     elif any(vals[:6]):
-        db.x("INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location) VALUES(?,?,?,?,?,?,?,?)", (brand_id, *vals))
+        db.x("INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode) VALUES(?,?,?,?,?,?,?,?,?)", (brand_id, *vals))
 
 
 @app.post("/api/brands", dependencies=[Depends(admin)])
@@ -235,7 +235,8 @@ def get_brand(bid: str):
     b = db.q1("SELECT * FROM brands WHERE id=?", (bid,))
     if not b:
         raise HTTPException(404, "Jeweller not found")
-    links = db.q("""SELECT b.id, b.name, b.handle, b.is_sample, l.distance_km, l.source FROM competitor_links l
+    links = db.q("""SELECT b.id, b.name, b.handle, b.is_sample, l.distance_km, l.source,
+                    (SELECT s.pincode FROM stores s WHERE s.brand_id=b.id ORDER BY s.id LIMIT 1) AS pincode FROM competitor_links l
                     JOIN brands b ON b.id=l.competitor_id WHERE l.client_id=? AND l.active=1 ORDER BY l.distance_km""", (bid,))
     return {**brand_payload(b), "competitors": links,
             "runs": db.q("SELECT * FROM runs WHERE brand_id=? ORDER BY id DESC LIMIT 10", (bid,)),
@@ -296,8 +297,9 @@ def add_competitor(bid: str, body: CompetitorIn):
         db.x("INSERT INTO brands(id,name,handle,website,gbp_place_id,is_client,created_at) VALUES(?,?,?,?,?,0,?)",
              (cid, body.name, _clean_handle(body.handle), body.website, body.place_id, db.now()))
         cs = collectors.store_of(bid) or {}
-        db.x("INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location) VALUES(?,?,?,?,?,?,?,?)",
-             (cid, body.address, cs.get("locality"), cs.get("city"), cs.get("state"), body.lat, body.lng, int(body.lat is None)))
+        db.x("INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode) VALUES(?,?,?,?,?,?,?,?,?)",
+             (cid, body.address, cs.get("locality"), cs.get("city"), cs.get("state"), body.lat, body.lng, int(body.lat is None),
+              db.pincode_of(body.address)))
     dist = body.distance_km
     cs, s = collectors.store_of(bid), collectors.store_of(cid)
     if dist is None and cs and s and cs["lat"] and s["lat"]:
@@ -306,6 +308,17 @@ def add_competitor(bid: str, body: CompetitorIn):
             ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=COALESCE(excluded.distance_km, competitor_links.distance_km)""",
          (bid, cid, dist, "places" if body.place_id else "manual"))
     return {"id": cid}
+
+
+@app.post("/api/brands/{bid}/competitors/auto", dependencies=[Depends(admin)])
+def auto_competitors(bid: str):
+    """Link 3-4 jewellers from the client's own PIN code."""
+    if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
+        raise HTTPException(404, "Client jeweller not found")
+    try:
+        return collectors.area_pick(bid)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"{type(e).__name__}: {e}")
 
 
 @app.delete("/api/brands/{bid}/competitors/{cid}", dependencies=[Depends(admin)])

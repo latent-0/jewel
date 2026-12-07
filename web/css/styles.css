@@ -372,3 +372,5 @@ table.edit input[type="checkbox"] { width: auto; display: inline; accent-color: 
   .sec, .blk, .peak, .rp-p, .rp-season .s-i { break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.areamap{width:100%;height:auto;max-height:300px;display:block;border-top:1px solid var(--rule,#d9d3c4);border-bottom:1px solid var(--rule,#d9d3c4);margin:4px 0 8px}

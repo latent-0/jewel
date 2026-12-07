@@ -92,6 +92,12 @@ def _refresh(client_id: str, run_id: int, steps: list[str] | None, fresh: bool =
     want = lambda s: steps is None or s in steps
     status, error = "done", None
     try:
+        if steps is None:  # a full refresh keeps 3-4 same-PIN jewellers in the set
+            try:
+                pick = collectors.area_pick(client_id)
+                run.add("area", "ok" if pick["added"] else "skipped", pick["note"], client_id)
+            except Exception as e:  # noqa: BLE001
+                run.add("area", "error", f"{type(e).__name__}: {e}", client_id)
         client = db.q1("SELECT * FROM brands WHERE id=?", (client_id,))
         rivals = [b for b in competitor_set(client_id) if not b["is_sample"]]
         brands = [client] + rivals

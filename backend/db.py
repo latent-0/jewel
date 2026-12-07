@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS brands (
 );
 CREATE TABLE IF NOT EXISTS stores (
   id INTEGER PRIMARY KEY AUTOINCREMENT, brand_id TEXT NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
-  address TEXT, locality TEXT, city TEXT, state TEXT, lat REAL, lng REAL, approx_location INTEGER DEFAULT 0
+  address TEXT, locality TEXT, city TEXT, state TEXT, lat REAL, lng REAL, approx_location INTEGER DEFAULT 0, pincode TEXT DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS competitor_links (
   client_id TEXT NOT NULL, competitor_id TEXT NOT NULL, distance_km REAL, source TEXT DEFAULT 'manual',
@@ -228,17 +228,28 @@ DEFAULT_TREND_INDEX = [  # illustrative until a Google Trends pull replaces it
 ]
 
 
+def pincode_of(address) -> str:
+    """Indian PIN code (six digits) from a free-text address, or ''."""
+    m = re.search(r"(?<!\d)([1-9]\d{5})(?!\d)", address or "")
+    return m.group(1) if m else ""
+
+
 def _migrate() -> None:
     """Add columns introduced after a database was first created."""
-    added = (("city", "TEXT DEFAULT ''"), ("cost_usd", "REAL DEFAULT 0"), ("cached", "INTEGER DEFAULT 0"))
-    if _pg():
-        for name, ddl in added:
-            x(f"ALTER TABLE aeo_results ADD COLUMN IF NOT EXISTS {name} {ddl.replace('REAL', 'DOUBLE PRECISION')}")
-        return
-    cols = {r["name"] for r in q("PRAGMA table_info(aeo_results)")}
-    for name, ddl in added:
-        if name not in cols:
-            x(f"ALTER TABLE aeo_results ADD COLUMN {name} {ddl}")
+    added = {"aeo_results": (("city", "TEXT DEFAULT ''"), ("cost_usd", "REAL DEFAULT 0"), ("cached", "INTEGER DEFAULT 0")),
+             "stores": (("pincode", "TEXT DEFAULT ''"),)}
+    for table, cols in added.items():
+        if _pg():
+            for name, ddl in cols:
+                x(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {name} {ddl.replace('REAL', 'DOUBLE PRECISION')}")
+            continue
+        have = {r["name"] for r in q(f"PRAGMA table_info({table})")}
+        for name, ddl in cols:
+            if name not in have:
+                x(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
+    for st in q("SELECT id, address FROM stores WHERE COALESCE(pincode,'')=''"):
+        if pincode_of(st["address"]):
+            x("UPDATE stores SET pincode=? WHERE id=?", (pincode_of(st["address"]), st["id"]))
 
 
 _ready = False
@@ -262,13 +273,58 @@ def init() -> None:
         with _lock:
             conn().executescript(SCHEMA)
     _migrate()
-    if q1("SELECT id FROM brands LIMIT 1"):
-        return
     try:
-        _seed()
+        if not q1("SELECT id FROM brands LIMIT 1"):
+            _seed()
+        _seed_area()
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         if not q1("SELECT id FROM brands LIMIT 1"):
             raise
+
+
+# Real jewellers in PKB's PIN code (560053, Chickpet), entered by hand until Google Places picks the set.
+# Addresses come from each shop's own site or a public business directory; map pins are approximate.
+AREA_JEWELLERS = [
+    ("sanjay-jewellers-chickpet", "Sanjay Jewellers", "@sanjay_jewellers", "https://sanjayjewellers.in/",
+     "No. 233/1, Rangaswamy Temple Street, Anchepet, Chickpet, Bengaluru 560053", 12.9688, 77.5786,
+     "Address from the shop's own website (locations page)."),
+    ("sri-padmavathi-jewellers-chickpet", "Sri Padmavathi Jewellers", None, None,
+     "#213, R.T. Street, Chickpet, Bengaluru 560053", 12.9694, 77.5789, "Address from a public business directory (Sulekha)."),
+    ("anmol-jewellers-chickpet", "Anmol Jewellers", None, None,
+     "#8, R.T. Street, near Rangaswamy Temple, Chickpet, Bengaluru 560053", 12.9681, 77.5783, "Address from a public business directory (Sulekha)."),
+    ("sampath-jewellers-chickpet", "Sampath Jewellers", None, None,
+     "#58, Ranasinghpet, Police Road, Chickpet, Bengaluru 560053", 12.9702, 77.5748, "Address from a public business directory (Sulekha)."),
+]
+
+
+def _seed_area() -> None:
+    """Add the hand-picked same-PIN jewellers once, link them to PKB and retire the placeholders."""
+    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='area_seed_560053'"):
+        return
+    from .collectors import haversine_km
+    base = q1("SELECT lat, lng FROM stores WHERE brand_id='pkb' ORDER BY id LIMIT 1")
+    t = now()
+    for bid, name, handle, site, addr, lat, lng, note in AREA_JEWELLERS:
+        if not q1("SELECT id FROM brands WHERE id=?", (bid,)):
+            x("INSERT INTO brands(id,name,handle,website,is_client,notes,created_at) VALUES(?,?,?,?,0,?,?)",
+              (bid, name, handle, site, note + " Map pin approximate until matched in Google Places.", t))
+            x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode)
+                 VALUES(?,?,?,?,?,?,?,1,?)""", (bid, addr, "Chickpet", "Bengaluru", "Karnataka", lat, lng, pincode_of(addr)))
+        dist = haversine_km(base["lat"], base["lng"], lat, lng) if base and base["lat"] else None
+        x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+             ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=excluded.distance_km, source=excluded.source""",
+          ("pkb", bid, dist, "same-pin"))
+    retire_placeholders("pkb")
+    set_setting("area_seed_560053", t)
+
+
+def retire_placeholders(client_id: str) -> None:
+    """Once three real competitors are linked, the sample placeholders stop counting."""
+    real = q1("""SELECT COUNT(*) AS n FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
+                 WHERE l.client_id=? AND l.active=1 AND b.is_sample=0""", (client_id,))
+    if real and real["n"] >= 3:
+        x("""UPDATE competitor_links SET active=0 WHERE client_id=? AND competitor_id IN
+             (SELECT id FROM brands WHERE is_sample=1)""", (client_id,))
 
 
 def _seed() -> None:
@@ -279,8 +335,8 @@ def _seed() -> None:
        json.dumps(["PKB", "Panchkesari Badera", "Panchkesari"]), 1, 1950,
        json.dumps(["Traditional gold", "Diamond", "Temple jewellery", "Victorian & antique", "Bridal"]),
        "POC worked example. Store pin is approximate until confirmed or matched in Google Places.", t))
-    x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location) VALUES(?,?,?,?,?,?,?,1)""",
-      ("pkb", "No 10, A S Char Street, BVK Iyengar Road, Chickpet, Bengaluru 560053", "Chickpet", "Bengaluru", "Karnataka", 12.9707, 77.5771))
+    x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode) VALUES(?,?,?,?,?,?,?,1,?)""",
+      ("pkb", "No 10, A S Char Street, BVK Iyengar Road, Chickpet, Bengaluru 560053", "Chickpet", "Bengaluru", "Karnataka", 12.9707, 77.5771, "560053"))
     snapshot("pkb", "followers", 60000, "Instagram public profile (@pkbjewellers)", captured_at="2026-12-06T00:00:00+00:00")
     snapshot("pkb", "totalPosts", 976, "Instagram public profile (@pkbjewellers)", captured_at="2026-12-06T00:00:00+00:00")
     # Placeholder competitors so the benchmark renders before the real local set is confirmed. Delete once real ones exist.

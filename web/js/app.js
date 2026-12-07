@@ -198,6 +198,36 @@ function biggestGaps(ctx, n = 3) {
 // ---------- layout pieces ----------
 const sec = (n, title, deck, body) => `<section class="sec"><div class="sec-h"><span class="sec-n">${n}</span><h2>${title}</h2>${deck ? `<p>${deck}</p>` : ""}</div><div class="sec-b">${body}</div></section>`;
 const blk = (title, body) => `<div class="blk"><h3>${title}</h3>${body}</div>`;
+
+// Store pins around the client, to scale, with the client's PIN code shaded. No map tiles: the pins are what matter.
+function areaMap(ctx) {
+  const c = ctx.client.store;
+  if (!c || c.lat == null) return "";
+  const pin = c.pincode || "";
+  const pts = ctx.comps.filter((b) => b.store && b.store.lat != null).map((b) => {
+    const dx = (b.store.lng - c.lng) * 111.32 * Math.cos((c.lat * Math.PI) / 180), dy = (b.store.lat - c.lat) * 110.57;
+    return { b, dx, dy, d: Math.hypot(dx, dy), same: pin && b.store.pincode === pin, approx: !!b.store.approx_location };
+  });
+  if (!pts.length) return "";
+  const W = 900, H = 270, cx = W / 2, cy = H / 2;
+  const maxD = Math.max(0.3, ...pts.map((p) => p.d));
+  const ring = [0.25, 0.5, 1, 2, 3, 5, 10, 25].find((r) => r >= maxD) || maxD;
+  const k = (H / 2 - 28) / ring;
+  const rings = [ring / 2, ring].map((r) => `<circle cx="${cx}" cy="${cy}" r="${r * k}" fill="none" stroke="#16130f" stroke-opacity=".18" stroke-dasharray="2 4"/>
+    <text x="${cx + r * k + 4}" y="${cy - 4}" font-size="14" fill="#7a7266" font-family="IBM Plex Mono, monospace">${r < 1 ? Math.round(r * 1000) + " m" : r + " km"}</text>`).join("");
+  const dots = pts.map((p, i) => {
+    const x = cx + p.dx * k, y = cy - p.dy * k, right = p.dx >= 0 || x < 160;
+    return `<g><circle cx="${x}" cy="${y}" r="7" fill="${p.same ? "#16130f" : "#f3f0e8"}" stroke="#16130f" stroke-width="1.5"/>
+      <text x="${right ? x + 12 : x - 12}" y="${y + 6}" text-anchor="${right ? "start" : "end"}" font-size="17" fill="#16130f" font-family="IBM Plex Sans, sans-serif">${esc(ctx.label(p.b))}</text></g>`;
+  }).join("");
+  const samePin = pts.filter((p) => p.same).length, approx = pts.some((p) => p.approx) || c.approx_location;
+  return blk(`Where they sit${pin ? `, PIN ${esc(pin)}` : ""}`, `<svg class="areamap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of competitor stores around ${esc(ctx.client.name)}">
+    ${rings}<line x1="${cx}" y1="14" x2="${cx}" y2="30" stroke="#7a7266"/><text x="${cx}" y="11" text-anchor="middle" font-size="13" fill="#7a7266" font-family="IBM Plex Mono, monospace">N</text>
+    ${dots}
+    <rect x="${cx - 9}" y="${cy - 9}" width="18" height="18" fill="#b8321e" transform="rotate(45 ${cx} ${cy})"/>
+    <text x="${cx - 16}" y="${cy - 16}" text-anchor="end" font-size="18" font-weight="600" fill="#b8321e" font-family="IBM Plex Sans, sans-serif">${esc(ctx.client.name)}</text></svg>
+    <p class="hint">${samePin} of ${pts.length} in the same PIN code (filled dots). ${approx ? "Pins are approximate until each store is matched in Google Places." : ""}</p>`);
+}
 const extUrl = (u) => (u.startsWith("http") ? u : "https://" + u);
 const igUrl = (h) => `https://www.instagram.com/${encodeURIComponent(h.replace(/^@/, ""))}/`;
 const two = (n) => String(n).padStart(2, "0");
@@ -524,7 +554,7 @@ async function viewAudit(id, preview = false) {
       ${sec("01", "Standing", "Percentile within the local set on each pillar. Content is shown for context; it is not in the score.", pillarPlot(ctx))}
 
       ${sec("02", "The local field", `${ctx.scope}. Click a column to sort. Arrows compare ${esc(client.name)} with the local median.`,
-        ctx.comps.length ? `${panelBadge(ctx.set, ["followers", "posts", "engagement", "gbpRating", "aeoShare"])}<div style="height:12px"></div>${benchmarkTable(ctx)}` : `<p class="hint">No competitors yet. ${state.me.admin ? `<a href="#/admin/brand/${esc(client.id)}">Add the local set</a>.` : ""}</p>`)}
+        ctx.comps.length ? `${areaMap(ctx)}${panelBadge(ctx.set, ["followers", "posts", "engagement", "gbpRating", "aeoShare"])}<div style="height:12px"></div>${benchmarkTable(ctx)}` : `<p class="hint">No competitors yet. ${state.me.admin ? `<a href="#/admin/brand/${esc(client.id)}">Add the local set</a>.` : ""}</p>`)}
 
       ${sec("03", "Cadence", `Posts per week across the last ${state.period} months. A red base marks two or more silent weeks.`,
         blk(`Posting, week by week ${panelBadge(ctx.set, ["activity"])}`, heatStrip(ctx)))}
@@ -784,9 +814,10 @@ async function viewBrandAdmin(id) {
       <button class="btn primary" id="refresh" ${b.can_refresh[0] ? "" : `title="${esc(b.can_refresh[1])}"`}>Refresh data</button></div>
     <div id="runlog">${lastRun ? runLog({ ...lastRun, log: JSON.parse(lastRun.log || "[]") }) : ""}</div>
     ${b.is_client ? `<section class="panel" id="aeocard"><h2>AI answer check</h2><p class="hint">Loading…</p></section>` : ""}
-    ${b.is_client ? `<section class="panel"><h2>Competitor set <small>Aim for 5 to 10 jewellers inside the radius.</small></h2>
-      <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Instagram</th><th>Distance</th><th>Added from</th><th></th></tr></thead><tbody>
-      ${b.competitors.map((c) => `<tr><td><a href="#/admin/brand/${esc(c.id)}">${esc(c.name)}</a>${c.is_sample ? ' <span class="badge-illus">Placeholder</span>' : ""}</td><td>${esc(c.handle || "—")}</td><td>${c.distance_km == null ? "?" : c.distance_km + " km"}</td><td>${esc(c.source)}</td><td><button class="btn sm quiet" data-rm="${esc(c.id)}">Remove</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">None yet</td></tr>`}</tbody></table></div>
+    ${b.is_client ? `<section class="panel"><h2>Competitor set <small>Keep 3 to 4 jewellers from the same PIN code${b.store?.pincode ? ` (${esc(b.store.pincode)})` : ""}; refreshes top this up automatically.</small></h2>
+      <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Instagram</th><th>PIN</th><th>Distance</th><th>Added from</th><th></th></tr></thead><tbody>
+      ${b.competitors.map((c) => `<tr><td><a href="#/admin/brand/${esc(c.id)}">${esc(c.name)}</a>${c.is_sample ? ' <span class="badge-illus">Placeholder</span>' : ""}</td><td>${esc(c.handle || "—")}</td><td>${esc(c.pincode || "—")}</td><td>${c.distance_km == null ? "?" : c.distance_km + " km"}</td><td>${esc(c.source)}</td><td><button class="btn sm quiet" data-rm="${esc(c.id)}">Remove</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">None yet</td></tr>`}</tbody></table></div>
+      <div class="inline-form"><button class="btn" id="cauto">Pick 3–4 from the same PIN code</button><span class="hint" id="cautonote"></span></div>
       <div class="inline-form"><input id="cname" placeholder="Competitor name" aria-label="Competitor name"/><input id="chandle" placeholder="@instagram" aria-label="Instagram"/><input id="csite" placeholder="Website" aria-label="Website"/><button class="btn" id="cadd">Add</button></div>
       <div class="inline-form"><label>Find on Google within <select id="crad"><option>3</option><option>5</option><option selected>10</option><option>15</option></select> km</label><button class="btn" id="csug">Suggest from Google Places</button></div>
       <div id="sugs"></div></section>` : ""}
@@ -810,6 +841,13 @@ async function viewBrandAdmin(id) {
     await api("/brands/" + b.id, { method: "DELETE" }); toast("Deleted"); location.hash = "#/admin";
   };
   document.querySelectorAll("[data-rm]").forEach((btn) => (btn.onclick = async () => { await api(`/brands/${b.id}/competitors/${btn.dataset.rm}`, { method: "DELETE" }); reload(); }));
+  const cauto = document.getElementById("cauto");
+  if (cauto) cauto.onclick = async () => {
+    cauto.disabled = true;
+    try { const r = await api(`/brands/${b.id}/competitors/auto`, { method: "POST" }); toast(r.note); if (r.added.length) return reload(); document.getElementById("cautonote").textContent = r.note; }
+    catch (e) { toast(e.message); }
+    cauto.disabled = false;
+  };
   const cadd = document.getElementById("cadd");
   if (cadd) cadd.onclick = async () => {
     const name = document.getElementById("cname").value.trim();
@@ -822,7 +860,7 @@ async function viewBrandAdmin(id) {
     box.innerHTML = `<p class="hint">Searching Google Places…</p>`;
     try {
       const list = await api(`/brands/${b.id}/suggest?radius=${document.getElementById("crad").value}`);
-      box.innerHTML = `<div class="table-scroll" style="margin-top:16px"><table><thead><tr><th>Jeweller</th><th>Address</th><th>Distance</th><th>Rating</th><th></th></tr></thead><tbody>${list.map((p, i) => `<tr><td>${esc(p.name)}</td><td class="wrap">${esc(p.address)}</td><td>${p.distance_km} km</td><td>${p.rating ?? "—"} (${fmt(p.reviews)})</td><td>${p.already_linked ? '<span class="muted">Added</span>' : `<button class="btn sm" data-add="${i}">Add</button>`}</td></tr>`).join("")}</tbody></table></div>`;
+      box.innerHTML = `<div class="table-scroll" style="margin-top:16px"><table><thead><tr><th>Jeweller</th><th>Address</th><th>Distance</th><th>Rating</th><th></th></tr></thead><tbody>${list.map((p, i) => `<tr><td>${esc(p.name)}${p.same_pin ? ' <span class="badge-real">Same PIN</span>' : ""}</td><td class="wrap">${esc(p.address)}</td><td>${p.distance_km} km</td><td>${p.rating ?? "—"} (${fmt(p.reviews)})</td><td>${p.already_linked ? '<span class="muted">Added</span>' : `<button class="btn sm" data-add="${i}">Add</button>`}</td></tr>`).join("")}</tbody></table></div>`;
       box.querySelectorAll("[data-add]").forEach((btn) => (btn.onclick = async () => {
         const p = list[+btn.dataset.add];
         await api(`/brands/${b.id}/competitors`, { method: "POST", body: { place_id: p.place_id, name: p.name, address: p.address, website: p.website, lat: p.lat, lng: p.lng, distance_km: p.distance_km } });

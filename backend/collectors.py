@@ -5,6 +5,7 @@ import json
 import math
 import time
 import re
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -236,9 +237,73 @@ def suggest_competitors(client_id: str, radius_km: float) -> list[dict]:
             "place_id": p["id"], "name": p.get("displayName", {}).get("text"), "address": p.get("formattedAddress"),
             "lat": loc.get("latitude"), "lng": loc.get("longitude"), "rating": p.get("rating"), "reviews": p.get("userRatingCount"),
             "website": p.get("websiteUri"), "distance_km": haversine_km(store["lat"], store["lng"], loc.get("latitude", 0), loc.get("longitude", 0)),
-            "already_linked": p["id"] in linked,
+            "already_linked": p["id"] in linked, "pincode": db.pincode_of(p.get("formattedAddress")),
+            "same_pin": bool(store.get("pincode")) and db.pincode_of(p.get("formattedAddress")) == store.get("pincode"),
         })
-    return sorted(out, key=lambda o: o["distance_km"])
+    return sorted(out, key=lambda o: (not o["same_pin"], o["distance_km"]))
+
+
+AREA_MIN, AREA_MAX = 3, 4
+
+
+def area_pick(client_id: str) -> dict:
+    """Keep 3-4 competitors from the client's own PIN code linked.
+
+    With a Places key: nearby jewellery stores whose address carries the same PIN, most-reviewed first.
+    Without one: jewellers already in the database whose store has the same PIN, nearest first.
+    Returns what was added and why, so the admin page can say it."""
+    store = store_of(client_id)
+    pin = (store or {}).get("pincode") or db.pincode_of((store or {}).get("address"))
+    if not pin:
+        return {"added": [], "note": "The client's store address has no PIN code"}
+    linked = db.q("""SELECT b.id, b.gbp_place_id, s.pincode FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
+                     LEFT JOIN stores s ON s.brand_id=b.id WHERE l.client_id=? AND l.active=1 AND b.is_sample=0""", (client_id,))
+    same = [r for r in linked if r["pincode"] == pin]
+    need = AREA_MAX - len(same)
+    if len(same) >= AREA_MIN or need <= 0:
+        db.retire_placeholders(client_id)
+        return {"added": [], "pin": pin, "note": f"{len(same)} jewellers from {pin} already linked"}
+    added, have_ids, have_places = [], {r["id"] for r in linked}, {r["gbp_place_id"] for r in linked if r["gbp_place_id"]}
+    if config.GOOGLE_PLACES_API_KEY and store.get("lat"):
+        removed = {r["gbp_place_id"] for r in db.q("""SELECT b.gbp_place_id FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
+                                                      WHERE l.client_id=? AND l.active=0""", (client_id,)) if r["gbp_place_id"]}
+        found = [p for p in suggest_competitors(client_id, 3) if p["place_id"] not in have_places and p["place_id"] not in removed
+                 and db.pincode_of(p.get("address")) == pin]
+        for p in sorted(found, key=lambda o: -(o.get("reviews") or 0))[:need]:
+            cid = _link_new(client_id, p["name"], p.get("address"), p.get("website"), p["place_id"], p.get("lat"), p.get("lng"),
+                            p.get("distance_km"), "places-pin", approx=False)
+            added.append(cid)
+    else:
+        rows = db.q("""SELECT b.id, s.lat, s.lng FROM brands b JOIN stores s ON s.brand_id=b.id
+                       WHERE b.is_client=0 AND b.is_sample=0 AND s.pincode=? AND b.id<>?""", (pin, client_id))
+        removed = {r["competitor_id"] for r in db.q("SELECT competitor_id FROM competitor_links WHERE client_id=? AND active=0", (client_id,))}
+        rows = [r for r in rows if r["id"] not in have_ids and r["id"] not in removed]  # never re-add one a person removed
+        for r in sorted(rows, key=lambda r: haversine_km(store["lat"], store["lng"], r["lat"], r["lng"]) if store.get("lat") and r["lat"] else 99)[:need]:
+            d = haversine_km(store["lat"], store["lng"], r["lat"], r["lng"]) if store.get("lat") and r["lat"] else None
+            db.x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+                    ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, source=excluded.source""", (client_id, r["id"], d, "same-pin"))
+            added.append(r["id"])
+    db.retire_placeholders(client_id)
+    total = len(same) + len(added)
+    note = f"{total} jewellers from {pin} linked"
+    if total < AREA_MIN:
+        note += ("; Google Places found no more in this PIN" if config.GOOGLE_PLACES_API_KEY
+                 else "; add GOOGLE_PLACES_API_KEY to find more automatically, or add them by hand")
+    return {"added": added, "pin": pin, "note": note}
+
+
+def _link_new(client_id, name, address, website, place_id, lat, lng, dist, source, approx=True) -> str:
+    cid = db.slug(name or "jeweller")
+    if db.q1("SELECT id FROM brands WHERE id=?", (cid,)):
+        cid = f"{cid}-{secrets.token_hex(2)}"
+    cs = store_of(client_id) or {}
+    db.x("INSERT INTO brands(id,name,website,gbp_place_id,is_client,created_at) VALUES(?,?,?,?,0,?)",
+         (cid, name, website, place_id, db.now()))
+    db.x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode) VALUES(?,?,?,?,?,?,?,?,?)""",
+         (cid, address, cs.get("locality"), cs.get("city"), cs.get("state"), lat, lng, int(approx or lat is None), db.pincode_of(address)))
+    db.x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+            ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1""", (client_id, cid, dist, source))
+    return cid
 
 
 # ---------------- Instagram Graph API (Business Discovery) ----------------
