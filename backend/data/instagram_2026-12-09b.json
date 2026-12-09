@@ -1,0 +1,497 @@
+{
+ "captured_at": "2026-12-09T10:00:00+00:00",
+ "method": "Read by hand from each public Instagram profile in a logged-in browser on 2026-12-09: follower and post counts as the profile shows them (rounded, e.g. 60.7K); post dates from each post's ID; likes and comments from each post page; posts in 3 and 6 months counted from the grid; shoot type of the latest 12 grid tiles tagged by eye (for these two, from Instagram's own image descriptions and the captions; tiles neither describes are left untagged); tile colour is the average colour of the thumbnail.",
+ "brands": [
+  {
+   "bid": "v-anand-jewels-rt-street",
+   "handle": "@vanandajewel",
+   "name_on_instagram": "V Ananda Jewellers",
+   "followers": 22900,
+   "total_posts": 282,
+   "posts3m": 36,
+   "posts6m": 72,
+   "activity": [
+    7,
+    5,
+    12,
+    6,
+    2,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    8,
+    6,
+    6,
+    2,
+    3,
+    0,
+    0,
+    0,
+    1,
+    3,
+    1,
+    5
+   ],
+   "formatMix": {
+    "reel": 0.76,
+    "carousel": 0.1,
+    "image": 0.14
+   },
+   "grid_posts_read": 84,
+   "posts": [
+    {
+     "sc": "DgsQ-QNJSha",
+     "permalink": "https://www.instagram.com/vanandajewel/reel/DgsQ-QNJSha/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-12-08T14:54:00+00:00",
+     "detail": true,
+     "likes": 39,
+     "comments": 1,
+     "cta": true,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "DgrBuAURj5s",
+     "permalink": "https://www.instagram.com/vinuthagowda_boutique/p/DgrBuAURj5s/",
+     "kind": "image",
+     "own": false,
+     "posted_at": "2026-12-08T03:21:00+00:00",
+     "detail": true,
+     "likes": 138,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgrBWhqE5ts",
+     "permalink": "https://www.instagram.com/vinuthagowda_boutique/p/DgrBWhqE5ts/",
+     "kind": "carousel",
+     "own": false,
+     "posted_at": "2026-12-08T03:18:00+00:00",
+     "detail": true,
+     "likes": 153,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Dgpuaw_SqzS",
+     "permalink": "https://www.instagram.com/vanandajewel/reel/Dgpuaw_SqzS/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-12-07T15:13:00+00:00",
+     "detail": true,
+     "likes": 122,
+     "comments": 8,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Dgnr5c3zQ3U",
+     "permalink": "https://www.instagram.com/vanandajewel/reel/Dgnr5c3zQ3U/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-12-06T20:13:00+00:00",
+     "detail": true,
+     "likes": 82,
+     "comments": 5,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgUUbjeywjQ",
+     "permalink": "https://www.instagram.com/vanandajewel/reel/DgUUbjeywjQ/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-29T07:42:00+00:00",
+     "detail": true,
+     "likes": 202,
+     "comments": 31,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgHPufxH6BG",
+     "permalink": "https://www.instagram.com/sharadhaaa_gowda/p/DgHPufxH6BG/",
+     "kind": "carousel",
+     "own": false,
+     "posted_at": "2026-11-24T05:51:00+00:00",
+     "detail": true,
+     "likes": null,
+     "comments": null,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgHEPCVkwvh",
+     "permalink": "https://www.instagram.com/vinuthagowda_boutique/p/DgHEPCVkwvh/",
+     "kind": "carousel",
+     "own": false,
+     "posted_at": "2026-11-24T04:11:00+00:00",
+     "detail": true,
+     "likes": 121,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgCH_tvgDCz",
+     "permalink": "https://www.instagram.com/vanandajewel/p/DgCH_tvgDCz/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-22T06:07:00+00:00",
+     "detail": true,
+     "likes": 40,
+     "comments": 2,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df3cGLzHwdp",
+     "permalink": "https://www.instagram.com/vinuthagowda_boutique/p/Df3cGLzHwdp/",
+     "kind": "carousel",
+     "own": false,
+     "posted_at": "2026-11-18T02:31:00+00:00",
+     "detail": true,
+     "likes": 200,
+     "comments": 2,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DevHdNLTLec",
+     "permalink": "https://www.instagram.com/vanandajewel/reel/DevHdNLTLec/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-21T00:25:00+00:00",
+     "detail": true,
+     "likes": 271,
+     "comments": 19,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DeqHM15gxTw",
+     "permalink": "https://www.instagram.com/vanandajewel/reel/DeqHM15gxTw/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-19T01:47:00+00:00",
+     "detail": true,
+     "likes": 149,
+     "comments": 4,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "DgsQ-QNJSha",
+     "shoot_type": "studio",
+     "colour": "#38281e"
+    },
+    {
+     "sc": "DgrBuAURj5s",
+     "shoot_type": "ugc",
+     "colour": "#8f7660"
+    },
+    {
+     "sc": "DgrBWhqE5ts",
+     "shoot_type": "ugc",
+     "colour": "#6d5741"
+    },
+    {
+     "sc": "Dgpuaw_SqzS",
+     "shoot_type": "studio",
+     "colour": "#34110e"
+    },
+    {
+     "sc": "DgHPufxH6BG",
+     "shoot_type": "ugc",
+     "colour": "#876e58"
+    },
+    {
+     "sc": "DgHEPCVkwvh",
+     "shoot_type": "ugc",
+     "colour": "#a68c74"
+    },
+    {
+     "sc": "DgCH_tvgDCz",
+     "shoot_type": "flatlay",
+     "colour": "#624435"
+    },
+    {
+     "sc": "Df3cGLzHwdp",
+     "shoot_type": "ugc",
+     "colour": "#8d7050"
+    }
+   ]
+  },
+  {
+   "bid": "rishabh-gold-palace-nagarathpet",
+   "handle": "@rishabh.gold",
+   "name_on_instagram": "Rishabh Gold Palace",
+   "followers": 3642,
+   "total_posts": 303,
+   "posts3m": 55,
+   "posts6m": 66,
+   "activity": [
+    1,
+    2,
+    3,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    5,
+    5,
+    6,
+    5,
+    3,
+    7,
+    4,
+    4,
+    4,
+    6,
+    3,
+    3
+   ],
+   "formatMix": {
+    "reel": 0.52,
+    "carousel": 0.38,
+    "image": 0.1
+   },
+   "grid_posts_read": 72,
+   "posts": [
+    {
+     "sc": "DgrBGHtn3Ps",
+     "permalink": "https://www.instagram.com/rishabh.gold/p/DgrBGHtn3Ps/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-12-08T03:16:00+00:00",
+     "detail": true,
+     "likes": 15,
+     "comments": 1,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgiTUhmn1yd",
+     "permalink": "https://www.instagram.com/rishabh.gold/p/DgiTUhmn1yd/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-12-04T18:02:00+00:00",
+     "detail": true,
+     "likes": 33,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgeAba2HySH",
+     "permalink": "https://www.instagram.com/rishabh.gold/p/DgeAba2HySH/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-12-03T02:00:00+00:00",
+     "detail": true,
+     "likes": 45,
+     "comments": 1,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgUHhNYTGIn",
+     "permalink": "https://www.instagram.com/rishabh.gold/reel/DgUHhNYTGIn/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-29T05:49:00+00:00",
+     "detail": true,
+     "likes": 14,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgUFr6dH234",
+     "permalink": "https://www.instagram.com/rishabh.gold/p/DgUFr6dH234/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-29T05:33:00+00:00",
+     "detail": true,
+     "likes": 27,
+     "comments": 2,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgPdo3dzCk6",
+     "permalink": "https://www.instagram.com/rishabh.gold/p/DgPdo3dzCk6/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-27T10:26:00+00:00",
+     "detail": true,
+     "likes": 33,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgCDRQ0T4Vn",
+     "permalink": "https://www.instagram.com/rishabh.gold/reel/DgCDRQ0T4Vn/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-22T05:26:00+00:00",
+     "detail": true,
+     "likes": 14,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgF9dinH6Oo",
+     "permalink": "https://www.instagram.com/rishabh.gold/p/DgF9dinH6Oo/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-23T17:52:00+00:00",
+     "detail": true,
+     "likes": 28,
+     "comments": 2,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgAzLNNzRcT",
+     "permalink": "https://www.instagram.com/rishabh.gold/reel/DgAzLNNzRcT/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-21T17:46:00+00:00",
+     "detail": true,
+     "likes": 11,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgAxlboTlSe",
+     "permalink": "https://www.instagram.com/rishabh.gold/reel/DgAxlboTlSe/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-21T17:32:00+00:00",
+     "detail": true,
+     "likes": 83,
+     "comments": 6,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df3_rZVz04n",
+     "permalink": "https://www.instagram.com/rishabh.gold/reel/Df3_rZVz04n/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-18T07:42:00+00:00",
+     "detail": true,
+     "likes": 18,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df9bIY2zUJz",
+     "permalink": "https://www.instagram.com/rishabh.gold/reel/Df9bIY2zUJz/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-20T10:18:00+00:00",
+     "detail": true,
+     "likes": 123,
+     "comments": 9,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "DgrBGHtn3Ps",
+     "shoot_type": "flatlay",
+     "colour": "#e3c9b1"
+    },
+    {
+     "sc": "DgiTUhmn1yd",
+     "shoot_type": "flatlay",
+     "colour": "#cca888"
+    },
+    {
+     "sc": "DgeAba2HySH",
+     "shoot_type": "flatlay",
+     "colour": "#cfa078"
+    },
+    {
+     "sc": "DgUFr6dH234",
+     "shoot_type": "flatlay",
+     "colour": "#e9cebd"
+    },
+    {
+     "sc": "DgPdo3dzCk6",
+     "shoot_type": "studio",
+     "colour": "#522214"
+    },
+    {
+     "sc": "DgF9dinH6Oo",
+     "shoot_type": "studio",
+     "colour": "#633425"
+    },
+    {
+     "sc": "DgAzLNNzRcT",
+     "shoot_type": "instore",
+     "colour": "#78492c"
+    },
+    {
+     "sc": "DgAxlboTlSe",
+     "shoot_type": "instore",
+     "colour": "#824f36"
+    },
+    {
+     "sc": "Df9bIY2zUJz",
+     "shoot_type": "instore",
+     "colour": "#916752"
+    }
+   ]
+  }
+ ]
+}

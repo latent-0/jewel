@@ -355,9 +355,9 @@ def refresh(bid: str, force: bool = False, steps: str = ""):
 def health():
     """Liveness and seed state, nothing private."""
     return {"ok": True, "db": "postgres" if config.DATABASE_URL else "sqlite",
-            "local_set_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='area_seed_v4'")),
-            "instagram_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='ig_manual_v1'")),
-            "aeo_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='aeo_manual_v1'"))}
+            "local_set_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='area_seed_v5'")),
+            "instagram_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='ig_manual_v2'")),
+            "aeo_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='aeo_manual_v2'"))}
 
 
 @app.get("/api/cron")

@@ -278,8 +278,10 @@ def init() -> None:
             _seed()
         _seed_area()
         _seed_area_v3()
-        _seed_area_v4()
+        _seed_area_add("area_seed_v4")
+        _seed_area_add("area_seed_v5")
         _seed_instagram_manual()
+        _seed_instagram_manual(IG_MANUAL_FILE_2, "ig_manual_v2")
         _seed_aeo_manual()
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
@@ -312,6 +314,15 @@ AREA_JEWELLERS = [
      "Avenue Road, Ballapurpet, Nagarathpete, Bengaluru 560053", 12.97095, 77.58021, "same-pin",
      "Google Business Profile (Avenue Rd, Nagarathpete 560053, operational, 441 reviews); the shop's own website lists the "
      "Avenue Road store under 560053 and says it started there in 1975 (flagship now in Jayanagar); Instagram bio names both stores."),
+    ("v-anand-jewels-rt-street", "V Anand Jewels", "@vanandajewel", None,
+     "Shop No. 24, Jawhar Complex, Rangaswamy Temple Street, Anchepet, Chickpet, Bengaluru 560053", 12.97024, 77.57900, "same-pin",
+     "Google Business Profile as 'V ANANDJewels (Gewerchand Jasraj Jewellers)' (Shop 24 Jawhar Complex, RT Street, 560053, operational, "
+     "578 reviews, listed as a wholesaler); its Instagram @vanandajewel gives the same phone number (9448918888) and the same "
+     "address in captions. Most-named Chickpet jeweller in Google AI Mode."),
+    ("rishabh-gold-palace-nagarathpet", "Rishabh Gold Palace", "@rishabh.gold", "https://www.rishabgold.com/",
+     "No. 914, Nagarathpet Main Road, Nagarathpete, Bengaluru 560002", 12.96644, 77.58148, "nearby-pin",
+     "Google Business Profile (914 Nagarathpet Main Rd, 560002, operational, 1,114 reviews) links to rishabgold.com; its Instagram "
+     "@rishabh.gold gives the same door number and PIN. Named by Google AI Mode for Chickpet gold questions."),
     ("sundeep-jewellers-avenue-road", "Sundeep Jewellers", None, "https://www.sundeepjewellers.com/",
      "Ground Floor, Shop No. 10, Ranganatha Mansion, Avenue Road, Bengaluru 560002", 12.96983, 77.57971, "nearby-pin",
      "Address from the shop's own website (contact page); founded 2001 by Praveen and Sandeep Jain per its about page."),
@@ -337,7 +348,9 @@ AREA_PLACE_IDS = {"c-krishniah-chetty-commercial-street": "ChIJNYxx0okWrjsRXv4sN
                   "sundeep-jewellers-avenue-road": "ChIJzSDjuLcXrjsRGDZ2uyo9bUo",
                   "sunrise-jewellers-avenue-road": "ChIJlUegjgkWrjsRh7FYCGfkrCI",
                   "m-goutham-jewellers-rt-street": "ChIJMxNu0AsWrjsR69dv4pqwRRI",
-                  "praveen-jewellers-avenue-road": "ChIJcckk6QsWrjsRTSBwk5yCJbQ"}
+                  "praveen-jewellers-avenue-road": "ChIJcckk6QsWrjsRTSBwk5yCJbQ",
+                  "v-anand-jewels-rt-street": "ChIJNybOUokXrjsREiucSZ-hZ3Q",
+                  "rishabh-gold-palace-nagarathpet": "ChIJn0wm1uEVrjsRZsePdA7YJF8"}
 
 
 def _seed_area() -> None:
@@ -380,15 +393,16 @@ def _upsert_area_jeweller(row, base, t) -> None:
 
 
 IG_MANUAL_FILE = "instagram_2026-12-09.json"
+IG_MANUAL_FILE_2 = "instagram_2026-12-09b.json"  # V Anand and Rishabh, added after the first file was loaded
 
 
-def _seed_instagram_manual() -> None:
+def _seed_instagram_manual(fname: str = IG_MANUAL_FILE, flag: str = "ig_manual_v1") -> None:
     """Instagram data read by hand from each public profile (no Graph API access yet). Loaded once; the API replaces it
     when IG_ACCESS_TOKEN is set. Shoot types are tagged by eye, so they are stored as manual overrides."""
     import os
-    if q1("SELECT 1 FROM settings WHERE key='ig_manual_v1'"):
+    if q1("SELECT 1 FROM settings WHERE key=?", (flag,)):
         return
-    path = os.path.join(os.path.dirname(__file__), "data", IG_MANUAL_FILE)
+    path = os.path.join(os.path.dirname(__file__), "data", fname)
     if not os.path.exists(path):
         return
     doc = json.load(open(path, encoding="utf-8"))
@@ -426,12 +440,13 @@ def _seed_instagram_manual() -> None:
                t["shoot_type"], at))
         from .collectors import aggregate_content
         aggregate_content(bid, None)
-    set_setting("ig_manual_v1", now())
+    set_setting(flag, now())
 
 
 AEO_MANUAL_FILE = "aeo_google_ai_mode_2026-12-09.json"
 # Other names the local set goes by in AI answers and on Instagram (checked against each shop's own pages).
-AREA_ALIASES = {"c-krishniah-chetty-commercial-street": ["C. Krishniah Chetty", "Krishniah Chetty"],
+AREA_ALIASES = {"v-anand-jewels-rt-street": ["V ANANDJewels", "V Ananda Jewellers", "Gewerchand Jasraj"],
+                "c-krishniah-chetty-commercial-street": ["C. Krishniah Chetty", "Krishniah Chetty"],
                 "revaz-jewellery-basavanagudi": ["Revaz Diamonds", "Revaz"],
                 "tvc-jewel-gandhinagar": ["T V Chandrashekara Setty", "T. V. Chandrashekara Setty", "TVC Jewel", "TVC Jewellery"],
                 "sudarshan-jewellers-chickpet": ["Sudarshan Gold Jewellers", "Sudarshan Gold Jewells"]}
@@ -441,8 +456,12 @@ def _seed_aeo_manual() -> None:
     """AI-answer visibility read by hand from Google AI Mode (no ANTHROPIC_API_KEY yet). Uses the app's own name matching;
     stored outside the reuse cache (run_index 100) so a later Claude pass never mistakes these for its own answers."""
     import os
-    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='aeo_manual_v1'"):
+    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='aeo_manual_v2'"):
         return
+    # v2 re-matches the same answers against the larger local set; earlier hand-read rows are replaced, not duplicated
+    x("DELETE FROM aeo_results WHERE client_id='pkb' AND run_index>=100")
+    x("""DELETE FROM metric_snapshots WHERE key IN ('aeoShare','aeoMentionRate','aeoPosition')
+         AND source LIKE 'AEO panel:%read by hand%'""")
     for bid, names in AREA_ALIASES.items():
         row = q1("SELECT aliases FROM brands WHERE id=?", (bid,))
         if row:
@@ -477,7 +496,7 @@ def _seed_aeo_manual() -> None:
         snapshot(b["id"], "aeoMentionRate", round(count[b["id"]] / n * 100, 1), src, captured_at=doc["captured_at"])
         if pos[b["id"]]:
             snapshot(b["id"], "aeoPosition", round(sum(pos[b["id"]]) / len(pos[b["id"]]), 1), src, captured_at=doc["captured_at"])
-    set_setting("aeo_manual_v1", now())
+    set_setting("aeo_manual_v2", now())
 
 
 def _seed_area_v3() -> None:
@@ -495,9 +514,9 @@ def _seed_area_v3() -> None:
     set_setting("area_seed_v3", now())
 
 
-def _seed_area_v4() -> None:
-    """Adds same-PIN shops checked after v3 ran (M Goutham, Praveen) and pins their Google profiles."""
-    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='area_seed_v4'"):
+def _seed_area_add(flag: str) -> None:
+    """Adds local shops checked after v3 ran (v4: M Goutham, Praveen; v5: V Anand, Rishabh) and pins their Google profiles."""
+    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key=?", (flag,)):
         return
     base = q1("SELECT lat, lng FROM stores WHERE brand_id='pkb' ORDER BY id LIMIT 1")
     for row in AREA_JEWELLERS:
@@ -505,7 +524,7 @@ def _seed_area_v4() -> None:
             _upsert_area_jeweller(row, base, now())
     for bid, pid in AREA_PLACE_IDS.items():
         x("UPDATE brands SET gbp_place_id=? WHERE id=?", (pid, bid))
-    set_setting("area_seed_v4", now())
+    set_setting(flag, now())
 
 
 # Measured with the app's own website collector on the date shown (PageSpeed was rate-limited without a key,
