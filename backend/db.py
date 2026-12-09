@@ -237,7 +237,7 @@ def pincode_of(address) -> str:
 def _migrate() -> None:
     """Add columns introduced after a database was first created."""
     added = {"aeo_results": (("city", "TEXT DEFAULT ''"), ("cost_usd", "REAL DEFAULT 0"), ("cached", "INTEGER DEFAULT 0")),
-             "stores": (("pincode", "TEXT DEFAULT ''"),)}
+             "stores": (("pincode", "TEXT DEFAULT ''"), ("gbp_place_id", "TEXT"))}
     for table, cols in added.items():
         if _pg():
             for name, ddl in cols:
@@ -280,8 +280,11 @@ def init() -> None:
         _seed_area_v3()
         _seed_area_add("area_seed_v4")
         _seed_area_add("area_seed_v5")
+        _seed_area_add("area_seed_v6")
+        _seed_client_stores()
         _seed_instagram_manual()
         _seed_instagram_manual(IG_MANUAL_FILE_2, "ig_manual_v2")
+        _seed_instagram_manual(IG_MANUAL_FILE_3, "ig_manual_v3")
         _seed_aeo_manual()
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
@@ -335,6 +338,35 @@ AREA_JEWELLERS = [
     ("c-krishniah-chetty-commercial-street", "C. Krishniah Chetty & Sons", "@ckcsons", "https://www.ckcjewellers.com/",
      "The Heritage Showroom, 35 & 36, Commercial Street, Bengaluru 560001", 12.98222, 77.60825, "nearby-pin",
      "Showroom address and Instagram from the brand's own website; in business since 1869."),
+    # Localities Kim added on 2026-12-09: PKB's other two stores sit in 560002 (JM Road) and 560011 (Jayanagar).
+    ("sri-ganapathi-jewellers-jayanagar", "Sri Ganapathi Jewellers", "@ganapathi_jewellers", "https://sriganapathi.com/",
+     "No. 1 (old No. 17), 11th Main Road, 4th T Block East, Jayanagar, Bengaluru 560011", 12.92601, 77.58614, "pin-560011",
+     "Google Business Profile (same address, 560011, operational, 2,988 reviews) links to sriganapathi.com; the shop's Instagram bio "
+     "gives the same door number and PIN."),
+    ("prince-jewellery-jayanagar", "Prince Jewellery", "@princejewelleryindia", "https://princejewellery.com/",
+     "No. 393-394, 11th Main Road, Jayanagar 3rd Block, Bengaluru 560011", 12.93226, 77.58592, "pin-560011",
+     "Google Business Profile (393-394 11th Main Rd, 560011, operational, 2,669 reviews) links to princejewellery.com, which links "
+     "@princejewelleryindia."),
+    ("bnr-gold-diamonds-jayanagar", "BNR Gold & Diamonds", "@bnr_goldanddiamonds", "https://www.bnrgoldanddiamonds.in/",
+     "No. 526, 33rd Cross Road, 4th T Block East, Jayanagar, Bengaluru 560011", 12.92645, 77.58527, "pin-560011",
+     "Google Business Profile (526 33rd Cross Rd, 560011, operational, 1,990 reviews) links to bnrgoldanddiamonds.in, which links "
+     "@bnr_goldanddiamonds."),
+    ("raj-diamonds-jayanagar", "Raj Diamonds", "@rajdiamonds", "https://rajdiamonds.com/",
+     "No. 701, 11th Main Road, 4th T Block East, Jayanagar, Bengaluru 560011", 12.92621, 77.58562, "pin-560011",
+     "Google Business Profile (701 11th Main Rd, 560011, operational, 1,094 reviews); the brand's own contact page lists the same "
+     "Jayanagar address and phone (080 2244 5570). Also has an MG Road store."),
+    ("saptosi-jewellers-cubbonpet", "Saptosi Jewellers", "@saptosijewellers", "https://www.saptosijewellers.com/",
+     "No. 216, 4th Floor, 4th Cross, Cubbonpet Main Road, Nagarathpete, Bengaluru 560002", 12.96764, 77.58665, "pin-560002",
+     "Google Business Profile (216 Cubbonpet Main Rd, 560002, operational, 101 reviews) links to saptosijewellers.com, which links "
+     "@saptosijewellers."),
+    ("hjr-jewels-diamonds-ct-street", "HJR Jewels & Diamonds", "@official.hjr", None,
+     "No. 98/99, Chowdeshwari Temple Street, Nagarathpete, Bengaluru 560002", 12.96812, 77.57937, "pin-560002",
+     "No website. Google Business Profile (98/99 CT St, 560002, operational, 402 reviews); its Instagram @official.hjr says 'Visit us at "
+     "C.T street, Bangalore'."),
+    ("sreevaari-jewellers-avenue-road", "Sreevaari Jewellers", "@sreevaarijewellers", None,
+     "No. 46, Shiva Plaza, Avenue Road, opp. Rice Memorial Church, Bengaluru 560002", 12.97123, 77.58044, "pin-560002",
+     "No website. Google Business Profile (46 Shiva Plaza, Avenue Rd, 560002, operational, 145 reviews, phone 70190 56003); its "
+     "Instagram captions give the same address and phone."),
 ]
 # Seeded in the first pass but dropped after checking: one is listed as closed down, two have conflicting
 # or single-source addresses.
@@ -350,7 +382,39 @@ AREA_PLACE_IDS = {"c-krishniah-chetty-commercial-street": "ChIJNYxx0okWrjsRXv4sN
                   "m-goutham-jewellers-rt-street": "ChIJMxNu0AsWrjsR69dv4pqwRRI",
                   "praveen-jewellers-avenue-road": "ChIJcckk6QsWrjsRTSBwk5yCJbQ",
                   "v-anand-jewels-rt-street": "ChIJNybOUokXrjsREiucSZ-hZ3Q",
-                  "rishabh-gold-palace-nagarathpet": "ChIJn0wm1uEVrjsRZsePdA7YJF8"}
+                  "rishabh-gold-palace-nagarathpet": "ChIJn0wm1uEVrjsRZsePdA7YJF8",
+                  "sri-ganapathi-jewellers-jayanagar": "ChIJXcuvr5AVrjsRzEy2r_aHn2I",
+                  "prince-jewellery-jayanagar": "ChIJbRLZtqIVrjsRfMgteRdO2vg",
+                  "bnr-gold-diamonds-jayanagar": "ChIJFdipOSIVrjsRaPebTIcFCEE",
+                  "raj-diamonds-jayanagar": "ChIJf22QjqIVrjsRWn-5qFh4mk8",
+                  "saptosi-jewellers-cubbonpet": "ChIJJ3tWM6UXrjsRgelha3SOuTM",
+                  "hjr-jewels-diamonds-ct-street": "ChIJOeGcOTgXrjsRku7xSqFHbBY",
+                  "sreevaari-jewellers-avenue-road": "ChIJYzoi6gsWrjsRO5EQ6aIoCcU"}
+# PKB's other stores. The Instagram bio names all three ("BVK Iyengar Road - Jayanagar - JM Road"); each Google profile links to
+# pkbjewellers.com. (address, locality, lat, lng, pincode, place id)
+CLIENT_STORES = {"pkb": [
+    ("No. 34, Jumma Masjid Road, near Indian Bank, Nagarathpete, Bengaluru 560002", "JM Road", 12.96892, 77.58077, "560002",
+     "ChIJCUlZQcUXrjsRWPVfh-rhwBI"),
+    ("No. 54, 33rd A Cross Road, 4th Block, Jayanagar, Bengaluru 560011", "Jayanagar", 12.92623, 77.58428, "560011",
+     "ChIJL86ORJ8VrjsRZnvlPyD7XAs")]}
+CLIENT_MAIN_PLACE = {"pkb": "ChIJjVPR--IVrjsRo4saic4aSdY"}
+
+
+def _seed_client_stores() -> None:
+    """Adds the client's other stores, each with its own Google profile, so each locality gets its own comparison."""
+    if q1("SELECT 1 FROM settings WHERE key='client_stores_v1'") or not q1("SELECT id FROM brands WHERE id='pkb'"):
+        return
+    for bid, rows in CLIENT_STORES.items():
+        if not q1("SELECT id FROM brands WHERE id=?", (bid,)):
+            continue
+        main = q1("SELECT id FROM stores WHERE brand_id=? ORDER BY id LIMIT 1", (bid,))
+        if main and bid in CLIENT_MAIN_PLACE:
+            x("UPDATE stores SET gbp_place_id=? WHERE id=?", (CLIENT_MAIN_PLACE[bid], main["id"]))
+        for addr, loc, lat, lng, pin, pid in rows:
+            if not q1("SELECT id FROM stores WHERE brand_id=? AND gbp_place_id=?", (bid, pid)):
+                x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode,gbp_place_id)
+                     VALUES(?,?,?,?,?,?,?,0,?,?)""", (bid, addr, loc, "Bengaluru", "Karnataka", lat, lng, pin, pid))
+    set_setting("client_stores_v1", now())
 
 
 def _seed_area() -> None:
@@ -394,6 +458,7 @@ def _upsert_area_jeweller(row, base, t) -> None:
 
 IG_MANUAL_FILE = "instagram_2026-12-09.json"
 IG_MANUAL_FILE_2 = "instagram_2026-12-09b.json"  # V Anand and Rishabh, added after the first file was loaded
+IG_MANUAL_FILE_3 = "instagram_2026-12-09c.json"  # the 560011 and 560002 shops
 
 
 def _seed_instagram_manual(fname: str = IG_MANUAL_FILE, flag: str = "ig_manual_v1") -> None:
@@ -456,9 +521,15 @@ def _seed_aeo_manual() -> None:
     """AI-answer visibility read by hand from Google AI Mode (no ANTHROPIC_API_KEY yet). Uses the app's own name matching;
     stored outside the reuse cache (run_index 100) so a later Claude pass never mistakes these for its own answers."""
     import os
-    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='aeo_manual_v2'"):
+    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='aeo_manual_v3'"):
         return
-    # v2 re-matches the same answers against the larger local set; earlier hand-read rows are replaced, not duplicated
+    path = os.path.join(os.path.dirname(__file__), "data", AEO_MANUAL_FILE)
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as source:
+        doc = json.load(source)
+    captured_at = max(a.get("captured_at", doc["captured_at"]) for a in doc["answers"])
+    # Recalculate the manual panel with the latest prompts and competitor set.
     x("DELETE FROM aeo_results WHERE client_id='pkb' AND run_index>=100")
     x("""DELETE FROM metric_snapshots WHERE key IN ('aeoShare','aeoMentionRate','aeoPosition')
          AND source LIKE ?""", ("AEO panel:%read by hand%",))  # pattern as a parameter: a bare % breaks psycopg
@@ -467,11 +538,7 @@ def _seed_aeo_manual() -> None:
         if row:
             have = json.loads(row["aliases"] or "[]")
             x("UPDATE brands SET aliases=? WHERE id=?", (json.dumps(list(dict.fromkeys(have + names))), bid))
-    path = os.path.join(os.path.dirname(__file__), "data", AEO_MANUAL_FILE)
-    if not os.path.exists(path):
-        return
     from .collectors import names_for
-    doc = json.load(open(path, encoding="utf-8"))
     client = q1("SELECT * FROM brands WHERE id='pkb'")
     brands = [client] + q("""SELECT b.* FROM brands b JOIN competitor_links l ON l.competitor_id=b.id
                              WHERE l.client_id='pkb' AND l.active=1 AND b.is_sample=0""")
@@ -488,15 +555,15 @@ def _seed_aeo_manual() -> None:
         x("""INSERT INTO aeo_results(run_id,client_id,prompt,engine,run_index,answer,mentions,cited,created_at,city,cost_usd,cached)
              VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
           (None, "pkb", a["prompt"], doc["engine"] + " (read by hand)", 100, a["answer"], json.dumps(mentions), "[]",
-           doc["captured_at"], doc["city"], 0, 0))
+           a.get("captured_at", doc["captured_at"]), doc["city"], 0, 0))
     total, n = sum(count.values()), len(doc["answers"])
-    src = f"AEO panel: {n} answers from {doc['engine']}, read by hand ({doc['captured_at'][:10]})"
+    src = f"AEO panel: {n} Bengaluru and locality answers from {doc['engine']}, read by hand ({captured_at[:10]})"
     for b in brands:
-        snapshot(b["id"], "aeoShare", round(count[b["id"]] / total * 100, 1) if total else 0.0, src, captured_at=doc["captured_at"])
-        snapshot(b["id"], "aeoMentionRate", round(count[b["id"]] / n * 100, 1), src, captured_at=doc["captured_at"])
+        snapshot(b["id"], "aeoShare", round(count[b["id"]] / total * 100, 1) if total else 0.0, src, captured_at=captured_at)
+        snapshot(b["id"], "aeoMentionRate", round(count[b["id"]] / n * 100, 1), src, captured_at=captured_at)
         if pos[b["id"]]:
-            snapshot(b["id"], "aeoPosition", round(sum(pos[b["id"]]) / len(pos[b["id"]]), 1), src, captured_at=doc["captured_at"])
-    set_setting("aeo_manual_v2", now())
+            snapshot(b["id"], "aeoPosition", round(sum(pos[b["id"]]) / len(pos[b["id"]]), 1), src, captured_at=captured_at)
+    set_setting("aeo_manual_v3", now())
 
 
 def _seed_area_v3() -> None:

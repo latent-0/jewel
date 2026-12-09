@@ -1,7 +1,7 @@
 /* KYU Audit for Jewellery Brands — web app (vanilla JS, talks to the FastAPI backend in /backend). */
 
 const $app = document.getElementById("app");
-const state = { period: 6, radius: 10, anon: false, fill: false, sortKey: "score", sortAsc: false, me: { admin: false, auth_enabled: false } };
+const state = { loc: "", period: 6, radius: 10, anon: false, fill: false, sortKey: "score", sortAsc: false, me: { admin: false, auth_enabled: false } };
 const TODAY = new Date();
 const DEFAULT_WEIGHTS = { seo: 33, aeo: 33, social: 34 };
 
@@ -43,7 +43,7 @@ function normalize(b, fill) {
   if (b.m?.funnel == null) { m.funnel = { ...ill.m.funnel }; illus.add("funnel"); }
   let distanceKm = b.distance_km;
   if (distanceKm == null && !b.is_client) { distanceKm = fill ? ill.distanceKm : null; if (fill) illus.add("distance"); }
-  return { ...b, m, illus, distanceKm, src: b.src || {}, locality: b.store?.locality || "", city: b.store?.city || "" };
+  return { ...b, m, mRaw: b.m || {}, illus, distanceKm, src: { ...b.src }, locality: b.store?.locality || "", city: b.store?.city || "" };
 }
 
 function prepare(payload) {
@@ -51,7 +51,36 @@ function prepare(payload) {
   const competitors = payload.competitors.map((c) => normalize(c, state.fill));
   const latestWalk = payload.footfall?.[0];
   if (latestWalk) { client.m.funnel = { ...client.m.funnel, visits: latestWalk.count }; client.walkins = latestWalk; }
-  return { ...payload, client, competitors, weights: payload.weights || DEFAULT_WEIGHTS };
+  const out = { ...payload, client, competitors, weights: payload.weights || DEFAULT_WEIGHTS };
+  return state.loc ? atLocality(out, state.loc) : out;
+}
+
+// One store's locality: that store's Google profile against the jewellers in the same PIN code, distances from that store.
+function atLocality(data, pin) {
+  const client = data.client, st = (client.stores || []).find((s) => s.pincode === pin);
+  if (!st) return data;
+  client.store = st;
+  client.locality = st.locality || client.locality;
+  if (st.id !== client.stores[0].id) {
+    const g = (client.mRaw.storesGbp || []).find((profile) => profile.store_id === st.id);
+    const values = { gbpRating: g?.rating, gbpReviews: g?.reviews, gbpPhotos: g?.photos, gbpComplete: g?.complete,
+      gbpReviewGrowth: null, napConsistent: null, localRank: null };
+    for (const [key, value] of Object.entries(values)) {
+      client.m[key] = value ?? null;
+      client.illus.delete(key);
+      client.src[key] = value != null && (g?.captured_at
+        ? { src: "Google Places API", date: g.captured_at } : client.src.storesGbp);
+    }
+    client.mRaw = { ...client.mRaw, gbpMapsUrl: g?.maps_url };
+  }
+  const km = (a, b) => Math.hypot((b.lng - a.lng) * 111.32 * Math.cos((a.lat * Math.PI) / 180), (b.lat - a.lat) * 110.57);
+  const competitors = data.competitors.filter((c) => c.store?.pincode === pin).map((c) => ({
+    ...c, distanceKm: [st.lat, st.lng, c.store.lat, c.store.lng].every(Number.isFinite)
+      ? +km(st, c.store).toFixed(2) : null }));
+  return { ...data, client, competitors, locality: st };
+}
+function localityLabel(s, i) {
+  return `${s.pincode}${s.locality ? " · " + s.locality : ""}${i === 0 ? " (main)" : ""}`;
 }
 
 const SRC_ALIAS = { posts: () => (state.period === 3 ? "posts3m" : "posts6m"), postsPerWeek: () => (state.period === 3 ? "posts3m" : "posts6m"), proShare: () => "contentMix", reelShare: () => "formatMix" };
@@ -124,15 +153,15 @@ function rankOf(b, set, fn, asc = false) {
 
 function context(data) {
   const client = data.client;
-  let comps = data.competitors.filter((c) => c.distanceKm == null || c.distanceKm <= state.radius);
-  const fallback = comps.length < 3 && data.competitors.length >= comps.length;
+  let comps = data.locality ? data.competitors : data.competitors.filter((c) => c.distanceKm == null || c.distanceKm <= state.radius);
+  const fallback = !data.locality && comps.length < 3 && data.competitors.length >= comps.length;
   if (fallback) comps = [...data.competitors].sort((a, b) => (a.distanceKm ?? 99) - (b.distanceKm ?? 99)).slice(0, 3);
   const set = [client, ...comps];
   const scores = computeScores(set, data.weights);
   const med = (key) => median(comps.map((c) => metric(c, key)));
   const label = (b) => (b === client || !state.anon ? b.name : "Competitor " + String.fromCharCode(65 + comps.indexOf(b)));
   const handle = (b) => (b === client || !state.anon ? b.handle : null);
-  const scope = !comps.length ? "no competitors yet" : fallback ? `${comps.length} nearest jewellers (fewer than 3 within ${state.radius} km)` : `${comps.length} competitors within ${state.radius} km`;
+  const scope = data.locality ? `${comps.length} jewellers in PIN ${data.locality.pincode}${data.locality.locality ? " (" + data.locality.locality + ")" : ""}, against ${client.name}'s store there` : !comps.length ? "no competitors yet" : fallback ? `${comps.length} nearest jewellers (fewer than 3 within ${state.radius} km)` : `${comps.length} competitors within ${state.radius} km`;
   return { client, comps, set, scores, med, label, handle, scope, data };
 }
 
@@ -309,7 +338,8 @@ function igGrid(b) {
 function filterBar(client, mode, data) {
   const live = METRIC_KEYS.filter((k) => !client.illus.has(k) && client.m[k] != null).length;
   return `<div class="controls no-print">
-    <label class="ctl"><span class="ctl-k">Radius</span><select id="radius">${[3, 5, 10, 15, 25].map((r) => `<option value="${r}" ${r === state.radius ? "selected" : ""}>${r} km</option>`).join("")}</select></label>
+    ${client.stores?.length > 1 ? `<label class="ctl"><span class="ctl-k">Locality</span><select id="loc"><option value="">All stores</option>${client.stores.map((s, i) => `<option value="${esc(s.pincode)}" ${s.pincode === state.loc ? "selected" : ""}>${esc(localityLabel(s, i))}</option>`).join("")}</select></label>` : ""}
+    <label class="ctl"><span class="ctl-k">Radius</span><select id="radius" ${data.locality ? "disabled" : ""}>${[3, 5, 10, 15, 25].map((r) => `<option value="${r}" ${r === state.radius ? "selected" : ""}>${r} km</option>`).join("")}</select></label>
     <div class="ctl"><span class="ctl-k">Window</span><div class="seg" id="period"><button data-p="3" class="${state.period === 3 ? "on" : ""}">3 months</button><button data-p="6" class="${state.period === 6 ? "on" : ""}">6 months</button></div></div>
     <label class="ctl chk"><input type="checkbox" id="anon" ${state.anon ? "checked" : ""}/> Anonymise rivals</label>
     ${data.share ? "" : `<label class="ctl chk" title="Fill metrics that have no live data yet with clearly labelled sample values"><input type="checkbox" id="fill" ${state.fill ? "checked" : ""}/> Fill gaps <span class="muted">${live} of ${METRIC_KEYS.length} live</span></label>`}
@@ -319,6 +349,7 @@ function filterBar(client, mode, data) {
 }
 function bindFilters(rerender, client, data) {
   document.getElementById("radius").onchange = (e) => { state.radius = +e.target.value; rerender(); };
+  const lc = document.getElementById("loc"); if (lc) lc.onchange = (e) => { state.loc = e.target.value; rerender(); };
   document.querySelectorAll("#period button").forEach((b) => (b.onclick = () => { state.period = +b.dataset.p; rerender(); }));
   document.getElementById("anon").onchange = (e) => { state.anon = e.target.checked; rerender(); };
   const f = document.getElementById("fill"); if (f) f.onchange = (e) => { state.fill = e.target.checked; rerender(true); };
@@ -525,7 +556,6 @@ async function viewAudit(id, preview = false) {
   try { payload = preview ? previewPayload(decodeURIComponent(id)) : await api("/audit/" + encodeURIComponent(id)); } catch (e) { return errorView(e); }
   const render = () => {
     const data = prepare(payload);
-    [data.client, ...data.competitors].forEach((b, i) => (b.mRaw = i === 0 ? payload.client.m : payload.competitors[i - 1].m));
     const ctx = context(data), client = ctx.client, s = ctx.scores[client.id];
     const medScore = median(ctx.comps.map((c) => ctx.scores[c.id].score));
     const localRank = rankOf(client, ctx.set, (b) => metric(b, "localRank"), true);
@@ -594,7 +624,7 @@ async function viewAudit(id, preview = false) {
             `<dl class="kv"><dt>Rating</dt><dd>${val(client, "gbpRating", client.m.gbpRating?.toFixed?.(1))}</dd><dt>Reviews</dt><dd>${val(client, "gbpReviews", fmt(client.m.gbpReviews))}</dd>
             <dt>New reviews, 90 days</dt><dd>${val(client, "gbpReviewGrowth", "+" + client.m.gbpReviewGrowth)}</dd><dt>Photos</dt><dd>${val(client, "gbpPhotos", client.m.gbpPhotos)}</dd>
             <dt>Profile completeness</dt><dd>${val(client, "gbpComplete", client.m.gbpComplete + "%")}</dd><dt>Same name, address, phone as the website</dt><dd>${val(client, "napConsistent", client.m.napConsistent ? "Yes" : "No")}</dd></dl>
-            ${payload.client.m.gbpMapsUrl ? `<p class="hint"><a href="${esc(payload.client.m.gbpMapsUrl)}" target="_blank" rel="noopener">Open on Google Maps</a></p>` : ""}`)}
+            ${client.mRaw.gbpMapsUrl ? `<p class="hint"><a href="${esc(client.mRaw.gbpMapsUrl)}" target="_blank" rel="noopener">Open on Google Maps</a></p>` : ""}`)}
         </div>`)}
 
       ${sec("06", "The season ahead", "Jewellery demand by month, and the dates content has to start.", `

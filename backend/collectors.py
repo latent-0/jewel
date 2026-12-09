@@ -178,7 +178,7 @@ def places(brand: dict, run: Run) -> None:
     if not config.GOOGLE_PLACES_API_KEY:
         return run.add("places", "skipped", "GOOGLE_PLACES_API_KEY not set", brand["id"])
     store = store_of(brand["id"])
-    pid = brand.get("gbp_place_id")
+    pid = (store or {}).get("gbp_place_id") or brand.get("gbp_place_id")
     if pid:
         r = httpx.get(f"{PLACES}/places/{pid}", headers=_places_headers(DETAIL_FIELDS), timeout=20)
         r.raise_for_status()
@@ -220,6 +220,41 @@ def places(brand: dict, run: Run) -> None:
         db.snapshot(brand["id"], "napConsistent", _digits(vals["gbpPhone"]) in phones, "Website vs Google Business Profile phone", run.id)
     rated = f"{vals['gbpRating']}★ from {vals['gbpReviews']} reviews" if vals["gbpReviews"] else "no Google reviews yet"
     run.add("places", "ok", f"{p.get('displayName', {}).get('text')}: {rated}", brand["id"])
+    _store_profiles(brand, store, p, run)
+
+
+def _store_profiles(brand: dict, main, main_place: dict, run: Run) -> None:
+    """Capture Google profiles for the branches that have a Places ID."""
+    stores = db.q("SELECT * FROM stores WHERE brand_id=? ORDER BY id", (brand["id"],))
+    if len(stores) < 2:
+        return
+    metrics, _ = db.latest_metrics(brand["id"])
+    previous = {item["store_id"]: item for item in metrics.get("storesGbp", [])}
+    out = []
+    fields = ["rating", "userRatingCount", "photos", "regularOpeningHours", "types", "websiteUri", "nationalPhoneNumber", "formattedAddress"]
+    for st in stores:
+        try:
+            if main and st["id"] == main["id"]:
+                p = main_place
+            elif st["gbp_place_id"]:
+                r = httpx.get(f"{PLACES}/places/{st['gbp_place_id']}", headers=_places_headers(DETAIL_FIELDS), timeout=20)
+                r.raise_for_status()
+                p = r.json()
+            else:
+                continue
+        except httpx.HTTPError as e:
+            run.add("places", "warning", f"Google Places request failed for store {st['pincode']}: {e}", brand["id"])
+            if st["id"] in previous:
+                out.append(previous[st["id"]])
+            continue
+        out.append({"store_id": st["id"], "pincode": st["pincode"], "locality": st["locality"], "address": st["address"],
+                    "name": p.get("displayName", {}).get("text"), "rating": p.get("rating"), "reviews": p.get("userRatingCount"),
+                    "photos": len(p.get("photos", [])), "complete": round(sum(bool(p.get(f)) for f in fields) / len(fields) * 100),
+                    "status": p.get("businessStatus"), "maps_url": p.get("googleMapsUri"), "place_id": p.get("id"),
+                    "captured_at": db.now()})
+    if out:
+        db.snapshot(brand["id"], "storesGbp", out, "Google Places API, one profile per store", run.id)
+        run.add("places", "ok", "Store profiles: " + ", ".join(o["pincode"] for o in out), brand["id"])
 
 
 def suggest_competitors(client_id: str, radius_km: float) -> list[dict]:

@@ -105,7 +105,7 @@ def audit_payload(client_id: str) -> dict:
     trend = db.q("SELECT month, value, captured_at FROM trend_series WHERE region=? ORDER BY month", (region,))
     footfall = db.q("SELECT week_start, count, source FROM footfall WHERE brand_id=? ORDER BY week_start DESC LIMIT 12", (client_id,))
     return {
-        "client": brand_payload(b, 0),
+        "client": {**brand_payload(b, 0), "stores": db.q("SELECT id, address, locality, pincode, lat, lng, approx_location FROM stores WHERE brand_id=? ORDER BY id", (client_id,))},
         "competitors": [brand_payload(c, c["link_distance"]) for c in links],
         "season_events": [dict(e, themes=json.loads(e["themes"])) for e in db.q("SELECT * FROM season_events ORDER BY date")],
         "trend": {"real": bool(trend), "region": region,
@@ -355,9 +355,10 @@ def refresh(bid: str, force: bool = False, steps: str = ""):
 def health():
     """Liveness and seed state, nothing private."""
     return {"ok": True, "db": "postgres" if config.DATABASE_URL else "sqlite",
-            "local_set_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='area_seed_v5'")),
-            "instagram_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='ig_manual_v2'")),
-            "aeo_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='aeo_manual_v2'"))}
+            "locality_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='client_stores_v1'")),
+            "local_set_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='area_seed_v6'")),
+            "instagram_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='ig_manual_v3'")),
+            "aeo_seeded": bool(db.q1("SELECT 1 FROM settings WHERE key='aeo_manual_v3'"))}
 
 
 @app.get("/api/cron")
