@@ -278,6 +278,9 @@ def init() -> None:
             _seed()
         _seed_area()
         _seed_area_v3()
+        _seed_area_v4()
+        _seed_instagram_manual()
+        _seed_aeo_manual()
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -301,6 +304,14 @@ AREA_JEWELLERS = [
      "No. 511, Avenue Road, Kumbarpet, Chickpet, Bengaluru 560053", 12.96835, 77.57880, "same-pin",
      "Google Business Profile (511 Avenue Rd, 560053, operational, 376 reviews) links to the shop's own website, which "
      "names Avenue Road; WeddingWire lists the same door number (511, Main Avenue Road, Chickpet) under PIN 560002."),
+    ("m-goutham-jewellers-rt-street", "M Goutham Jewellers", "@mgouthamjewellers", None,
+     "No. 246, Rangaswamy Temple Street, Anchepet, Chickpet, Bengaluru 560053", 12.97056, 77.57867, "same-pin",
+     "Google Business Profile (No 246 Rangaswamy Temple St, 560053, operational, 177 reviews); the shop's own Instagram bio "
+     "gives the same door number (No 246, RT Street, Bengaluru 560053) and 'since 1986'. Named by Google AI Mode for Chickpet gold questions."),
+    ("praveen-jewellers-avenue-road", "Praveen Jewellers", "@praveenjewellers_bangalore", "https://praveenjewellersblr.com/",
+     "Avenue Road, Ballapurpet, Nagarathpete, Bengaluru 560053", 12.97095, 77.58021, "same-pin",
+     "Google Business Profile (Avenue Rd, Nagarathpete 560053, operational, 441 reviews); the shop's own website lists the "
+     "Avenue Road store under 560053 and says it started there in 1975 (flagship now in Jayanagar); Instagram bio names both stores."),
     ("sundeep-jewellers-avenue-road", "Sundeep Jewellers", None, "https://www.sundeepjewellers.com/",
      "Ground Floor, Shop No. 10, Ranganatha Mansion, Avenue Road, Bengaluru 560002", 12.96983, 77.57971, "nearby-pin",
      "Address from the shop's own website (contact page); founded 2001 by Praveen and Sandeep Jain per its about page."),
@@ -324,7 +335,9 @@ AREA_PLACE_IDS = {"c-krishniah-chetty-commercial-street": "ChIJNYxx0okWrjsRXv4sN
                   "tvc-jewel-gandhinagar": "ChIJKyC4RO8XrjsRAGzBMCCTWZg",
                   # the name search matched a Rajajinagar shop; this is the Avenue Road one (10, 145 Avenue Rd, 560002)
                   "sundeep-jewellers-avenue-road": "ChIJzSDjuLcXrjsRGDZ2uyo9bUo",
-                  "sunrise-jewellers-avenue-road": "ChIJlUegjgkWrjsRh7FYCGfkrCI"}
+                  "sunrise-jewellers-avenue-road": "ChIJlUegjgkWrjsRh7FYCGfkrCI",
+                  "m-goutham-jewellers-rt-street": "ChIJMxNu0AsWrjsR69dv4pqwRRI",
+                  "praveen-jewellers-avenue-road": "ChIJcckk6QsWrjsRTSBwk5yCJbQ"}
 
 
 def _seed_area() -> None:
@@ -366,6 +379,107 @@ def _upsert_area_jeweller(row, base, t) -> None:
       ("pkb", bid, dist, tier))
 
 
+IG_MANUAL_FILE = "instagram_2026-12-09.json"
+
+
+def _seed_instagram_manual() -> None:
+    """Instagram data read by hand from each public profile (no Graph API access yet). Loaded once; the API replaces it
+    when IG_ACCESS_TOKEN is set. Shoot types are tagged by eye, so they are stored as manual overrides."""
+    import os
+    if q1("SELECT 1 FROM settings WHERE key='ig_manual_v1'"):
+        return
+    path = os.path.join(os.path.dirname(__file__), "data", IG_MANUAL_FILE)
+    if not os.path.exists(path):
+        return
+    doc = json.load(open(path, encoding="utf-8"))
+    at, src = doc["captured_at"], f"Instagram profile, read by hand ({doc['captured_at'][:10]})"
+    for b in doc["brands"]:
+        bid = b["bid"]
+        if not q1("SELECT id FROM brands WHERE id=?", (bid,)):
+            continue
+        x("UPDATE brands SET handle=? WHERE id=?", (b["handle"], bid))
+        for p in b["posts"]:
+            media = {"reel": "VIDEO", "carousel": "CAROUSEL_ALBUM", "image": "IMAGE"}.get(p.get("kind"))
+            x("""INSERT INTO posts(external_id,brand_id,posted_at,media_type,product_type,permalink,like_count,comment_count,fetched_at)
+                 VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(external_id) DO NOTHING""",
+              (p["sc"], bid, p["posted_at"], media, "REELS" if p.get("kind") == "reel" else None, p["permalink"],
+               p.get("likes"), p.get("comments"), at))
+        detailed = [p for p in b["posts"] if p["detail"]]
+        own = [p for p in detailed if p["own"] and p.get("likes") is not None]
+        vals = {"followers": b["followers"], "totalPosts": b["total_posts"], "posts3m": b["posts3m"], "posts6m": b["posts6m"],
+                "activity": b["activity"], "formatMix": b["formatMix"]}
+        if own and b["followers"]:
+            vals["engagement"] = round(sum(p["likes"] + (p["comments"] or 0) for p in own) / len(own) / b["followers"] * 100, 2)
+        if detailed:
+            vals["ctaRate"] = round(sum(p["cta"] for p in detailed) / len(detailed), 2)
+            vals["captionNonEnglish"] = round(sum(p["non_english"] for p in detailed) / len(detailed), 2)
+        for k, v in vals.items():
+            label = src if k not in ("engagement", "ctaRate", "captionNonEnglish") else                 f"{src} · {len(own) if k == 'engagement' else len(detailed)} latest posts"
+            snapshot(bid, k, v, label, captured_at=at)
+        top = sorted(own, key=lambda p: p["likes"] + (p["comments"] or 0), reverse=True)[:5]
+        snapshot(bid, "topPosts", [{"permalink": p["permalink"], "likes": p["likes"], "comments": p["comments"],
+                                    "posted_at": p["posted_at"], "post_id": p["sc"]} for p in top], src, captured_at=at)
+        for t in b["tiles"]:
+            x("""INSERT INTO post_analysis(post_id,shoot_type,synthetic_likelihood,palette,festive,has_product,model_version,manual_override,analysed_at)
+                 VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(post_id) DO NOTHING""",
+              (t["sc"], t["shoot_type"], None, json.dumps([t["colour"]]), int(t["shoot_type"] == "festive"), 1, "manual review",
+               t["shoot_type"], at))
+        from .collectors import aggregate_content
+        aggregate_content(bid, None)
+    set_setting("ig_manual_v1", now())
+
+
+AEO_MANUAL_FILE = "aeo_google_ai_mode_2026-12-09.json"
+# Other names the local set goes by in AI answers and on Instagram (checked against each shop's own pages).
+AREA_ALIASES = {"c-krishniah-chetty-commercial-street": ["C. Krishniah Chetty", "Krishniah Chetty"],
+                "revaz-jewellery-basavanagudi": ["Revaz Diamonds", "Revaz"],
+                "tvc-jewel-gandhinagar": ["T V Chandrashekara Setty", "T. V. Chandrashekara Setty", "TVC Jewel", "TVC Jewellery"],
+                "sudarshan-jewellers-chickpet": ["Sudarshan Gold Jewellers", "Sudarshan Gold Jewells"]}
+
+
+def _seed_aeo_manual() -> None:
+    """AI-answer visibility read by hand from Google AI Mode (no ANTHROPIC_API_KEY yet). Uses the app's own name matching;
+    stored outside the reuse cache (run_index 100) so a later Claude pass never mistakes these for its own answers."""
+    import os
+    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='aeo_manual_v1'"):
+        return
+    for bid, names in AREA_ALIASES.items():
+        row = q1("SELECT aliases FROM brands WHERE id=?", (bid,))
+        if row:
+            have = json.loads(row["aliases"] or "[]")
+            x("UPDATE brands SET aliases=? WHERE id=?", (json.dumps(list(dict.fromkeys(have + names))), bid))
+    path = os.path.join(os.path.dirname(__file__), "data", AEO_MANUAL_FILE)
+    if not os.path.exists(path):
+        return
+    from .collectors import names_for
+    doc = json.load(open(path, encoding="utf-8"))
+    client = q1("SELECT * FROM brands WHERE id='pkb'")
+    brands = [client] + q("""SELECT b.* FROM brands b JOIN competitor_links l ON l.competitor_id=b.id
+                             WHERE l.client_id='pkb' AND l.active=1 AND b.is_sample=0""")
+    count = {b["id"]: 0 for b in brands}
+    pos = {b["id"]: [] for b in brands}
+    for a in doc["answers"]:
+        low = a["answer"].lower()
+        found = sorted((min(i for i in (low.find(n.lower()) for n in names_for(b)) if i >= 0), b["id"])
+                       for b in brands if any(n.lower() in low for n in names_for(b)))
+        mentions = [{"brand_id": bid, "position": k + 1} for k, (_, bid) in enumerate(found)]
+        for m in mentions:
+            count[m["brand_id"]] += 1
+            pos[m["brand_id"]].append(m["position"])
+        x("""INSERT INTO aeo_results(run_id,client_id,prompt,engine,run_index,answer,mentions,cited,created_at,city,cost_usd,cached)
+             VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+          (None, "pkb", a["prompt"], doc["engine"] + " (read by hand)", 100, a["answer"], json.dumps(mentions), "[]",
+           doc["captured_at"], doc["city"], 0, 0))
+    total, n = sum(count.values()), len(doc["answers"])
+    src = f"AEO panel: {n} answers from {doc['engine']}, read by hand ({doc['captured_at'][:10]})"
+    for b in brands:
+        snapshot(b["id"], "aeoShare", round(count[b["id"]] / total * 100, 1) if total else 0.0, src, captured_at=doc["captured_at"])
+        snapshot(b["id"], "aeoMentionRate", round(count[b["id"]] / n * 100, 1), src, captured_at=doc["captured_at"])
+        if pos[b["id"]]:
+            snapshot(b["id"], "aeoPosition", round(sum(pos[b["id"]]) / len(pos[b["id"]]), 1), src, captured_at=doc["captured_at"])
+    set_setting("aeo_manual_v1", now())
+
+
 def _seed_area_v3() -> None:
     """Second check, with Google Places: drop the shop listed as closed, pin the hand-matched profiles."""
     if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='area_seed_v3'"):
@@ -379,6 +493,19 @@ def _seed_area_v3() -> None:
     for bid, pid in AREA_PLACE_IDS.items():
         x("UPDATE brands SET gbp_place_id=? WHERE id=?", (pid, bid))
     set_setting("area_seed_v3", now())
+
+
+def _seed_area_v4() -> None:
+    """Adds same-PIN shops checked after v3 ran (M Goutham, Praveen) and pins their Google profiles."""
+    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='area_seed_v4'"):
+        return
+    base = q1("SELECT lat, lng FROM stores WHERE brand_id='pkb' ORDER BY id LIMIT 1")
+    for row in AREA_JEWELLERS:
+        if not q1("SELECT id FROM brands WHERE id=?", (row[0],)):
+            _upsert_area_jeweller(row, base, now())
+    for bid, pid in AREA_PLACE_IDS.items():
+        x("UPDATE brands SET gbp_place_id=? WHERE id=?", (pid, bid))
+    set_setting("area_seed_v4", now())
 
 
 # Measured with the app's own website collector on the date shown (PageSpeed was rate-limited without a key,

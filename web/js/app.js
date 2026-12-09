@@ -960,6 +960,7 @@ function viewMethodology() {
     <li>Website: a plain fetch of the public homepage, plus PageSpeed Insights for mobile speed.</li>
     <li>Local rank: SerpAPI Google results for the store's city.</li>
     <li>AI answers: each question is put to Claude with web search, more than once. Jewellers are matched by name and alias. Answers are reused for a month to keep costs down.</li>
+    <li>Until the Instagram API and an Anthropic key are connected, Instagram figures and AI answers are read by hand (Instagram profiles and Google AI Mode, 9 Dec 2026). Each figure's source line says so.</li>
     <li>Content: Claude vision labels each recent post (shoot type, likely AI-made, palette). Labels are cached and can be overridden.</li>
     <li>Season: Google Trends over five years where available; festival dates sit in an editable table.</li>
     <li>Footfall: weekly walk-ins entered by the store.</li></ul>

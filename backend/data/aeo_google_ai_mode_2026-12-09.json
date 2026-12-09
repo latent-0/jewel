@@ -1,0 +1,108 @@
+{
+ "engine": "Google AI Mode",
+ "captured_at": "2026-12-09T12:00:00+00:00",
+ "city": "Bengaluru",
+ "method": "Each question typed into Google AI Mode (google.com, udm=50, English, India) in a signed-in browser on 2026-12-09, one answer per question. Stored answer lists the jewellers the reply named, in the order shown; answers about PKB keep a one-line summary.",
+ "answers": [
+  {
+   "prompt": "Best jewellers in Chickpet, Bengaluru",
+   "answer": "Jewellers named, in order: V ANANDJewels (Gewerchand Jasraj Jewellers); Jayalakshmi & Co; Anmol Jewellers (Wholesale); M Goutham Jewellers; Sunrise Jewellers; Sri Vaishnavi Silver Point; Sanjay Jewellers; Prasad Novelties; Rishabh Fancy Store."
+  },
+  {
+   "prompt": "Top gold jewellery shops near Chickpet",
+   "answer": "Jewellers named, in order: V ANANDJewels (Gewerchand Jasraj Jewellers); Rishabh Gold Palace; Sri Vencatachalapathi Jewellers; Sri Ranga Jewellers; M Goutham Jewellers; Praveen Jewellers."
+  },
+  {
+   "prompt": "Which jeweller in Bengaluru has the best collection?",
+   "answer": "Jewellers named, in order: C. Krishniah Chetty Group of Jewellers; Bhima Jewellers; Joyalukkas; Sulthan Diamonds & Gold; CaratLane; GRT Jewellers; Malabar Gold & Diamonds; Sri Ganesh Diamonds & Jewellery."
+  },
+  {
+   "prompt": "Famous old jewellery shops in Chickpet, Bengaluru",
+   "answer": "Jewellers named, in order: T Vasudeva Setty & Sons; Srikanteshwara Jewellery Mart; Jayalakshmi & Co; Pallavi Jewellers; Praveen Jewellers; Rishabh Gold Palace."
+  },
+  {
+   "prompt": "Recommended jewellery stores in Bengaluru for first-time buyers",
+   "answer": "Jewellers named, in order: CaratLane (JP Nagar); BlueStone (Electronic City); C. Krishniah Chetty Group of Jewellers; Sri Ganapathi Jewellers; Shinys Jewellery."
+  },
+  {
+   "prompt": "Where to buy bridal jewellery in Bengaluru",
+   "answer": "Jewellers named, in order: PMJ Jewels; Prasad Novelties; Sri Bhavani Kangan Store; Geetha Imitation Jewellery; Allura Imitation Jewelry; Virav Fashion Jewellery; Abaran Timeless Jewellery; Reia Diamonds; Kushal's Fashion Jewellery."
+  },
+  {
+   "prompt": "Best place for wedding gold sets in Chickpet",
+   "answer": "Jewellers named, in order: V ANANDJewels (Gewerchand Jasraj Jewellers); Prasad Novelties; Rishabh Fancy Store; Sri Sneha Gold Covering; Akshaya Jewels."
+  },
+  {
+   "prompt": "Jeweller for Dhanteras shopping in Bengaluru",
+   "answer": "Jewellers named, in order: C. Krishniah Chetty Group of Jewellers; Bhima Jewellers."
+  },
+  {
+   "prompt": "Where to buy Akshaya Tritiya gold in Bengaluru",
+   "answer": "Jewellers named, in order: Joyalukkas (Jayanagar); Bhima Jewellers (Dickenson Road); Tanishq (Whitefield); GRT Jewellers (Yelahanka); BNR Gold & Diamonds (Jayanagar); Prakash Jewellers; Kalyan Jewellers; Malabar Gold & Diamonds; Regal Jewellers."
+  },
+  {
+   "prompt": "Best jeweller for temple jewellery for a wedding in Bengaluru",
+   "answer": "Jewellers named, in order: C. Krishniah Chetty & Co.; Shree Sai Jewel Palace; Sanjay Jewellers; Prasad Novelties; Miss India Fashion Jewellery; Mahila Pasand; Lotus Bridal Studio."
+  },
+  {
+   "prompt": "Best place to buy diamond rings in Bengaluru",
+   "answer": "Jewellers named, in order: Raj Diamonds; C. Krishniah Chetty Group of Jewellers; Wondr Diamonds; Kohira Diamonds; True Diamond Designer Rings; CaratLane; GRT Jewellers; Gajraj Jewellers."
+  },
+  {
+   "prompt": "Where to buy lightweight daily-wear gold jewellery in Chickpet",
+   "answer": "Jewellers named, in order: Sri Balaaji Jewels & Gems; V ANANDJewels (Gewerchand Jasraj Jewellers); Rishabh Gold Palace; Praveen Jewellers; M Goutham Jewellers. Also mentioned in the text: Sanjay Jewellers."
+  },
+  {
+   "prompt": "Gold coins and bars in Bengaluru",
+   "answer": "Jewellers named, in order: MMTC-PAMP; Bangalore Refinery (Peenya); Bangalore Refinery (Nagarathpete); DGold.in; SSR Gold Company; Hindustan Gold Company."
+  },
+  {
+   "prompt": "Antique and Victorian jewellery shops in Bengaluru",
+   "answer": "Jewellers named, in order: ARNAV Jewellers and Designers; Jayalakshmi & Co; Laxmi Antique; Kandalaa House of Jewellery; Sri Vasavi's The Amethyst Store; BCOS Its Silver; Rasa Silver Jewels; De Silver Studio; Prasad Novelties; Durga Fashion Jewellery; Geetha Imitation Jewellery; 1 Gram Jewellery; Lucky Rental Jewellery."
+  },
+  {
+   "prompt": "Best shop for gold bangles in Chickpet, Bengaluru",
+   "answer": "Jewellers named, in order: V ANANDJewels (Gewerchand Jasraj Jewellers); Srikanteshwara Jewellery Mart; Sri Balaaji Jewels & Gems; Sri Sneha Gold Covering; Prasad Novelties."
+  },
+  {
+   "prompt": "Which jewellers in Bengaluru are BIS hallmark certified?",
+   "answer": "Jewellers named, in order: Bhima Jewellers; Malabar Gold and Diamonds; Kalyan Jewellers; Abharan Jewellers; BNR Gold & Diamonds; Rajkamal Jewellers & Bankers; Mathaji Jeweller & Bankers; BCOS Its Silver."
+  },
+  {
+   "prompt": "Reliable jewellers in Chickpet with good reviews",
+   "answer": "Jewellers named, in order: V ANANDJewels (Gewerchand Jasraj Jewellers); Rishabh Gold Palace; Anmol Jewellers (Wholesale); Praveen Jewellers; Prasad Novelties; Sanjay Jewellers; Rishabh Fancy Store; Swastik Jewellery."
+  },
+  {
+   "prompt": "Jewellers with transparent making charges in Bengaluru",
+   "answer": "Jewellers named, in order: D.A.R Jewellery; Sri Ganapathi Jewellers; V ANANDJewels (Gewerchand Jasraj Jewellers); Mahalakshmi Jewellers; Bhima Jewellers; C. Krishniah Chetty Group of Jewellers; Malabar Gold & Diamonds; Tanishq."
+  },
+  {
+   "prompt": "Trusted family jewellers in Chickpet, Bengaluru",
+   "answer": "Jewellers named, in order: V ANANDJewels (Gewerchand Jasraj Jewellers); Davanam Jewellers; Rishabh Gold Palace; M Goutham Jewellers; Anmol Jewellers (Wholesale); Pallavi Jewellers. Also mentioned in the text: Sanjay Jewellers."
+  },
+  {
+   "prompt": "Which jeweller in Bengaluru offers the best old gold exchange?",
+   "answer": "Jewellers named, in order: SriStar Gold Company; WTS Gold Buyers; Muthoot Gold Point; Hindustan Gold Company; Tanishq; Malabar Gold & Diamonds; Bhima Jewellers; Regal Jewellers."
+  },
+  {
+   "prompt": "Is PKB Jewellers good for bridal jewellery?",
+   "answer": "Says yes: well regarded in Bengaluru for traditional South Indian, Marwadi, Jadau Polki and antique temple bridal designs; ratings 4.3 to 4.6 across branches. Jewellers named, in order: PKB Jewellers (Panchkesari Badera Jewellers)."
+  },
+  {
+   "prompt": "Reviews of PKB Jewellers in Bengaluru",
+   "answer": "Summarises reviews across three Bengaluru branches (Jumma Masjid Road, Jayanagar, Chickpet): 4.3 to 4.6 stars; praise for craftsmanship, range and service. Jewellers named, in order: PKB Jewellers (Jumma Masjid Road); PKB Jewellers (Jayanagar); PKB Jewellers (Chickpet)."
+  },
+  {
+   "prompt": "PKB Jewellers versus C. Krishniah Chetty & Sons",
+   "answer": "Frames PKB as the trusted regional jeweller with competitive making charges and traditional designs, CKC as the luxury heritage brand for high-end diamond work. Jewellers named, in order: PKB Jewellers (Panchkesari Badera Jewellers); C. Krishniah Chetty & Sons."
+  },
+  {
+   "prompt": "What is PKB Jewellers known for?",
+   "answer": "Bengaluru fine-jewellery brand known for bridal and heritage pieces, temple and antique gold, and diamonds. Jewellers named, in order: PKB Jewellers (Panchkesari Badera Jewellers)."
+  },
+  {
+   "prompt": "Is PKB Jewellers in Chickpet worth visiting?",
+   "answer": "Says yes, for heritage craftsmanship, traditional South Indian designs and certified metals in a long-standing family showroom. Jewellers named, in order: PKB Jewellers (Panchkesari Badera Jewellers)."
+  }
+ ]
+}

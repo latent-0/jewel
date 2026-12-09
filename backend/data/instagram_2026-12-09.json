@@ -1,0 +1,2540 @@
+{
+ "captured_at": "2026-12-09T10:00:00+00:00",
+ "method": "Read by hand from each public Instagram profile in a logged-in browser on 2026-12-09: follower and post counts as the profile shows them (rounded, e.g. 60.7K); post dates from each post's ID; likes and comments from each post page; posts in 3 and 6 months counted from the grid; shoot type of the latest 12 grid tiles tagged by eye; tile colour is the average colour of the thumbnail.",
+ "brands": [
+  {
+   "bid": "pkb",
+   "handle": "@pkbjewellers",
+   "name_on_instagram": "Panchkesari Badera Jewellers",
+   "followers": 60700,
+   "total_posts": 976,
+   "posts3m": 21,
+   "posts6m": 55,
+   "activity": [
+    0,
+    0,
+    2,
+    6,
+    6,
+    1,
+    0,
+    1,
+    0,
+    4,
+    5,
+    6,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    4,
+    6,
+    6,
+    3,
+    0
+   ],
+   "formatMix": {
+    "reel": 0.2,
+    "carousel": 0.02,
+    "image": 0.78
+   },
+   "grid_posts_read": 60,
+   "posts": [
+    {
+     "sc": "DgRgdwmKKDP",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/DgRgdwmKKDP/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-28T05:30:00+00:00",
+     "detail": true,
+     "likes": 13,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgO7uh8hIcn",
+     "permalink": "https://www.instagram.com/pkbjewellers/reel/DgO7uh8hIcn/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-27T05:30:00+00:00",
+     "detail": true,
+     "likes": 14,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgMW376QW56",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/DgMW376QW56/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-26T05:36:00+00:00",
+     "detail": true,
+     "likes": 15,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "DgJyFQhTP3k",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/DgJyFQhTP3k/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-25T05:30:00+00:00",
+     "detail": true,
+     "likes": 11,
+     "comments": 1,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgHNSOwoYQv",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/DgHNSOwoYQv/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-24T05:30:00+00:00",
+     "detail": true,
+     "likes": 15,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgEofkrBWKT",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/DgEofkrBWKT/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-23T05:30:00+00:00",
+     "detail": true,
+     "likes": 9,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "Df_e5kvNBed",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/Df_e5kvNBed/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-21T05:30:00+00:00",
+     "detail": true,
+     "likes": 11,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df86Gmzt1dF",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/Df86Gmzt1dF/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-20T05:36:00+00:00",
+     "detail": true,
+     "likes": 13,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df6VTvmB7Jz",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/Df6VTvmB7Jz/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-19T05:30:00+00:00",
+     "detail": true,
+     "likes": 11,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df2jAI6TXh_",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/Df2jAI6TXh_/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-18T05:00:00+00:00",
+     "detail": true,
+     "likes": 14,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df1ITLtpY2L",
+     "permalink": "https://www.instagram.com/pkbjewellers/reel/Df1ITLtpY2L/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-17T05:00:00+00:00",
+     "detail": true,
+     "likes": 19,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Dfyk8WJyq3T",
+     "permalink": "https://www.instagram.com/pkbjewellers/p/Dfyk8WJyq3T/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-16T05:12:00+00:00",
+     "detail": true,
+     "likes": 9,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": true
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "DgRgdwmKKDP",
+     "shoot_type": "studio",
+     "colour": "#805a4b"
+    },
+    {
+     "sc": "DgO7uh8hIcn",
+     "shoot_type": "studio",
+     "colour": "#6c5a54"
+    },
+    {
+     "sc": "DgMW376QW56",
+     "shoot_type": "studio",
+     "colour": "#805c4c"
+    },
+    {
+     "sc": "DgJyFQhTP3k",
+     "shoot_type": "studio",
+     "colour": "#4e291d"
+    },
+    {
+     "sc": "DgHNSOwoYQv",
+     "shoot_type": "studio",
+     "colour": "#4f201b"
+    },
+    {
+     "sc": "DgEofkrBWKT",
+     "shoot_type": "flatlay",
+     "colour": "#713c37"
+    },
+    {
+     "sc": "Df_e5kvNBed",
+     "shoot_type": "studio",
+     "colour": "#604b42"
+    },
+    {
+     "sc": "Df86Gmzt1dF",
+     "shoot_type": "flatlay",
+     "colour": "#90887a"
+    },
+    {
+     "sc": "Df6VTvmB7Jz",
+     "shoot_type": "studio",
+     "colour": "#7c675c"
+    },
+    {
+     "sc": "Df2jAI6TXh_",
+     "shoot_type": "studio",
+     "colour": "#846152"
+    },
+    {
+     "sc": "Df1ITLtpY2L",
+     "shoot_type": "studio",
+     "colour": "#84412e"
+    },
+    {
+     "sc": "Dfyk8WJyq3T",
+     "shoot_type": "studio",
+     "colour": "#5b2f24"
+    }
+   ]
+  },
+  {
+   "bid": "sanjay-jewellers-chickpet",
+   "handle": "@sanjay_jewellers",
+   "name_on_instagram": "Sanjay jewellers",
+   "followers": 75900,
+   "total_posts": 1205,
+   "posts3m": 37,
+   "posts6m": 94,
+   "activity": [
+    3,
+    3,
+    3,
+    4,
+    3,
+    4,
+    3,
+    8,
+    5,
+    6,
+    5,
+    4,
+    6,
+    8,
+    1,
+    2,
+    3,
+    3,
+    2,
+    5,
+    3,
+    1,
+    2,
+    2,
+    3,
+    2
+   ],
+   "formatMix": {
+    "reel": 0.98,
+    "carousel": 0.0,
+    "image": 0.02
+   },
+   "grid_posts_read": 108,
+   "posts": [
+    {
+     "sc": "DgmYjlaOlHF",
+     "permalink": "https://www.instagram.com/sanjay_jewellers/reel/DgmYjlaOlHF/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-12-06T09:45:00+00:00",
+     "detail": true,
+     "likes": 1345,
+     "comments": 0,
+     "cta": true,
+     "non_english": true,
+     "festive": false
+    },
+    {
+     "sc": "DgjVsywsCJP",
+     "permalink": "https://www.instagram.com/_p.o._.o.j.a/reel/DgjVsywsCJP/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-12-05T03:44:00+00:00",
+     "detail": true,
+     "likes": 3009,
+     "comments": 3,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgaJRXnvCyz",
+     "permalink": "https://www.instagram.com/spurthi_93/reel/DgaJRXnvCyz/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-12-01T14:01:00+00:00",
+     "detail": true,
+     "likes": 990,
+     "comments": 1,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgUnfAjuoll",
+     "permalink": "https://www.instagram.com/sanjay_jewellers/reel/DgUnfAjuoll/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-29T10:29:00+00:00",
+     "detail": true,
+     "likes": 16,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgKiKh5ufPx",
+     "permalink": "https://www.instagram.com/sanjay_jewellers/reel/DgKiKh5ufPx/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-25T12:34:00+00:00",
+     "detail": true,
+     "likes": 27,
+     "comments": 0,
+     "cta": false,
+     "non_english": true,
+     "festive": false
+    },
+    {
+     "sc": "DgHpGpEOKN2",
+     "permalink": "https://www.instagram.com/sanjay_jewellers/reel/DgHpGpEOKN2/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-24T09:34:00+00:00",
+     "detail": true,
+     "likes": 24,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df62TmpOtRy",
+     "permalink": "https://www.instagram.com/sanjay_jewellers/reel/Df62TmpOtRy/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-19T10:38:00+00:00",
+     "detail": true,
+     "likes": 27,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "Df4KPRTuYGX",
+     "permalink": "https://www.instagram.com/sanjay_jewellers/reel/Df4KPRTuYGX/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-18T09:15:00+00:00",
+     "detail": true,
+     "likes": 14,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DftO9GixAeI",
+     "permalink": "https://www.instagram.com/saga._.stories/reel/DftO9GixAeI/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-11-14T03:26:00+00:00",
+     "detail": true,
+     "likes": 744,
+     "comments": 5,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DfWWsJnhWaM",
+     "permalink": "https://www.instagram.com/lakshmi_.prakash/reel/DfWWsJnhWaM/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-11-05T06:14:00+00:00",
+     "detail": true,
+     "likes": 849,
+     "comments": 4,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DfToPYJyskp",
+     "permalink": "https://www.instagram.com/anithashamanth_meesho/reel/DfToPYJyskp/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-11-04T04:49:00+00:00",
+     "detail": true,
+     "likes": 5445,
+     "comments": 105,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DfG1RUAMrHN",
+     "permalink": "https://www.instagram.com/manjumm2716/reel/DfG1RUAMrHN/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-10-30T05:29:00+00:00",
+     "detail": true,
+     "likes": 1182,
+     "comments": 2,
+     "cta": true,
+     "non_english": true,
+     "festive": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "DgmYjlaOlHF",
+     "shoot_type": "ugc",
+     "colour": "#9c8668"
+    },
+    {
+     "sc": "DgjVsywsCJP",
+     "shoot_type": "ugc",
+     "colour": "#93908e"
+    },
+    {
+     "sc": "DgaJRXnvCyz",
+     "shoot_type": "ugc",
+     "colour": "#c6bc9f"
+    },
+    {
+     "sc": "DgUnfAjuoll",
+     "shoot_type": "flatlay",
+     "colour": "#a9856a"
+    },
+    {
+     "sc": "DgKiKh5ufPx",
+     "shoot_type": "ugc",
+     "colour": "#6a3860"
+    },
+    {
+     "sc": "DgHpGpEOKN2",
+     "shoot_type": "flatlay",
+     "colour": "#82705e"
+    },
+    {
+     "sc": "Df62TmpOtRy",
+     "shoot_type": "ugc",
+     "colour": "#957688"
+    },
+    {
+     "sc": "Df4KPRTuYGX",
+     "shoot_type": "flatlay",
+     "colour": "#917c6d"
+    },
+    {
+     "sc": "DftO9GixAeI",
+     "shoot_type": "instore",
+     "colour": "#684d4f"
+    },
+    {
+     "sc": "DfWWsJnhWaM",
+     "shoot_type": "ugc",
+     "colour": "#8c6f52"
+    },
+    {
+     "sc": "DfToPYJyskp",
+     "shoot_type": "ugc",
+     "colour": "#91836d"
+    },
+    {
+     "sc": "DfG1RUAMrHN",
+     "shoot_type": "ugc",
+     "colour": "#c27d7c"
+    }
+   ]
+  },
+  {
+   "bid": "sunrise-jewellers-avenue-road",
+   "handle": "@sunrise_jewellers",
+   "name_on_instagram": "Sunrise Jewellers",
+   "followers": 41000,
+   "total_posts": 346,
+   "posts3m": 14,
+   "posts6m": 27,
+   "activity": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    2,
+    1,
+    1,
+    3,
+    0,
+    1,
+    2,
+    2,
+    1,
+    0,
+    1,
+    2,
+    1,
+    2,
+    2,
+    0,
+    0
+   ],
+   "formatMix": {
+    "reel": 1.0,
+    "carousel": 0.0,
+    "image": 0.0
+   },
+   "grid_posts_read": 36,
+   "posts": [
+    {
+     "sc": "Df_eMumRW3X",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/Df_eMumRW3X/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-21T05:26:00+00:00",
+     "detail": true,
+     "likes": 61,
+     "comments": 5,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df6II7wR_Qy",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/Df6II7wR_Qy/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-19T03:35:00+00:00",
+     "detail": true,
+     "likes": 45,
+     "comments": 1,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df3jjmTM6TG",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/Df3jjmTM6TG/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-18T03:38:00+00:00",
+     "detail": true,
+     "likes": 51,
+     "comments": 7,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df09aWwRAus",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/Df09aWwRAus/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-17T03:26:00+00:00",
+     "detail": true,
+     "likes": 90,
+     "comments": 20,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DfW_XiwKLcg",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/DfW_XiwKLcg/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-05T12:09:00+00:00",
+     "detail": true,
+     "likes": 118,
+     "comments": 8,
+     "cta": false,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "DfTfz5gP2H3",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/DfTfz5gP2H3/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-04T03:41:00+00:00",
+     "detail": true,
+     "likes": 392,
+     "comments": 77,
+     "cta": true,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "DfJTjgnRO_m",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/DfJTjgnRO_m/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-31T04:31:57+00:00",
+     "detail": false
+    },
+    {
+     "sc": "De-_TPwx57_",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/De-_TPwx57_/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-27T04:22:34+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DeQmFLMxIx7",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/DeQmFLMxIx7/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-09T03:57:07+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DeHAM_IK9DX",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/DeHAM_IK9DX/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-05T10:32:58+00:00",
+     "detail": false
+    },
+    {
+     "sc": "Dd7_WNURRAN",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/Dd7_WNURRAN/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-01T03:53:51+00:00",
+     "detail": false
+    },
+    {
+     "sc": "Dd0nWynRTxK",
+     "permalink": "https://www.instagram.com/sunrise_jewellers/reel/Dd0nWynRTxK/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-09-28T07:09:32+00:00",
+     "detail": false
+    },
+    {
+     "sc": "C04ac61Ja7X",
+     "permalink": "https://www.instagram.com/p/C04ac61Ja7X/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2023-12-15T17:06:34+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DS4fSyWkQS8",
+     "permalink": "https://www.instagram.com/p/DS4fSyWkQS8/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-12-30T09:30:42+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DSVDUv5kXI5",
+     "permalink": "https://www.instagram.com/p/DSVDUv5kXI5/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-12-16T15:12:53+00:00",
+     "detail": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "C04ac61Ja7X",
+     "shoot_type": "instore",
+     "colour": "#7f7d80"
+    },
+    {
+     "sc": "DS4fSyWkQS8",
+     "shoot_type": "instore",
+     "colour": "#797875"
+    },
+    {
+     "sc": "DSVDUv5kXI5",
+     "shoot_type": "flatlay",
+     "colour": "#636362"
+    },
+    {
+     "sc": "Df_eMumRW3X",
+     "shoot_type": "studio",
+     "colour": "#5a4c46"
+    },
+    {
+     "sc": "Df6II7wR_Qy",
+     "shoot_type": "studio",
+     "colour": "#bb9569"
+    },
+    {
+     "sc": "Df3jjmTM6TG",
+     "shoot_type": "festive",
+     "colour": "#d1ae6f"
+    },
+    {
+     "sc": "Df09aWwRAus",
+     "shoot_type": "instore",
+     "colour": "#949291"
+    },
+    {
+     "sc": "DfW_XiwKLcg",
+     "shoot_type": "instore",
+     "colour": "#94877c"
+    },
+    {
+     "sc": "DfTfz5gP2H3",
+     "shoot_type": "studio",
+     "colour": "#8f8b80"
+    },
+    {
+     "sc": "DfJTjgnRO_m",
+     "shoot_type": "flatlay",
+     "colour": "#9a9083"
+    },
+    {
+     "sc": "De-_TPwx57_",
+     "shoot_type": "flatlay",
+     "colour": "#756a69"
+    },
+    {
+     "sc": "DeQmFLMxIx7",
+     "shoot_type": "instore",
+     "colour": "#979794"
+    }
+   ]
+  },
+  {
+   "bid": "revaz-jewellery-basavanagudi",
+   "handle": "@revaz_diamonds",
+   "name_on_instagram": "Revaz jewellery",
+   "followers": 812,
+   "total_posts": 41,
+   "posts3m": 16,
+   "posts6m": 19,
+   "activity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    1,
+    1,
+    0,
+    2,
+    1,
+    3,
+    4,
+    0,
+    0
+   ],
+   "formatMix": {
+    "reel": 0.44,
+    "carousel": 0.42,
+    "image": 0.14
+   },
+   "grid_posts_read": 36,
+   "posts": [
+    {
+     "sc": "DgH06W7nxcf",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DgH06W7nxcf/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-24T11:16:00+00:00",
+     "detail": true,
+     "likes": 7,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgAWynJnwpr",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DgAWynJnwpr/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-21T13:38:00+00:00",
+     "detail": true,
+     "likes": null,
+     "comments": null,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df7QQ3Tkm8P",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/Df7QQ3Tkm8P/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-19T14:05:00+00:00",
+     "detail": true,
+     "likes": 7,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df6Ifd7EqC6",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/Df6Ifd7EqC6/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-19T03:38:00+00:00",
+     "detail": true,
+     "likes": 9,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Dfrzd_6n3oy",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/Dfrzd_6n3oy/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-13T14:05:00+00:00",
+     "detail": true,
+     "likes": 11,
+     "comments": 1,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DfpON7LHxZ9",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DfpON7LHxZ9/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-12T14:01:00+00:00",
+     "detail": true,
+     "likes": 8,
+     "comments": 1,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DfpNPd_n6Vl",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DfpNPd_n6Vl/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-12T13:52:29+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DfUUKonnyKt",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DfUUKonnyKt/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-04T11:08:56+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DfRQlLnCc1B",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DfRQlLnCc1B/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-03T06:39:53+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DfEpRBUiR-1",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DfEpRBUiR-1/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-10-29T09:05:28+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DeivQZOiXV4",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DeivQZOiXV4/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-10-16T05:03:38+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DeZCbc2iTU1",
+     "permalink": "https://www.instagram.com/revaz_diamonds/p/DeZCbc2iTU1/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-10-12T10:38:45+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DP6K3NykvoF",
+     "permalink": "https://www.instagram.com/p/DP6K3NykvoF/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-10-17T11:36:29+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DQeRnGFkly8",
+     "permalink": "https://www.instagram.com/p/DQeRnGFkly8/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-10-31T12:08:06+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DNfvpYoTWmv",
+     "permalink": "https://www.instagram.com/p/DNfvpYoTWmv/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-08-18T12:15:37+00:00",
+     "detail": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "DP6K3NykvoF",
+     "shoot_type": "studio",
+     "colour": "#7f5d55"
+    },
+    {
+     "sc": "DQeRnGFkly8",
+     "shoot_type": "studio",
+     "colour": "#3c2d28"
+    },
+    {
+     "sc": "DNfvpYoTWmv",
+     "shoot_type": "studio",
+     "colour": "#9d7276"
+    },
+    {
+     "sc": "DgH06W7nxcf",
+     "shoot_type": "studio",
+     "colour": "#253c61"
+    },
+    {
+     "sc": "DgAWynJnwpr",
+     "shoot_type": "studio",
+     "colour": "#1e2d3e"
+    },
+    {
+     "sc": "Df7QQ3Tkm8P",
+     "shoot_type": "studio",
+     "colour": "#374156"
+    },
+    {
+     "sc": "Df6Ifd7EqC6",
+     "shoot_type": "studio",
+     "colour": "#273344"
+    },
+    {
+     "sc": "Dfrzd_6n3oy",
+     "shoot_type": "studio",
+     "colour": "#393742"
+    },
+    {
+     "sc": "DfpON7LHxZ9",
+     "shoot_type": "studio",
+     "colour": "#264177"
+    },
+    {
+     "sc": "DfpNPd_n6Vl",
+     "shoot_type": "studio",
+     "colour": "#1e3575"
+    },
+    {
+     "sc": "DfUUKonnyKt",
+     "shoot_type": "festive",
+     "colour": "#602f1f"
+    },
+    {
+     "sc": "DfRQlLnCc1B",
+     "shoot_type": "instore",
+     "colour": "#ae9995"
+    }
+   ]
+  },
+  {
+   "bid": "c-krishniah-chetty-commercial-street",
+   "handle": "@ckcsons",
+   "name_on_instagram": "C. Krishniah Chetty Group of Jewellers",
+   "followers": 13200,
+   "total_posts": 2030,
+   "posts3m": 52,
+   "posts6m": 85,
+   "activity": [
+    1,
+    3,
+    2,
+    0,
+    3,
+    6,
+    1,
+    4,
+    7,
+    4,
+    1,
+    0,
+    1,
+    4,
+    3,
+    10,
+    6,
+    3,
+    1,
+    6,
+    9,
+    4,
+    2,
+    1,
+    1,
+    2
+   ],
+   "formatMix": {
+    "reel": 0.68,
+    "carousel": 0.12,
+    "image": 0.2
+   },
+   "grid_posts_read": 96,
+   "posts": [
+    {
+     "sc": "DghCyxTuILK",
+     "permalink": "https://www.instagram.com/ckcsons/p/DghCyxTuILK/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-12-04T06:21:00+00:00",
+     "detail": true,
+     "likes": 252,
+     "comments": 1,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgcW6LPNuzN",
+     "permalink": "https://www.instagram.com/statement_show/reel/DgcW6LPNuzN/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-12-02T10:41:00+00:00",
+     "detail": true,
+     "likes": null,
+     "comments": null,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgKk0TVkSTx",
+     "permalink": "https://www.instagram.com/crashdotclub/p/DgKk0TVkSTx/",
+     "kind": "carousel",
+     "own": false,
+     "posted_at": "2026-11-25T12:53:00+00:00",
+     "detail": true,
+     "likes": null,
+     "comments": null,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgFb3kWkQJP",
+     "permalink": "https://www.instagram.com/crashdotclub/p/DgFb3kWkQJP/",
+     "kind": "carousel",
+     "own": false,
+     "posted_at": "2026-11-23T12:59:02+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DftPnbCBlVp",
+     "permalink": "https://www.instagram.com/rajaravivarma.ganeshivaswamy/reel/DftPnbCBlVp/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-11-14T03:30:11+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DfoxglFSsBk",
+     "permalink": "https://www.instagram.com/ckcsons/reel/DfoxglFSsBk/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-12T09:50:00+00:00",
+     "detail": true,
+     "likes": 46,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Dfb8S_lSpEF",
+     "permalink": "https://www.instagram.com/ckcsons/reel/Dfb8S_lSpEF/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-07T10:15:00+00:00",
+     "detail": true,
+     "likes": 24,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "DfYwtdUB8mn",
+     "permalink": "https://www.instagram.com/ckcsons/reel/DfYwtdUB8mn/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-06T04:35:00+00:00",
+     "detail": true,
+     "likes": 33,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "DfW5NLZSTjq",
+     "permalink": "https://www.instagram.com/ckcsons/reel/DfW5NLZSTjq/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-05T11:11:05+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DfWncosCIQ0",
+     "permalink": "https://www.instagram.com/ckcsons/p/DfWncosCIQ0/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-05T08:35:54+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DfUE1ywhi_x",
+     "permalink": "https://www.instagram.com/ckcsons/reel/DfUE1ywhi_x/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-04T08:55:01+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DfRlMzdBBkU",
+     "permalink": "https://www.instagram.com/ckcsons/reel/DfRlMzdBBkU/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-03T09:40:04+00:00",
+     "detail": false
+    },
+    {
+     "sc": "De4FPnqS9pl",
+     "permalink": "https://www.instagram.com/p/De4FPnqS9pl/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-24T11:59:49+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DcJD1XJSXhC",
+     "permalink": "https://www.instagram.com/p/DcJD1XJSXhC/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-08-17T12:40:24+00:00",
+     "detail": false
+    },
+    {
+     "sc": "Dd1R6NCS5p4",
+     "permalink": "https://www.instagram.com/p/Dd1R6NCS5p4/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-09-28T13:21:22+00:00",
+     "detail": false
+    },
+    {
+     "sc": "De-tADBzXaM",
+     "permalink": "https://www.instagram.com/p/De-tADBzXaM/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-27T01:42:39+00:00",
+     "detail": false
+    },
+    {
+     "sc": "De-4DeyT2q-",
+     "permalink": "https://www.instagram.com/p/De-4DeyT2q-/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-27T03:19:15+00:00",
+     "detail": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "De4FPnqS9pl",
+     "shoot_type": "flatlay",
+     "colour": "#653630"
+    },
+    {
+     "sc": "DcJD1XJSXhC",
+     "shoot_type": "flatlay",
+     "colour": "#f2dadd"
+    },
+    {
+     "sc": "DghCyxTuILK",
+     "shoot_type": "flatlay",
+     "colour": "#ddd2c8"
+    },
+    {
+     "sc": "DgcW6LPNuzN",
+     "shoot_type": "studio",
+     "colour": "#362d22"
+    },
+    {
+     "sc": "DgKk0TVkSTx",
+     "shoot_type": "studio",
+     "colour": "#6d6f6b"
+    },
+    {
+     "sc": "DgFb3kWkQJP",
+     "shoot_type": "studio",
+     "colour": "#969695"
+    },
+    {
+     "sc": "Dd1R6NCS5p4",
+     "shoot_type": "studio",
+     "colour": "#dcc7b9"
+    },
+    {
+     "sc": "De-tADBzXaM",
+     "shoot_type": "flatlay",
+     "colour": "#77614d"
+    },
+    {
+     "sc": "DftPnbCBlVp",
+     "shoot_type": "flatlay",
+     "colour": "#a08672"
+    },
+    {
+     "sc": "De-4DeyT2q-",
+     "shoot_type": "flatlay",
+     "colour": "#c29478"
+    },
+    {
+     "sc": "DfYwtdUB8mn",
+     "shoot_type": "instore",
+     "colour": "#a99286"
+    },
+    {
+     "sc": "DfWncosCIQ0",
+     "shoot_type": "studio",
+     "colour": "#98482f"
+    }
+   ]
+  },
+  {
+   "bid": "sudarshan-jewellers-chickpet",
+   "handle": "@sudarshangoldjewells_official",
+   "name_on_instagram": "Sudarshan Gold Jewellers",
+   "followers": 1324,
+   "total_posts": 198,
+   "posts3m": 186,
+   "posts6m": 197,
+   "activity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    11,
+    14,
+    17,
+    26,
+    31,
+    17,
+    23,
+    11,
+    8,
+    5,
+    17,
+    8,
+    3,
+    6
+   ],
+   "formatMix": {
+    "reel": 0.34,
+    "carousel": 0.02,
+    "image": 0.64
+   },
+   "grid_posts_read": 197,
+   "posts": [
+    {
+     "sc": "DguDYtaC-ir",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DguDYtaC-ir/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-12-09T07:34:00+00:00",
+     "detail": true,
+     "likes": 3,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgrX5jMij2C",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgrX5jMij2C/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-12-08T06:35:00+00:00",
+     "detail": true,
+     "likes": 2,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Dgo4siFiaek",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/Dgo4siFiaek/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-12-07T07:24:00+00:00",
+     "detail": true,
+     "likes": 3,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgmQv0NiB15",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgmQv0NiB15/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-12-06T06:56:00+00:00",
+     "detail": true,
+     "likes": 4,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgkBpKGIPOD",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgkBpKGIPOD/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-12-05T10:06:00+00:00",
+     "detail": true,
+     "likes": 16,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgfTczAIsys",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgfTczAIsys/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-12-03T14:05:00+00:00",
+     "detail": true,
+     "likes": 4,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgXGjI7z2hm",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgXGjI7z2hm/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-30T09:39:04+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgRpe6wTPKO",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgRpe6wTPKO/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-28T06:48:53+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgPZvGFzjZP",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgPZvGFzjZP/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-27T09:52:48+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgJ7qY2z1za",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgJ7qY2z1za/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-25T06:53:48+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgHUZ3FTvQU",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgHUZ3FTvQU/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-24T06:32:17+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgFSZ-Wzk9A",
+     "permalink": "https://www.instagram.com/sudarshangoldjewells_official/p/DgFSZ-Wzk9A/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-23T11:36:20+00:00",
+     "detail": false
+    },
+    {
+     "sc": "Dd8vhThz15C",
+     "permalink": "https://www.instagram.com/p/Dd8vhThz15C/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-01T10:54:48+00:00",
+     "detail": false
+    },
+    {
+     "sc": "Dd8vlkRzLqM",
+     "permalink": "https://www.instagram.com/p/Dd8vlkRzLqM/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-01T10:55:23+00:00",
+     "detail": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "Dd8vhThz15C",
+     "shoot_type": "flatlay",
+     "colour": "#d8a98a"
+    },
+    {
+     "sc": "Dd8vlkRzLqM",
+     "shoot_type": "flatlay",
+     "colour": "#dbaf96"
+    },
+    {
+     "sc": "DguDYtaC-ir",
+     "shoot_type": "flatlay",
+     "colour": "#bda27d"
+    },
+    {
+     "sc": "DgrX5jMij2C",
+     "shoot_type": "flatlay",
+     "colour": "#c0a480"
+    },
+    {
+     "sc": "Dgo4siFiaek",
+     "shoot_type": "flatlay",
+     "colour": "#bfa481"
+    },
+    {
+     "sc": "DgmQv0NiB15",
+     "shoot_type": "flatlay",
+     "colour": "#bfa482"
+    },
+    {
+     "sc": "DgkBpKGIPOD",
+     "shoot_type": "flatlay",
+     "colour": "#bfa27e"
+    },
+    {
+     "sc": "DgfTczAIsys",
+     "shoot_type": "flatlay",
+     "colour": "#cdad8d"
+    },
+    {
+     "sc": "DgXGjI7z2hm",
+     "shoot_type": "flatlay",
+     "colour": "#a16842"
+    },
+    {
+     "sc": "DgRpe6wTPKO",
+     "shoot_type": "flatlay",
+     "colour": "#956144"
+    },
+    {
+     "sc": "DgPZvGFzjZP",
+     "shoot_type": "flatlay",
+     "colour": "#9b6a49"
+    },
+    {
+     "sc": "DgJ7qY2z1za",
+     "shoot_type": "flatlay",
+     "colour": "#986040"
+    }
+   ]
+  },
+  {
+   "bid": "sundeep-jewellers-avenue-road",
+   "handle": "@sundeepjewellers2001",
+   "name_on_instagram": "Sundeep Jewellers",
+   "followers": 191,
+   "total_posts": 124,
+   "posts3m": 0,
+   "posts6m": 0,
+   "activity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "formatMix": {
+    "reel": 0.54,
+    "carousel": 0.04,
+    "image": 0.42
+   },
+   "grid_posts_read": 24,
+   "posts": [
+    {
+     "sc": "DQikhYqjIPM",
+     "permalink": "https://www.instagram.com/sundeepjewellers2001/reel/DQikhYqjIPM/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2025-11-02T04:12:00+00:00",
+     "detail": true,
+     "likes": 14,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DMzc1X5xQNM",
+     "permalink": "https://www.instagram.com/sundeepjewellers2001/reel/DMzc1X5xQNM/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2025-08-01T07:28:00+00:00",
+     "detail": true,
+     "likes": 5,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DMzcZshMt06",
+     "permalink": "https://www.instagram.com/sundeepjewellers2001/reel/DMzcZshMt06/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2025-08-01T07:24:00+00:00",
+     "detail": true,
+     "likes": 4,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DMs45gESdvF",
+     "permalink": "https://www.instagram.com/sundeepjewellers2001/reel/DMs45gESdvF/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2025-07-29T18:16:00+00:00",
+     "detail": true,
+     "likes": 4,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DMs4zISSmgQ",
+     "permalink": "https://www.instagram.com/sundeepjewellers2001/p/DMs4zISSmgQ/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2025-07-29T18:14:19+00:00",
+     "detail": false
+    },
+    {
+     "sc": "C_c7FWlvWF5",
+     "permalink": "https://www.instagram.com/sundeepjewellers2001/p/C_c7FWlvWF5/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2024-09-03T10:38:19+00:00",
+     "detail": false
+    },
+    {
+     "sc": "C-eWFdsIbDf",
+     "permalink": "https://www.instagram.com/p/C-eWFdsIbDf/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2024-08-10T03:22:06+00:00",
+     "detail": false
+    },
+    {
+     "sc": "C-bxLgeIdx-",
+     "permalink": "https://www.instagram.com/p/C-bxLgeIdx-/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2024-08-09T03:21:08+00:00",
+     "detail": false
+    },
+    {
+     "sc": "C-NYB3Ioqsc",
+     "permalink": "https://www.instagram.com/p/C-NYB3Ioqsc/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2024-08-03T13:12:00+00:00",
+     "detail": false
+    },
+    {
+     "sc": "C-NX1lMI7GB",
+     "permalink": "https://www.instagram.com/p/C-NX1lMI7GB/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2024-08-03T13:10:20+00:00",
+     "detail": false
+    },
+    {
+     "sc": "C-KnmAYPWcx",
+     "permalink": "https://www.instagram.com/p/C-KnmAYPWcx/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2024-08-02T11:30:17+00:00",
+     "detail": false
+    },
+    {
+     "sc": "C-Knimvvc5D",
+     "permalink": "https://www.instagram.com/p/C-Knimvvc5D/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2024-08-02T11:29:49+00:00",
+     "detail": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "DQikhYqjIPM",
+     "shoot_type": "ugc",
+     "colour": "#8b8d88"
+    },
+    {
+     "sc": "DMzc1X5xQNM",
+     "shoot_type": "instore",
+     "colour": "#7e735e"
+    },
+    {
+     "sc": "DMzcZshMt06",
+     "shoot_type": "instore",
+     "colour": "#7e735e"
+    },
+    {
+     "sc": "DMs45gESdvF",
+     "shoot_type": "studio",
+     "colour": "#67382d"
+    },
+    {
+     "sc": "DMs4zISSmgQ",
+     "shoot_type": "studio",
+     "colour": "#6e4033"
+    },
+    {
+     "sc": "C_c7FWlvWF5",
+     "shoot_type": "studio",
+     "colour": "#3e2e1e"
+    },
+    {
+     "sc": "C-eWFdsIbDf",
+     "shoot_type": "flatlay",
+     "colour": "#a2bab6"
+    },
+    {
+     "sc": "C-bxLgeIdx-",
+     "shoot_type": "flatlay",
+     "colour": "#9fa9a5"
+    },
+    {
+     "sc": "C-NYB3Ioqsc",
+     "shoot_type": "flatlay",
+     "colour": "#432e2a"
+    },
+    {
+     "sc": "C-NX1lMI7GB",
+     "shoot_type": "flatlay",
+     "colour": "#3d2321"
+    },
+    {
+     "sc": "C-KnmAYPWcx",
+     "shoot_type": "flatlay",
+     "colour": "#26271f"
+    },
+    {
+     "sc": "C-Knimvvc5D",
+     "shoot_type": "flatlay",
+     "colour": "#33322a"
+    }
+   ]
+  },
+  {
+   "bid": "tvc-jewel-gandhinagar",
+   "handle": "@tvcjewellery",
+   "name_on_instagram": "T V Chandrashekara Setty and Son",
+   "followers": 95,
+   "total_posts": 42,
+   "posts3m": 1,
+   "posts6m": 2,
+   "activity": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "formatMix": {
+    "reel": 0.54,
+    "carousel": 0.42,
+    "image": 0.04
+   },
+   "grid_posts_read": 24,
+   "posts": [
+    {
+     "sc": "Df1SeUdlCKW",
+     "permalink": "https://www.instagram.com/tvcjewellery/p/Df1SeUdlCKW/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-11-17T06:30:00+00:00",
+     "detail": true,
+     "likes": null,
+     "comments": null,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Daw3HdGMlwW",
+     "permalink": "https://www.instagram.com/tvcjewellery/reel/Daw3HdGMlwW/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-07-14T06:36:00+00:00",
+     "detail": true,
+     "likes": null,
+     "comments": null,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DUVgEADjIuF",
+     "permalink": "https://www.instagram.com/tvcjewellery/reel/DUVgEADjIuF/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-02-04T12:27:00+00:00",
+     "detail": true,
+     "likes": 8,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DS4Y7VeEXbb",
+     "permalink": "https://www.instagram.com/tvcjewellery/reel/DS4Y7VeEXbb/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2025-12-30T08:36:00+00:00",
+     "detail": true,
+     "likes": 12,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DRJfa2ZEaLG",
+     "permalink": "https://www.instagram.com/tvcjewellery/reel/DRJfa2ZEaLG/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2025-11-17T06:56:06+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DQWA2F8EU2U",
+     "permalink": "https://www.instagram.com/tvcjewellery/reel/DQWA2F8EU2U/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2025-10-28T07:07:41+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DPVlivHkYyA",
+     "permalink": "https://www.instagram.com/p/DPVlivHkYyA/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-10-03T06:37:43+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DPLSYTZke3Y",
+     "permalink": "https://www.instagram.com/p/DPLSYTZke3Y/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-09-29T06:37:51+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DPDqUr2kdO-",
+     "permalink": "https://www.instagram.com/p/DPDqUr2kdO-/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-09-26T07:33:09+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DPDk2YvEcfI",
+     "permalink": "https://www.instagram.com/p/DPDk2YvEcfI/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-09-26T06:45:20+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DO-VhC2kQyK",
+     "permalink": "https://www.instagram.com/p/DO-VhC2kQyK/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-09-24T05:55:08+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DO5LgFBEYGo",
+     "permalink": "https://www.instagram.com/p/DO5LgFBEYGo/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2025-09-22T05:51:25+00:00",
+     "detail": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "Df1SeUdlCKW",
+     "shoot_type": "festive",
+     "colour": "#866725"
+    },
+    {
+     "sc": "Daw3HdGMlwW",
+     "shoot_type": "studio",
+     "colour": "#1a1917"
+    },
+    {
+     "sc": "DUVgEADjIuF",
+     "shoot_type": "studio",
+     "colour": "#b89981"
+    },
+    {
+     "sc": "DS4Y7VeEXbb",
+     "shoot_type": "studio",
+     "colour": "#9d9fa0"
+    },
+    {
+     "sc": "DRJfa2ZEaLG",
+     "shoot_type": "instore",
+     "colour": "#c5af9b"
+    },
+    {
+     "sc": "DQWA2F8EU2U",
+     "shoot_type": "studio",
+     "colour": "#7f532a"
+    },
+    {
+     "sc": "DPVlivHkYyA",
+     "shoot_type": "festive",
+     "colour": "#5e3e2f"
+    },
+    {
+     "sc": "DPLSYTZke3Y",
+     "shoot_type": "studio",
+     "colour": "#965b23"
+    },
+    {
+     "sc": "DPDqUr2kdO-",
+     "shoot_type": "studio",
+     "colour": "#523218"
+    },
+    {
+     "sc": "DPDk2YvEcfI",
+     "shoot_type": "instore",
+     "colour": "#72716f"
+    },
+    {
+     "sc": "DO-VhC2kQyK",
+     "shoot_type": "studio",
+     "colour": "#a3836b"
+    },
+    {
+     "sc": "DO5LgFBEYGo",
+     "shoot_type": "studio",
+     "colour": "#8d8b87"
+    }
+   ]
+  },
+  {
+   "bid": "m-goutham-jewellers-rt-street",
+   "handle": "@mgouthamjewellers",
+   "name_on_instagram": "M Goutham Jewellers",
+   "followers": 39800,
+   "total_posts": 3309,
+   "posts3m": 20,
+   "posts6m": 56,
+   "activity": [
+    3,
+    4,
+    2,
+    5,
+    3,
+    4,
+    6,
+    2,
+    0,
+    3,
+    2,
+    0,
+    2,
+    2,
+    3,
+    1,
+    4,
+    2,
+    0,
+    0,
+    1,
+    0,
+    0,
+    3,
+    1,
+    3
+   ],
+   "formatMix": {
+    "reel": 0.94,
+    "carousel": 0.06,
+    "image": 0.0
+   },
+   "grid_posts_read": 72,
+   "posts": [
+    {
+     "sc": "DgjpFfsvxpU",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/DgjpFfsvxpU/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-12-05T06:31:00+00:00",
+     "detail": true,
+     "likes": 14,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgeT6DnvfKc",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/DgeT6DnvfKc/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-12-03T04:50:00+00:00",
+     "detail": true,
+     "likes": 11,
+     "comments": 1,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Dgcm8g3iVgk",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/Dgcm8g3iVgk/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-12-02T12:58:00+00:00",
+     "detail": true,
+     "likes": 24,
+     "comments": 1,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgX6jeUCp7B",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/DgX6jeUCp7B/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-30T17:13:00+00:00",
+     "detail": true,
+     "likes": 6,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgFpll5ityS",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/DgFpll5ityS/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-23T14:58:00+00:00",
+     "detail": true,
+     "likes": 8,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df7M-xZtqWh",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/Df7M-xZtqWh/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-19T13:36:00+00:00",
+     "detail": true,
+     "likes": 6,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df67y4iC_nL",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/Df67y4iC_nL/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-11-19T11:06:00+00:00",
+     "detail": true,
+     "likes": 4,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DfHMyeuNV4x",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/DfHMyeuNV4x/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-30T08:54:00+00:00",
+     "detail": true,
+     "likes": 9,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": true
+    },
+    {
+     "sc": "DeQ59oIpQTZ",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/DeQ59oIpQTZ/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-09T06:50:00+00:00",
+     "detail": true,
+     "likes": 10,
+     "comments": 1,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DeOmltDJnAP",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/DeOmltDJnAP/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-08T09:23:00+00:00",
+     "detail": true,
+     "likes": 6,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DeJd7fUCau5",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/p/DeJd7fUCau5/",
+     "kind": "carousel",
+     "own": true,
+     "posted_at": "2026-10-06T09:31:00+00:00",
+     "detail": true,
+     "likes": 12,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DeBpeFQJmcC",
+     "permalink": "https://www.instagram.com/mgouthamjewellers/reel/DeBpeFQJmcC/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-10-03T08:38:00+00:00",
+     "detail": true,
+     "likes": 3,
+     "comments": 2,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "DgjpFfsvxpU",
+     "shoot_type": "instore",
+     "colour": "#807364"
+    },
+    {
+     "sc": "DgeT6DnvfKc",
+     "shoot_type": "studio",
+     "colour": "#c7b49f"
+    },
+    {
+     "sc": "Dgcm8g3iVgk",
+     "shoot_type": "instore",
+     "colour": "#5a524a"
+    },
+    {
+     "sc": "DgX6jeUCp7B",
+     "shoot_type": "flatlay",
+     "colour": "#b7b4a2"
+    },
+    {
+     "sc": "DgFpll5ityS",
+     "shoot_type": "studio",
+     "colour": "#8a5b64"
+    },
+    {
+     "sc": "Df7M-xZtqWh",
+     "shoot_type": "studio",
+     "colour": "#9d8469"
+    },
+    {
+     "sc": "Df67y4iC_nL",
+     "shoot_type": "instore",
+     "colour": "#6d6c64"
+    },
+    {
+     "sc": "DfHMyeuNV4x",
+     "shoot_type": "flatlay",
+     "colour": "#b79e83"
+    },
+    {
+     "sc": "DeQ59oIpQTZ",
+     "shoot_type": "instore",
+     "colour": "#72766d"
+    },
+    {
+     "sc": "DeOmltDJnAP",
+     "shoot_type": "flatlay",
+     "colour": "#aa544d"
+    },
+    {
+     "sc": "DeJd7fUCau5",
+     "shoot_type": "studio",
+     "colour": "#ccb0a0"
+    },
+    {
+     "sc": "DeBpeFQJmcC",
+     "shoot_type": "flatlay",
+     "colour": "#a7544b"
+    }
+   ]
+  },
+  {
+   "bid": "praveen-jewellers-avenue-road",
+   "handle": "@praveenjewellers_bangalore",
+   "name_on_instagram": "Praveen jewellers",
+   "followers": 13400,
+   "total_posts": 263,
+   "posts3m": 80,
+   "posts6m": 143,
+   "activity": [
+    2,
+    5,
+    4,
+    6,
+    3,
+    6,
+    5,
+    6,
+    4,
+    4,
+    8,
+    7,
+    3,
+    8,
+    9,
+    7,
+    3,
+    7,
+    6,
+    5,
+    8,
+    8,
+    6,
+    4,
+    7,
+    2
+   ],
+   "formatMix": {
+    "reel": 0.42,
+    "carousel": 0.12,
+    "image": 0.46
+   },
+   "grid_posts_read": 156,
+   "posts": [
+    {
+     "sc": "Dgok0LjR0_d",
+     "permalink": "https://www.instagram.com/praveenjewellers_bangalore/reel/Dgok0LjR0_d/",
+     "kind": "reel",
+     "own": true,
+     "posted_at": "2026-12-07T04:30:00+00:00",
+     "detail": true,
+     "likes": 12,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgogAoFyqg2",
+     "permalink": "https://www.instagram.com/ranjith_makeover/reel/DgogAoFyqg2/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-12-07T03:48:00+00:00",
+     "detail": true,
+     "likes": 196,
+     "comments": 5,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgUi3oyvHEm",
+     "permalink": "https://www.instagram.com/rachanaadakkshin/reel/DgUi3oyvHEm/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-11-29T09:48:00+00:00",
+     "detail": true,
+     "likes": null,
+     "comments": null,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgPcf0UEgWY",
+     "permalink": "https://www.instagram.com/rithi__photography/p/DgPcf0UEgWY/",
+     "kind": "carousel",
+     "own": false,
+     "posted_at": "2026-11-27T10:16:00+00:00",
+     "detail": true,
+     "likes": 661,
+     "comments": 20,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgO96j0Tm78",
+     "permalink": "https://www.instagram.com/praveenjewellers_bangalore/p/DgO96j0Tm78/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-27T05:49:00+00:00",
+     "detail": true,
+     "likes": 13,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgO9iDrT4Jt",
+     "permalink": "https://www.instagram.com/praveenjewellers_bangalore/p/DgO9iDrT4Jt/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-27T05:46:00+00:00",
+     "detail": true,
+     "likes": 8,
+     "comments": 0,
+     "cta": true,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgO8g46zZvK",
+     "permalink": "https://www.instagram.com/praveenjewellers_bangalore/p/DgO8g46zZvK/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-27T05:37:00+00:00",
+     "detail": true,
+     "likes": 12,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgO6Buez0Vz",
+     "permalink": "https://www.instagram.com/praveenjewellers_bangalore/p/DgO6Buez0Vz/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-27T05:15:00+00:00",
+     "detail": true,
+     "likes": 6,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgO5lTJzRCI",
+     "permalink": "https://www.instagram.com/praveenjewellers_bangalore/p/DgO5lTJzRCI/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-27T05:11:00+00:00",
+     "detail": true,
+     "likes": 9,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "DgHzLE5Truu",
+     "permalink": "https://www.instagram.com/praveenjewellers_bangalore/p/DgHzLE5Truu/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-24T11:01:00+00:00",
+     "detail": true,
+     "likes": 34,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df9eQ7-zw9n",
+     "permalink": "https://www.instagram.com/makeover_by_aparnavaishnav/reel/Df9eQ7-zw9n/",
+     "kind": "reel",
+     "own": false,
+     "posted_at": "2026-11-20T10:46:00+00:00",
+     "detail": true,
+     "likes": 588,
+     "comments": 7,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    },
+    {
+     "sc": "Df61yC0zgn4",
+     "permalink": "https://www.instagram.com/praveenjewellers_bangalore/p/Df61yC0zgn4/",
+     "kind": "image",
+     "own": true,
+     "posted_at": "2026-11-19T10:13:00+00:00",
+     "detail": true,
+     "likes": 4,
+     "comments": 0,
+     "cta": false,
+     "non_english": false,
+     "festive": false
+    }
+   ],
+   "tiles": [
+    {
+     "sc": "Dgok0LjR0_d",
+     "shoot_type": "studio",
+     "colour": "#4b4031"
+    },
+    {
+     "sc": "DgogAoFyqg2",
+     "shoot_type": "ugc",
+     "colour": "#aa8776"
+    },
+    {
+     "sc": "DgUi3oyvHEm",
+     "shoot_type": "ugc",
+     "colour": "#ad6e61"
+    },
+    {
+     "sc": "DgPcf0UEgWY",
+     "shoot_type": "ugc",
+     "colour": "#9e867b"
+    },
+    {
+     "sc": "DgO96j0Tm78",
+     "shoot_type": "studio",
+     "colour": "#623926"
+    },
+    {
+     "sc": "DgO9iDrT4Jt",
+     "shoot_type": "studio",
+     "colour": "#784537"
+    },
+    {
+     "sc": "DgO8g46zZvK",
+     "shoot_type": "studio",
+     "colour": "#562a1b"
+    },
+    {
+     "sc": "DgO6Buez0Vz",
+     "shoot_type": "studio",
+     "colour": "#6f4024"
+    },
+    {
+     "sc": "DgO5lTJzRCI",
+     "shoot_type": "studio",
+     "colour": "#976c3c"
+    },
+    {
+     "sc": "DgHzLE5Truu",
+     "shoot_type": "studio",
+     "colour": "#7f7462"
+    },
+    {
+     "sc": "Df9eQ7-zw9n",
+     "shoot_type": "ugc",
+     "colour": "#8e877f"
+    },
+    {
+     "sc": "Df61yC0zgn4",
+     "shoot_type": "studio",
+     "colour": "#74442a"
+    }
+   ]
+  }
+ ]
+}

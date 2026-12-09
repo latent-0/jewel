@@ -463,9 +463,11 @@ def aggregate_content(brand_id: str, run_id) -> None:
         if st in counts:
             counts[st] += 1
     total = sum(counts.values()) or 1
-    src = f"Vision model ({config.CLAUDE_MODEL}) on last {len(rows)} posts"
+    by_hand = all(r["model_version"] == "manual review" for r in rows)
+    src = f"Tagged by hand from the last {len(rows)} grid posts" if by_hand else f"Vision model ({config.CLAUDE_MODEL}) on last {len(rows)} posts"
     db.snapshot(brand_id, "contentMix", {k: v / total for k, v in counts.items()}, src, run_id)
-    db.snapshot(brand_id, "syntheticShare", round(sum(1 for r in rows if (r["synthetic_likelihood"] or 0) >= 0.6) / len(rows), 2), src, run_id)
+    if not by_hand:  # AI-image likelihood is a model judgement; it is not guessed by eye
+        db.snapshot(brand_id, "syntheticShare", round(sum(1 for r in rows if (r["synthetic_likelihood"] or 0) >= 0.6) / len(rows), 2), src, run_id)
     db.snapshot(brand_id, "gridTiles", [{"post_id": r["post_id"], "shoot_type": r["manual_override"] or r["shoot_type"],
                                          "synthetic": (r["synthetic_likelihood"] or 0) >= 0.6} for r in rows[:12]], src, run_id)
     # Grid cohesion: how close the dominant colours of the latest 12 posts are to each other (0-100).
@@ -561,8 +563,10 @@ def aeo_plan(client: dict, brands: list[dict], fresh: bool = False) -> list[dict
 
 
 def aeo_last(client_id: str):
-    """When this jeweller's AI answers were last actually asked (reused answers do not count)."""
-    return db.q1("SELECT MAX(created_at) AS at FROM aeo_results WHERE client_id=? AND cached=0", (client_id,))["at"]
+    """When this jeweller's AI answers were last actually asked (reused answers, and answers read by hand, stored at
+    run_index 100+, do not count: they must not hold back the first real pass)."""
+    return db.q1("SELECT MAX(created_at) AS at FROM aeo_results WHERE client_id=? AND cached=0 AND run_index<100",
+                 (client_id,))["at"]
 
 
 def aeo_estimate(client: dict, brands: list[dict], fresh: bool = False) -> dict:
