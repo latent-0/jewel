@@ -291,6 +291,7 @@ def init() -> None:
             _seed_instagram_manual("instagram_dsm_benchmark_2026-12-09.json", "ig_manual_dsm_benchmark_v1")
             _seed_aeo_manual("dhanalakshmi-swarna-mahal", "aeo_google_ai_mode_dsm_2026-12-09.json",
                              "aeo_manual_dsm_v1", "DSM AI panel")
+            _seed_dsm_pagespeed()
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -464,6 +465,15 @@ def _upsert_area_jeweller(row, base, t) -> None:
 IG_MANUAL_FILE = "instagram_2026-12-09.json"
 IG_MANUAL_FILE_2 = "instagram_2026-12-09b.json"  # V Anand and Rishabh, added after the first file was loaded
 IG_MANUAL_FILE_3 = "instagram_2026-12-09c.json"  # the 560011 and 560002 shops
+
+
+def _seed_dsm_pagespeed() -> None:
+    # The production batch stopped before Chemmanur. This score came from a direct API request.
+    bid = "chemmanur-jewellers"
+    if q1("SELECT id FROM brands WHERE id=?", (bid,)) and not q1(
+        "SELECT 1 FROM metric_snapshots WHERE brand_id=? AND key='pagespeed' LIMIT 1", (bid,)
+    ):
+        snapshot(bid, "pagespeed", 87, "PageSpeed Insights API (mobile)", captured_at="2026-12-09T14:24:00+00:00")
 
 
 def _seed_instagram_manual(fname: str = IG_MANUAL_FILE, flag: str = "ig_manual_v1") -> None:
