@@ -288,6 +288,7 @@ def init() -> None:
         _seed_aeo_manual()
         if q1("SELECT id FROM brands WHERE id='dhanalakshmi-swarna-mahal'"):
             _seed_instagram_manual("instagram_dsm_2026-12-09.json", "ig_manual_dsm_v1")
+            _seed_instagram_manual("instagram_dsm_benchmark_2026-12-09.json", "ig_manual_dsm_benchmark_v1")
             _seed_aeo_manual("dhanalakshmi-swarna-mahal", "aeo_google_ai_mode_dsm_2026-12-09.json",
                              "aeo_manual_dsm_v1", "DSM AI panel")
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
@@ -501,11 +502,15 @@ def _seed_instagram_manual(fname: str = IG_MANUAL_FILE, flag: str = "ig_manual_v
         for k, v in vals.items():
             sample_count = len(own) if k == "engagement" else len(detailed)
             sample_type = b.get("sample_type", "latest posts")
-            label = f"{src} · {sample_count} {sample_type}" if k in ("engagement", "ctaRate", "captionNonEnglish") else src
+            detail = b.get("source_details", {}).get(k)
+            if k in ("engagement", "ctaRate", "captionNonEnglish"):
+                detail = f"{sample_count} {sample_type}"
+            label = f"{src} · {detail}" if detail else src
             snapshot(bid, k, v, label, captured_at=at)
         top = sorted(own, key=lambda p: p["likes"] + (p["comments"] or 0), reverse=True)[:5]
-        snapshot(bid, "topPosts", [{"permalink": p["permalink"], "likes": p["likes"], "comments": p["comments"],
-                                    "posted_at": p["posted_at"], "post_id": p["sc"]} for p in top], src, captured_at=at)
+        if top:
+            snapshot(bid, "topPosts", [{"permalink": p["permalink"], "likes": p["likes"], "comments": p["comments"],
+                                        "posted_at": p["posted_at"], "post_id": p["sc"]} for p in top], src, captured_at=at)
         for t in b["tiles"]:
             x("""INSERT INTO post_analysis(post_id,shoot_type,synthetic_likelihood,palette,festive,has_product,model_version,manual_override,analysed_at)
                  VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(post_id) DO NOTHING""",

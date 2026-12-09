@@ -1,0 +1,70 @@
+{
+  "captured_at": "2026-12-09T14:19:00+00:00",
+  "method": "Public Instagram profiles linked by the brands. Follower counts are account-wide. DSM format mix counts the 12 public grid tiles, including collaborations. The older grid requires login, so no posting-window totals are inferred.",
+  "brands": [
+    {
+      "bid": "dhanalakshmi-swarna-mahal",
+      "handle": "@dsmjewels",
+      "formatMix": {
+        "reel": 0.6666666666666666,
+        "carousel": 0.3333333333333333,
+        "image": 0
+      },
+      "source_details": {
+        "formatMix": "12 visible grid posts, including collaborations"
+      },
+      "posts": [],
+      "tiles": []
+    },
+    {
+      "bid": "rr-gold-palace",
+      "handle": "@rrgoldpalace.official",
+      "followers": 6193,
+      "source_details": {
+        "followers": "brand account across branches"
+      },
+      "posts": [],
+      "tiles": []
+    },
+    {
+      "bid": "joyalukkas-jewellery-marathahalli-bangalore",
+      "handle": "@joyalukkas",
+      "followers": 483745,
+      "source_details": {
+        "followers": "global brand account"
+      },
+      "posts": [],
+      "tiles": []
+    },
+    {
+      "bid": "regal-jewellers-hsr-layout",
+      "handle": "@regaljewellers_in",
+      "followers": 309000,
+      "source_details": {
+        "followers": "brand account across branches, rounded as displayed"
+      },
+      "posts": [],
+      "tiles": []
+    },
+    {
+      "bid": "malabar-gold-and-diamonds-dickenson-road-bangalore",
+      "handle": "@malabargoldanddiamonds",
+      "followers": 2044844,
+      "source_details": {
+        "followers": "global brand account shared by both Malabar listings"
+      },
+      "posts": [],
+      "tiles": []
+    },
+    {
+      "bid": "malabar-gold-and-diamonds-mg-road-bangalore",
+      "handle": "@malabargoldanddiamonds",
+      "followers": 2044844,
+      "source_details": {
+        "followers": "global brand account shared by both Malabar listings"
+      },
+      "posts": [],
+      "tiles": []
+    }
+  ]
+}
