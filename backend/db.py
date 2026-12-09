@@ -286,6 +286,10 @@ def init() -> None:
         _seed_instagram_manual(IG_MANUAL_FILE_2, "ig_manual_v2")
         _seed_instagram_manual(IG_MANUAL_FILE_3, "ig_manual_v3")
         _seed_aeo_manual()
+        if q1("SELECT id FROM brands WHERE id='dhanalakshmi-swarna-mahal'"):
+            _seed_instagram_manual("instagram_dsm_2026-12-09.json", "ig_manual_dsm_v1")
+            _seed_aeo_manual("dhanalakshmi-swarna-mahal", "aeo_google_ai_mode_dsm_2026-12-09.json",
+                             "aeo_manual_dsm_v1", "DSM AI panel")
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -485,15 +489,19 @@ def _seed_instagram_manual(fname: str = IG_MANUAL_FILE, flag: str = "ig_manual_v
                p.get("likes"), p.get("comments"), at))
         detailed = [p for p in b["posts"] if p["detail"]]
         own = [p for p in detailed if p["own"] and p.get("likes") is not None]
-        vals = {"followers": b["followers"], "totalPosts": b["total_posts"], "posts3m": b["posts3m"], "posts6m": b["posts6m"],
-                "activity": b["activity"], "formatMix": b["formatMix"]}
+        profile_fields = {"followers": "followers", "total_posts": "totalPosts", "posts3m": "posts3m",
+                          "posts6m": "posts6m", "activity": "activity", "formatMix": "formatMix"}
+        vals = {key: b[field] for field, key in profile_fields.items() if b.get(field) is not None}
         if own and b["followers"]:
             vals["engagement"] = round(sum(p["likes"] + (p["comments"] or 0) for p in own) / len(own) / b["followers"] * 100, 2)
-        if detailed:
+        if detailed and all("cta" in p for p in detailed):
             vals["ctaRate"] = round(sum(p["cta"] for p in detailed) / len(detailed), 2)
+        if detailed and all("non_english" in p for p in detailed):
             vals["captionNonEnglish"] = round(sum(p["non_english"] for p in detailed) / len(detailed), 2)
         for k, v in vals.items():
-            label = src if k not in ("engagement", "ctaRate", "captionNonEnglish") else                 f"{src} · {len(own) if k == 'engagement' else len(detailed)} latest posts"
+            sample_count = len(own) if k == "engagement" else len(detailed)
+            sample_type = b.get("sample_type", "latest posts")
+            label = f"{src} · {sample_count} {sample_type}" if k in ("engagement", "ctaRate", "captionNonEnglish") else src
             snapshot(bid, k, v, label, captured_at=at)
         top = sorted(own, key=lambda p: p["likes"] + (p["comments"] or 0), reverse=True)[:5]
         snapshot(bid, "topPosts", [{"permalink": p["permalink"], "likes": p["likes"], "comments": p["comments"],
@@ -517,31 +525,33 @@ AREA_ALIASES = {"v-anand-jewels-rt-street": ["V ANANDJewels", "V Ananda Jeweller
                 "sudarshan-jewellers-chickpet": ["Sudarshan Gold Jewellers", "Sudarshan Gold Jewells"]}
 
 
-def _seed_aeo_manual() -> None:
+def _seed_aeo_manual(client_id: str = "pkb", filename: str = AEO_MANUAL_FILE,
+                     flag: str = "aeo_manual_v3", source_name: str = "AEO panel") -> None:
     """AI-answer visibility read by hand from Google AI Mode (no ANTHROPIC_API_KEY yet). Uses the app's own name matching;
     stored outside the reuse cache (run_index 100) so a later Claude pass never mistakes these for its own answers."""
     import os
-    if not q1("SELECT id FROM brands WHERE id='pkb'") or q1("SELECT 1 FROM settings WHERE key='aeo_manual_v3'"):
+    client = q1("SELECT * FROM brands WHERE id=?", (client_id,))
+    if not client or q1("SELECT 1 FROM settings WHERE key=?", (flag,)):
         return
-    path = os.path.join(os.path.dirname(__file__), "data", AEO_MANUAL_FILE)
+    path = os.path.join(os.path.dirname(__file__), "data", filename)
     if not os.path.exists(path):
         return
     with open(path, encoding="utf-8") as source:
         doc = json.load(source)
     captured_at = max(a.get("captured_at", doc["captured_at"]) for a in doc["answers"])
     # Recalculate the manual panel with the latest prompts and competitor set.
-    x("DELETE FROM aeo_results WHERE client_id='pkb' AND run_index>=100")
+    x("DELETE FROM aeo_results WHERE client_id=? AND run_index>=100", (client_id,))
     x("""DELETE FROM metric_snapshots WHERE key IN ('aeoShare','aeoMentionRate','aeoPosition')
-         AND source LIKE ?""", ("AEO panel:%read by hand%",))  # pattern as a parameter: a bare % breaks psycopg
-    for bid, names in AREA_ALIASES.items():
+         AND source LIKE ?""", (f"{source_name}:%read by hand%",))
+    aliases = AREA_ALIASES if client_id == "pkb" else {}
+    for bid, names in aliases.items():
         row = q1("SELECT aliases FROM brands WHERE id=?", (bid,))
         if row:
             have = json.loads(row["aliases"] or "[]")
             x("UPDATE brands SET aliases=? WHERE id=?", (json.dumps(list(dict.fromkeys(have + names))), bid))
     from .collectors import names_for
-    client = q1("SELECT * FROM brands WHERE id='pkb'")
     brands = [client] + q("""SELECT b.* FROM brands b JOIN competitor_links l ON l.competitor_id=b.id
-                             WHERE l.client_id='pkb' AND l.active=1 AND b.is_sample=0""")
+                             WHERE l.client_id=? AND l.active=1 AND b.is_sample=0""", (client_id,))
     count = {b["id"]: 0 for b in brands}
     pos = {b["id"]: [] for b in brands}
     for a in doc["answers"]:
@@ -554,16 +564,16 @@ def _seed_aeo_manual() -> None:
             pos[m["brand_id"]].append(m["position"])
         x("""INSERT INTO aeo_results(run_id,client_id,prompt,engine,run_index,answer,mentions,cited,created_at,city,cost_usd,cached)
              VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
-          (None, "pkb", a["prompt"], doc["engine"] + " (read by hand)", 100, a["answer"], json.dumps(mentions), "[]",
+          (None, client_id, a["prompt"], doc["engine"] + " (read by hand)", 100, a["answer"], json.dumps(mentions), "[]",
            a.get("captured_at", doc["captured_at"]), doc["city"], 0, 0))
     total, n = sum(count.values()), len(doc["answers"])
-    src = f"AEO panel: {n} Bengaluru and locality answers from {doc['engine']}, read by hand ({captured_at[:10]})"
+    src = f"{source_name}: {n} Bengaluru and locality answers from {doc['engine']}, read by hand ({captured_at[:10]})"
     for b in brands:
         snapshot(b["id"], "aeoShare", round(count[b["id"]] / total * 100, 1) if total else 0.0, src, captured_at=captured_at)
         snapshot(b["id"], "aeoMentionRate", round(count[b["id"]] / n * 100, 1), src, captured_at=captured_at)
         if pos[b["id"]]:
             snapshot(b["id"], "aeoPosition", round(sum(pos[b["id"]]) / len(pos[b["id"]]), 1), src, captured_at=captured_at)
-    set_setting("aeo_manual_v3", now())
+    set_setting(flag, now())
 
 
 def _seed_area_v3() -> None:

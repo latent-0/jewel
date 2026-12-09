@@ -1,0 +1,24 @@
+{
+  "engine": "Google AI Mode",
+  "captured_at": "2026-12-09T14:12:00+00:00",
+  "city": "Bengaluru",
+  "method": "Four English queries in Google AI Mode, India, on 9 December 2026. Locality answers list the observed recommendation cards. The branded answer is paraphrased.",
+  "answers": [
+    {
+      "prompt": "best jewellers in New Thippasandra Bengaluru 560075",
+      "answer": "Recommendation cards in order: Dhanalakshmi Swarna Mahal; Chemmanur Jewellers; BC Jewel Palace; Sri Dhanalakshmi Jewellers; Sri Chakra Pearls; KnK TRENDS."
+    },
+    {
+      "prompt": "best gold jewellers in Ulsoor Bengaluru",
+      "answer": "Recommendation cards in order: Joyalukkas Jewellery; Bhima Jewellers; Sulthan Diamonds & Gold; P.C. Chandra Jewellers; RR Gold Palace; Sri Manohar Jewellers; Moti Jewel Palace."
+    },
+    {
+      "prompt": "best gold jewellers in HSR Layout Bengaluru",
+      "answer": "Recommendation cards shown: Joyalukkas Jewellery - HSR Layout; Malabar Gold and Diamonds - HSR Layout; Regal Jewellers HSR Layout; Sri Ganesh Diamonds & Jewellery HSR; Melorra Jewellery - HSR Layout; BlueStone Jewellery HSR Layout; Mia by Tanishq - HSR Layout."
+    },
+    {
+      "prompt": "Is Dhanalakshmi Swarna Mahal in Bengaluru good for custom gold jewellery",
+      "answer": "Google AI Mode describes Dhanalakshmi Swarna Mahal in New Thippasandra as well regarded for custom gold jewellery and highlights made-to-order pieces and traditional South Indian designs."
+    }
+  ]
+}

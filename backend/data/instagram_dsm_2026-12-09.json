@@ -1,0 +1,70 @@
+{
+  "captured_at": "2026-12-09T14:12:00+00:00",
+  "method": "Official public Instagram profile follower count and five recent DSM-authored reels, read by hand. Caption calls to action, visible likes and no-comments state recorded. This sample does not measure total posts or posting cadence.",
+  "brands": [
+    {
+      "bid": "dhanalakshmi-swarna-mahal",
+      "handle": "@dsmjewels",
+      "followers": 1194,
+      "sample_type": "recent DSM-authored reels",
+      "posts": [
+        {
+          "sc": "DgprZ_GzoSX",
+          "posted_at": "2026-12-07T00:00:00+00:00",
+          "kind": "reel",
+          "permalink": "https://www.instagram.com/dsmjewels/reel/DgprZ_GzoSX/",
+          "likes": 2,
+          "comments": 0,
+          "detail": true,
+          "own": true,
+          "cta": true
+        },
+        {
+          "sc": "DgnMbIaThRT",
+          "posted_at": "2026-12-06T00:00:00+00:00",
+          "kind": "reel",
+          "permalink": "https://www.instagram.com/dsmjewels/reel/DgnMbIaThRT/",
+          "likes": 11,
+          "comments": 0,
+          "detail": true,
+          "own": true,
+          "cta": true
+        },
+        {
+          "sc": "DgaAYRBptqH",
+          "posted_at": "2026-12-01T00:00:00+00:00",
+          "kind": "reel",
+          "permalink": "https://www.instagram.com/dsmjewels/reel/DgaAYRBptqH/",
+          "likes": 7,
+          "comments": 0,
+          "detail": true,
+          "own": true,
+          "cta": true
+        },
+        {
+          "sc": "DgXUnU4JdUV",
+          "posted_at": "2026-11-30T00:00:00+00:00",
+          "kind": "reel",
+          "permalink": "https://www.instagram.com/dsmjewels/reel/DgXUnU4JdUV/",
+          "likes": 7,
+          "comments": 0,
+          "detail": true,
+          "own": true,
+          "cta": true
+        },
+        {
+          "sc": "Df9eMqLpmcx",
+          "posted_at": "2026-11-20T00:00:00+00:00",
+          "kind": "reel",
+          "permalink": "https://www.instagram.com/dsmjewels/reel/Df9eMqLpmcx/",
+          "likes": 9,
+          "comments": 0,
+          "detail": true,
+          "own": true,
+          "cta": true
+        }
+      ],
+      "tiles": []
+    }
+  ]
+}
