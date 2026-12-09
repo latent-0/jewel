@@ -178,7 +178,7 @@ def list_brands(q: str = "", clients_only: bool = False):
         n = db.q1("SELECT COUNT(*) n FROM competitor_links WHERE client_id=? AND active=1", (b["id"],))["n"]
         out.append({"id": b["id"], "name": b["name"], "handle": b["handle"], "is_client": bool(b["is_client"]),
                     "is_sample": bool(b["is_sample"]), "locality": s and s["locality"], "city": s and s["city"],
-                    "competitors": n, "last_run": jobs.last_run(b["id"])})
+                    "competitors": n, "last_run": jobs.last_run(b["id"]) or jobs.last_run(b["id"], "partial")})
     return out
 
 
