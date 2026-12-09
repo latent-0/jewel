@@ -461,7 +461,7 @@ def _seed_aeo_manual() -> None:
     # v2 re-matches the same answers against the larger local set; earlier hand-read rows are replaced, not duplicated
     x("DELETE FROM aeo_results WHERE client_id='pkb' AND run_index>=100")
     x("""DELETE FROM metric_snapshots WHERE key IN ('aeoShare','aeoMentionRate','aeoPosition')
-         AND source LIKE 'AEO panel:%read by hand%'""")
+         AND source LIKE ?""", ("AEO panel:%read by hand%",))  # pattern as a parameter: a bare % breaks psycopg
     for bid, names in AREA_ALIASES.items():
         row = q1("SELECT aliases FROM brands WHERE id=?", (bid,))
         if row:
