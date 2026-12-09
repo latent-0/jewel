@@ -789,7 +789,7 @@ async function viewLogin(params) {
     <form id="lf"><label class="field">Password<input type="password" id="pw" autocomplete="current-password" autofocus/></label><button class="btn primary">Log in</button><p class="err" id="lerr"></p></form></div>`;
   document.getElementById("lf").onsubmit = async (e) => {
     e.preventDefault();
-    try { await api("/login", { method: "POST", body: { password: document.getElementById("pw").value } }); state.me = await api("/me"); location.hash = params.get("next") || "#/admin"; }
+    try { await api("/login", { method: "POST", body: { password: document.getElementById("pw").value } }); state.me = await api("/me"); location.hash = params.get("next") || "#/"; }
     catch (err) { document.getElementById("lerr").textContent = err.message; }
   };
 }

@@ -169,7 +169,9 @@ def list_brands(q: str = "", clients_only: bool = False):
         args += [like, like, like, like]
     if clients_only:
         sql += " AND is_client=1"
-    rows = db.q(sql + " ORDER BY is_client DESC, is_sample, name LIMIT 50", args)
+    rows = db.q(sql + """ ORDER BY is_client DESC, is_sample,
+                 CASE id WHEN 'pkb' THEN 0 WHEN 'dhanalakshmi-swarna-mahal' THEN 1 ELSE 2 END,
+                 name LIMIT 50""", args)
     out = []
     for b in rows:
         s = collectors.store_of(b["id"])
