@@ -129,20 +129,34 @@ def website(brand: dict, run: Run) -> None:
 
 
 # ---------------- PageSpeed Insights ----------------
-def pagespeed(brand: dict, run: Run) -> None:
+def pagespeed_fetch(brand: dict) -> tuple[int | None, str, str]:
+    """Network only (safe to run in a thread): (score, status, detail)."""
     url = brand.get("website")
     if not url:
-        return run.add("pagespeed", "skipped", "No website on file", brand["id"])
+        return None, "skipped", "No website on file"
     params = {"url": url if url.startswith("http") else "https://" + url, "strategy": "mobile", "category": "performance"}
     if config.PAGESPEED_API_KEY:
         params["key"] = config.PAGESPEED_API_KEY
-    r = httpx.get("https://www.googleapis.com/pagespeedonline/v5/runPagespeed", params=params, timeout=120)
-    if r.status_code == 429:
-        return run.add("pagespeed", "error", "Rate limited: add PAGESPEED_API_KEY", brand["id"])
-    r.raise_for_status()
-    score = r.json()["lighthouseResult"]["categories"]["performance"]["score"]
-    db.snapshot(brand["id"], "pagespeed", round(score * 100), "PageSpeed Insights API (mobile)", run.id)
-    run.add("pagespeed", "ok", f"Mobile performance {round(score * 100)}/100", brand["id"])
+    try:
+        r = httpx.get("https://www.googleapis.com/pagespeedonline/v5/runPagespeed", params=params, timeout=120)
+        if r.status_code == 429:
+            return None, "error", "Rate limited: add PAGESPEED_API_KEY"
+        r.raise_for_status()
+        score = round(r.json()["lighthouseResult"]["categories"]["performance"]["score"] * 100)
+    except Exception as e:  # noqa: BLE001
+        return None, "error", f"{type(e).__name__}: {e}"[:200]
+    return score, "ok", f"Mobile performance {score}/100"
+
+
+def pagespeed_record(brand: dict, result: tuple, run: Run) -> None:
+    score, status, detail = result
+    if score is not None:
+        db.snapshot(brand["id"], "pagespeed", score, "PageSpeed Insights API (mobile)", run.id)
+    run.add("pagespeed", status, detail, brand["id"])
+
+
+def pagespeed(brand: dict, run: Run) -> None:
+    pagespeed_record(brand, pagespeed_fetch(brand), run)
 
 
 # ---------------- Google Places ----------------

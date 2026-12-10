@@ -103,9 +103,16 @@ def _refresh(client_id: str, run_id: int, steps: list[str] | None, fresh: bool =
         brands = [client] + rivals
         per_brand = [("website", collectors.website), ("pagespeed", collectors.pagespeed), ("places", collectors.places),
                      ("instagram", collectors.instagram), ("vision", collectors.vision)]
+        if want("pagespeed"):  # PageSpeed takes 10-40 s a site: fetch them side by side, then save in order
+            from concurrent.futures import ThreadPoolExecutor
+            run.check_time()
+            with ThreadPoolExecutor(max_workers=8) as ex:
+                results = list(ex.map(collectors.pagespeed_fetch, brands))
+            for b, res in zip(brands, results):
+                collectors.pagespeed_record(b, res, run)
         for b in brands:
             for name, fn in per_brand:
-                if not want(name):
+                if not want(name) or name == "pagespeed":
                     continue
                 run.check_time()
                 try:
