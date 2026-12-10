@@ -289,8 +289,9 @@ def init() -> None:
         if q1("SELECT id FROM brands WHERE id='dhanalakshmi-swarna-mahal'"):
             _seed_instagram_manual("instagram_dsm_2026-12-09.json", "ig_manual_dsm_v1")
             _seed_instagram_manual("instagram_dsm_benchmark_2026-12-09.json", "ig_manual_dsm_benchmark_v1")
-            _seed_aeo_manual("dhanalakshmi-swarna-mahal", "aeo_google_ai_mode_dsm_2026-12-09.json",
-                             "aeo_manual_dsm_v1", "DSM AI panel")
+            _seed_instagram_manual("instagram_dsm_2026-12-10.json", "ig_manual_dsm_v2")  # full grid read, all seven handles
+            _seed_aeo_manual("dhanalakshmi-swarna-mahal", "aeo_google_ai_mode_dsm_2026-12-10.json",
+                             "aeo_manual_dsm_v2", "DSM AI panel")
             _seed_dsm_pagespeed()
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback

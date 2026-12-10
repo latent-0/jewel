@@ -1,0 +1,43 @@
+{
+ "engine": "Google AI Mode",
+ "captured_at": "2026-12-10T07:30:00+00:00",
+ "city": "Bengaluru",
+ "method": "Seven English queries in Google AI Mode, India: four on 9 December 2026 and three on 10 December 2026. Locality answers list the recommended jewellers in the order shown; branded descriptions are paraphrased.",
+ "answers": [
+  {
+   "prompt": "best jewellers in New Thippasandra Bengaluru 560075",
+   "answer": "Recommendation cards in order: Dhanalakshmi Swarna Mahal; Chemmanur Jewellers; BC Jewel Palace; Sri Dhanalakshmi Jewellers; Sri Chakra Pearls; KnK TRENDS.",
+   "captured_at": "2026-12-09T14:12:00+00:00"
+  },
+  {
+   "prompt": "best gold jewellers in Ulsoor Bengaluru",
+   "answer": "Recommendation cards in order: Joyalukkas Jewellery; Bhima Jewellers; Sulthan Diamonds & Gold; P.C. Chandra Jewellers; RR Gold Palace; Sri Manohar Jewellers; Moti Jewel Palace.",
+   "captured_at": "2026-12-09T14:12:00+00:00"
+  },
+  {
+   "prompt": "best gold jewellers in HSR Layout Bengaluru",
+   "answer": "Recommendation cards shown: Joyalukkas Jewellery - HSR Layout; Malabar Gold and Diamonds - HSR Layout; Regal Jewellers HSR Layout; Sri Ganesh Diamonds & Jewellery HSR; Melorra Jewellery - HSR Layout; BlueStone Jewellery HSR Layout; Mia by Tanishq - HSR Layout.",
+   "captured_at": "2026-12-09T14:12:00+00:00"
+  },
+  {
+   "prompt": "Is Dhanalakshmi Swarna Mahal in Bengaluru good for custom gold jewellery",
+   "answer": "Google AI Mode describes Dhanalakshmi Swarna Mahal in New Thippasandra as well regarded for custom gold jewellery and highlights made-to-order pieces and traditional South Indian designs.",
+   "captured_at": "2026-12-09T14:12:00+00:00"
+  },
+  {
+   "prompt": "best jewellers in Indiranagar Bengaluru",
+   "captured_at": "2026-12-10T07:30:00+00:00",
+   "answer": "Recommendations in order (first 11 read): Srishti Fine Jewelry; Kanika Jewels; Vea Diamonds; CaratLane Jewellery Indiranagar; Mia by Tanishq Indiranagar; BlueStone Jewellery Indiranagar; GIVA Indiranagar; True Diamond Designer Rings; Fiona Diamonds; Onya Indiranagar."
+  },
+  {
+   "prompt": "best jewellers near CV Raman Nagar Bengaluru",
+   "captured_at": "2026-12-10T07:30:00+00:00",
+   "answer": "Recommendations in order: SWA Diamonds (Gopalan Grand Mall); Sangeetha Jewellers and Bankers; Dhanalakshmi Swarna Mahal; Kanika Jewels; Chemmanur Jewellers; CaratLane Jewellery Indiranagar; BlueStone Jewellery Indiranagar; True Diamond Designer Rings. It describes Dhanalakshmi Swarna Mahal as a long-standing New Thippasandra showroom for traditional South Indian gold and silver, noting firm making charges."
+  },
+  {
+   "prompt": "trusted gold jewellery shop near HAL 2nd Stage Bengaluru",
+   "captured_at": "2026-12-10T07:30:00+00:00",
+   "answer": "Recommendations in order: Mia by Tanishq; CaratLane Jewellery Indiranagar; BlueStone Jewellery Indiranagar; Manappuram Riti Jewellery; Kanika Jewels; Srishti Fine Jewelry; Dhanalakshmi Swarna Mahal; Tanishq Jewellery - Dickenson Road; Malabar Gold and Diamonds - Dickenson Road."
+  }
+ ]
+}
