@@ -68,6 +68,15 @@ CREATE TABLE IF NOT EXISTS shares (
   created_at TEXT, expires_at TEXT
 );
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS lead_vendors (
+  handle TEXT PRIMARY KEY, category TEXT, followers INTEGER, source TEXT, checked_at TEXT, active INTEGER DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, post_id TEXT NOT NULL, permalink TEXT, posted_at TEXT,
+  event TEXT, couple TEXT, couple_handles TEXT DEFAULT '[]', vendors TEXT DEFAULT '[]', signals TEXT DEFAULT '[]',
+  caption TEXT, comment_draft TEXT, dm_draft TEXT, dm_to TEXT, status TEXT DEFAULT 'new', notes TEXT DEFAULT '',
+  source TEXT, created_at TEXT, updated_at TEXT, UNIQUE (client_id, post_id)
+);
 """
 
 
@@ -286,6 +295,8 @@ def init() -> None:
         _seed_instagram_manual(IG_MANUAL_FILE_2, "ig_manual_v2")
         _seed_instagram_manual(IG_MANUAL_FILE_3, "ig_manual_v3")
         _seed_aeo_manual()
+        from . import leads
+        leads.seed_vendors()
         if q1("SELECT id FROM brands WHERE id='dhanalakshmi-swarna-mahal'"):
             _seed_instagram_manual("instagram_dsm_2026-12-09.json", "ig_manual_dsm_v1")
             _seed_instagram_manual("instagram_dsm_benchmark_2026-12-09.json", "ig_manual_dsm_benchmark_v1")

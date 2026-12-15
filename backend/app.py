@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from pydantic import BaseModel
 
-from . import collectors, config, db, jobs
+from . import collectors, config, db, jobs, leads
 
 app = FastAPI(title="KYU Audit for Jewellery Brands")
 
@@ -370,6 +370,15 @@ def cron(request: Request, client: str = "", steps: str = "", force: bool = Fals
     With the same secret, an operator can also run chosen steps for one client now (client=, steps=, force=1)."""
     if not config.CRON_SECRET or not secrets.compare_digest(request.headers.get("authorization", ""), f"Bearer {config.CRON_SECRET}"):
         raise HTTPException(401, "Unauthorized")
+    lead_runs = {}
+    if not steps or "leads" in steps.split(","):  # daily, once per client per day
+        for c in db.q("SELECT id FROM brands WHERE is_client=1 AND is_sample=0"):
+            try:
+                lead_runs[c["id"]] = leads.refresh(c["id"]).get("added", 0)
+            except Exception as e:  # noqa: BLE001
+                lead_runs[c["id"]] = f"{type(e).__name__}: {e}"[:160]
+        if steps == "leads":
+            return {"refreshed": None, "leads": lead_runs}
     bid = client if (force and client) else jobs.due_client()
     if not bid:
         return {"refreshed": None}
@@ -506,6 +515,47 @@ def put_prompts(prompts: list[PromptIn]):
     return {"ok": True}
 
 
+# ---------------- wedding leads (admin only; never part of shares) ----------------
+class LeadUpdate(BaseModel):
+    status: str | None = None
+    notes: str | None = None
+
+
+class LeadImport(BaseModel):
+    client_id: str
+    leads: list[dict]
+    source: str = "Instagram, read by hand"
+
+
+@app.get("/api/brands/{bid}/leads", dependencies=[Depends(admin)])
+def get_leads(bid: str):
+    if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
+        raise HTTPException(404, "Client jeweller not found")
+    return leads.list_leads(bid)
+
+
+@app.put("/api/leads/{lead_id}", dependencies=[Depends(admin)])
+def put_lead(lead_id: int, body: LeadUpdate):
+    if not db.q1("SELECT id FROM leads WHERE id=?", (lead_id,)):
+        raise HTTPException(404, "Lead not found")
+    try:
+        leads.update_lead(lead_id, body.status, body.notes)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/leads/import")
+def import_leads(request: Request, body: LeadImport):
+    """Operator import of leads read by hand from public posts (same secret as the cron), so couples' details
+    go straight to the database and never into the repository."""
+    if not config.CRON_SECRET or not secrets.compare_digest(request.headers.get("authorization", ""), f"Bearer {config.CRON_SECRET}"):
+        raise HTTPException(401, "Unauthorized")
+    if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (body.client_id,)):
+        raise HTTPException(404, "Client jeweller not found")
+    added = sum(leads.save_lead(body.client_id, d, body.source) for d in body.leads if d.get("post_id"))
+    return {"added": added, "total": len(body.leads)}
+
 # ---------------- web app ----------------
 @app.get("/")
 def index():
@@ -513,3 +563,4 @@ def index():
 
 
 app.mount("/", StaticFiles(directory=WEB), name="web")
+

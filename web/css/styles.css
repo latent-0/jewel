@@ -376,3 +376,20 @@ table.edit input[type="checkbox"] { width: auto; display: inline; accent-color: 
 .areamap{width:100%;height:auto;max-height:380px;display:block;border-top:1px solid var(--rule,#d9d3c4);border-bottom:1px solid var(--rule,#d9d3c4);margin:4px 0 8px}
 .sec-b{min-width:0}
 .areamap{max-width:100%}
+
+/* wedding leads */
+.lead-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 4px; }
+.lead-filters .btn.on { background: var(--ink); color: var(--paper); }
+.leads { display: grid; gap: 0; }
+.lead { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(280px, 2fr) 190px; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.lead h3 { font: 400 22px/1.2 var(--serif); margin: 0 0 6px; }
+.lead .meta { font: 12px/1.6 var(--mono); color: var(--ink-3); }
+.lead .meta a { color: var(--ink-2); }
+.lead .sig { display: inline-block; font: 11px/1 var(--mono); padding: 4px 6px; margin: 6px 6px 0 0; background: var(--paper-2); }
+.lead .draft { font-size: 13.5px; color: var(--ink-2); background: var(--card); border: 1px solid var(--rule); padding: 10px 12px; margin: 0 0 8px; white-space: pre-wrap; }
+.lead .draft b { display: block; font: 500 10.5px/1.6 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.lead .act { display: flex; flex-direction: column; gap: 8px; }
+.lead select, .lead textarea { font: 13px var(--sans); padding: 6px 8px; border: 1px solid var(--rule-2); background: var(--card); width: 100%; }
+.lead textarea { min-height: 54px; resize: vertical; }
+.lead.done { opacity: 0.55; }
+@media (max-width: 860px) { .lead { grid-template-columns: 1fr; gap: 12px; } }

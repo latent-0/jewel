@@ -996,8 +996,71 @@ function viewMethodology() {
     <li>Footfall: weekly walk-ins entered by the store.</li></ul>
     <h2>Honesty rules</h2>
     <ul><li>Every number shows its source and capture time on hover.</li><li>Anything that is not real data is marked <span class="badge-illus">Illustrative</span>, in PDFs too. Turning off “Fill gaps” shows live data only.</li>
-    <li>Official APIs only. No scraping behind logins. Public business information only; nothing about followers as people.</li><li>When a source fails, the refresh log records it and the metric shows as unavailable.</li></ul>
+    <li>Official APIs only. No scraping behind logins. Public business information only; nothing about followers as people.</li><li>When a source fails, the refresh log records it and the metric shows as unavailable.</li><li>Wedding leads (admin only, never in shared audits) come from public engagement and wedding posts that involve a wedding vendor with 50K+ followers. Nothing is posted or messaged automatically.</li></ul>
   </article>`;
+}
+
+// ---------- wedding leads (admin only) ----------
+async function viewLeads(clientId) {
+  loading();
+  let clients;
+  try { clients = await api("/brands?clients_only=true"); } catch (e) { return errorView(e); }
+  clients = clients.filter((c) => !c.is_sample);
+  const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
+  if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
+  let d;
+  try { d = await api(`/brands/${encodeURIComponent(cid)}/leads`); } catch (e) { return errorView(e); }
+  const client = clients.find((c) => c.id === cid) || { name: cid };
+  const filter = state.leadFilter || "open";
+  const open = (l) => !["visit booked", "not a fit"].includes(l.status);
+  const shown = d.leads.filter((l) => filter === "all" || (filter === "open" ? open(l) : l.status === filter));
+  const count = (f) => d.leads.filter((l) => (f === "all" ? true : f === "open" ? open(l) : l.status === f)).length;
+  const ig = (h) => `<a href="https://www.instagram.com/${esc(h)}/" target="_blank" rel="noopener">@${esc(h)}</a>`;
+  const lr = d.last_refresh;
+  const card = (l) => `
+    <article class="lead ${open(l) ? "" : "done"}" data-id="${l.id}">
+      <div>
+        <p class="kicker">${esc(l.event || "wedding")} · ${l.posted_at ? fmtDate(new Date(l.posted_at)) : "—"}</p>
+        <h3>${esc(l.couple || "Couple not named")}</h3>
+        <div class="meta">${l.couple_handles.length ? "Couple: " + l.couple_handles.map(ig).join(", ") : "No couple account tagged"}<br>
+          Vendors: ${l.vendors.map((v) => `${ig(v.handle)} ${v.followers ? compact(v.followers) : ""}`).join(", ") || "—"}<br>
+          <a href="${esc(l.permalink)}" target="_blank" rel="noopener">Open the post ↗</a> · <span>${esc(l.source || "")}</span></div>
+        ${l.signals.map((s) => `<span class="sig">${esc(s)}</span>`).join("")}
+      </div>
+      <div>
+        <p class="draft"><b>Comment on the post</b>${esc(l.comment_draft)}</p>
+        <p class="draft"><b>DM${l.dm_to ? " to @" + esc(l.dm_to) : ""}</b>${esc(l.dm_draft)}</p>
+      </div>
+      <div class="act">
+        <button class="btn sm" data-copy="comment">Copy comment</button>
+        <button class="btn sm" data-copy="dm">Copy DM</button>
+        <select data-status>${d.statuses.map((s) => `<option ${s === l.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+        <textarea data-notes placeholder="Notes: HNI check, who replied, visit date…">${esc(l.notes || "")}</textarea>
+      </div>
+    </article>`;
+  $app.innerHTML = `
+    <div class="page-h"><div><p class="kicker">Admin · private, never in shared audits</p><h1>Wedding leads</h1></div><span class="spacer"></span>
+      ${clients.length > 1 ? `<select id="leadclient" class="btn quiet">${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` : ""}</div>
+    <div class="note"><p><b>For ${esc(client.name)}.</b> Engagements, rokas, pre-wedding shoots and weddings in Bangalore posted publicly, kept only when a photographer, makeup artist, stylist or planner with ${compact(d.min_vendor_followers)}+ followers is involved.
+      Instagram does not show wealth: check each couple before reaching out. Comment and DM by hand from ${esc(client.name)}'s own account, once per couple.</p>
+      <p>Last check: ${lr ? `${fmtTime(lr.at)} · ${lr.status === "skipped" ? "skipped: " + esc(lr.log[0] || "") : `${lr.added} new from ${lr.checked || 0} posts`}` : "not yet"}.
+      ${d.api_ready ? "Checks run every morning." : "Daily checks start once the Instagram connector is set; until then leads are added by hand."}</p></div>
+    <div class="lead-filters">${["open", ...d.statuses, "all"].map((f) => `<button class="btn sm ${f === filter ? "on" : ""}" data-f="${esc(f)}">${esc(f)} (${count(f)})</button>`).join("")}</div>
+    <section class="leads">${shown.map(card).join("") || `<p class="muted" style="padding:24px 0">No leads here.</p>`}</section>
+    <section class="panel"><h2>Vendor watch list <small>${d.vendors.filter((v) => v.followers >= d.min_vendor_followers).length} accounts with ${compact(d.min_vendor_followers)}+ followers · plus #${d.hashtags.join(", #")}</small></h2>
+      <div class="table-scroll"><table><thead><tr><th>Account</th><th>Type</th><th>Followers</th><th>Checked</th></tr></thead><tbody>
+      ${d.vendors.filter((v) => v.followers >= d.min_vendor_followers).map((v) => `<tr><td>${ig(v.handle)}</td><td>${esc(v.category || "")}</td><td>${fmt(v.followers)}</td><td>${fmtTime(v.checked_at)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  const sel = document.getElementById("leadclient"); if (sel) sel.onchange = () => (location.hash = `#/leads/${sel.value}`);
+  $app.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { state.leadFilter = b.dataset.f; viewLeads(cid); }));
+  $app.querySelectorAll(".lead").forEach((el) => {
+    const l = d.leads.find((x) => String(x.id) === el.dataset.id);
+    el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => {
+      const text = b.dataset.copy === "dm" ? l.dm_draft : l.comment_draft;
+      try { await navigator.clipboard.writeText(text); toast("Copied"); } catch { prompt("Copy this:", text); }
+    }));
+    el.querySelector("[data-status]").onchange = async (e) => { await api(`/leads/${l.id}`, { method: "PUT", body: { status: e.target.value } }); l.status = e.target.value; toast("Saved"); };
+    el.querySelector("[data-notes]").onchange = async (e) => { await api(`/leads/${l.id}`, { method: "PUT", body: { notes: e.target.value } }); toast("Notes saved"); };
+  });
 }
 
 // ---------- router ----------
@@ -1007,11 +1070,12 @@ async function route() {
   const parts = (path || "/").split("/").filter(Boolean);
   window.scrollTo(0, 0);
   document.getElementById("navadmin").hidden = !state.me.admin;
+  document.getElementById("navleads").hidden = !state.me.admin;
   document.getElementById("navlogin").hidden = state.me.admin || !state.me.auth_enabled;
   document.getElementById("navlogout").hidden = !(state.me.admin && state.me.auth_enabled);
-  const section = parts[0] === "methodology" ? "methodology" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
+  const section = parts[0] === "methodology" ? "methodology" : parts[0] === "leads" ? "leads" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
-  const needAdmin = ["audit", "pitch", "admin"].includes(parts[0]) && !state.me.admin;
+  const needAdmin = ["audit", "pitch", "admin", "leads"].includes(parts[0]) && !state.me.admin;
   if (needAdmin) { location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
   if (parts[0] === "audit" && parts[1] === "preview" && parts[2]) return viewAudit(parts[2], true);
   if (parts[0] === "preview" && parts[1]) return viewAudit(parts[1], true);
@@ -1020,6 +1084,7 @@ async function route() {
   if (parts[0] === "pitch" && parts[1]) return viewPitch(decodeURIComponent(parts[1]));
   if (parts[0] === "share" && parts[1]) return viewPitch(null, { token: parts[1] });
   if (parts[0] === "login") return viewLogin(params);
+  if (parts[0] === "leads") return viewLeads(parts[1] ? decodeURIComponent(parts[1]) : "");
   if (parts[0] === "admin" && parts[1] === "new") return viewNewBrand(params);
   if (parts[0] === "admin" && parts[1] === "brand" && parts[2]) return viewBrandAdmin(decodeURIComponent(parts[2]));
   if (parts[0] === "admin" && parts[1] === "settings") return viewSettings();
