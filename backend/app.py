@@ -7,12 +7,12 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from pydantic import BaseModel
 
-from . import collectors, config, db, jobs, leads
+from . import collectors, config, db, jobs, leads, shoots
 
 app = FastAPI(title="KYU Audit for Jewellery Brands")
 
@@ -531,7 +531,9 @@ class LeadImport(BaseModel):
 def get_leads(bid: str):
     if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
         raise HTTPException(404, "Client jeweller not found")
-    return leads.list_leads(bid)
+    d = leads.list_leads(bid)
+    d["planner"] = shoots.partners_for_leads(sorted({v.get("handle") for l in d["leads"] for v in l["vendors"] if v.get("handle")}))
+    return d
 
 
 @app.put("/api/leads/{lead_id}", dependencies=[Depends(admin)])
@@ -555,6 +557,130 @@ def import_leads(request: Request, body: LeadImport):
         raise HTTPException(404, "Client jeweller not found")
     added = sum(leads.save_lead(body.client_id, d, body.source) for d in body.leads if d.get("post_id"))
     return {"added": added, "total": len(body.leads)}
+
+
+# ---------------- shoot planner (admin only) ----------------
+class PartnerIn(BaseModel):
+    circle: str | None = None
+    name: str | None = None
+    sub: str | None = None
+    address: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+    instagram: str | None = None
+    followers: int | None = None
+    website: str | None = None
+    cost_low: int | None = None
+    cost_high: int | None = None
+    cost_unit: str | None = None
+    cost_note: str | None = None
+    active: bool | None = None
+
+
+class LookIn(BaseModel):
+    title: str | None = None
+    concept: str | None = None
+    image: str | None = None
+    source_url: str | None = None
+    tags: list[str] | None = None
+    notes: str | None = None
+    plan: list[dict] | None = None
+    days: int | None = None
+
+
+class ConceptIn(BaseModel):
+    name: str
+    description: str = ""
+
+
+def _client(bid: str) -> None:
+    if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
+        raise HTTPException(404, "Client jeweller not found")
+
+
+@app.get("/api/shoot/partners", dependencies=[Depends(admin)])
+def get_partners():
+    return shoots.partners()
+
+
+@app.post("/api/shoot/partners", dependencies=[Depends(admin)])
+def post_partner(body: PartnerIn):
+    try:
+        return {"id": shoots.add_partner(body.model_dump())}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.put("/api/shoot/partners/{pid}", dependencies=[Depends(admin)])
+def put_partner(pid: str, body: PartnerIn):
+    try:
+        shoots.update_partner(pid, body.model_dump(exclude_unset=True))
+    except KeyError:
+        raise HTTPException(404, "Not found")
+    return {"ok": True}
+
+
+@app.get("/api/shoot/partners/{pid}/photo", dependencies=[Depends(admin)])
+def partner_photo(pid: str):
+    try:
+        url = shoots.photo_url(pid)
+    except Exception:  # noqa: BLE001 - Places refused or timed out: the card shows no photo
+        url = None
+    if not url:
+        raise HTTPException(404, "No photo")
+    return RedirectResponse(url, headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.get("/api/brands/{bid}/looks", dependencies=[Depends(admin)])
+def get_looks(bid: str):
+    _client(bid)
+    return shoots.looks(bid)
+
+
+@app.post("/api/brands/{bid}/looks", dependencies=[Depends(admin)])
+def post_look(bid: str, body: LookIn):
+    _client(bid)
+    try:
+        return {"id": shoots.add_look(bid, body.model_dump())}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.put("/api/brands/{bid}/concepts", dependencies=[Depends(admin)])
+def put_concepts(bid: str, body: list[ConceptIn]):
+    _client(bid)
+    db.set_setting(f"concepts_{bid}", [c.model_dump() for c in body if c.name.strip()])
+    return {"ok": True}
+
+
+@app.put("/api/looks/{look_id}", dependencies=[Depends(admin)])
+def put_look(look_id: int, body: LookIn):
+    try:
+        shoots.update_look(look_id, body.model_dump(exclude_unset=True))
+    except KeyError:
+        raise HTTPException(404, "Look not found")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.delete("/api/looks/{look_id}", dependencies=[Depends(admin)])
+def delete_look(look_id: int):
+    db.x("DELETE FROM looks WHERE id=?", (look_id,))
+    return {"ok": True}
+
+
+@app.get("/api/looks/{look_id}/image", dependencies=[Depends(admin)])
+def look_image(look_id: int):
+    import base64
+    img = shoots.image_of(look_id)
+    if not img:
+        raise HTTPException(404, "No image")
+    if img.startswith("http"):
+        return RedirectResponse(img)
+    head, _, data = img.partition(",")
+    mime = head[5:].split(";")[0] or "image/jpeg"
+    return Response(base64.b64decode(data), media_type=mime, headers={"Cache-Control": "private, max-age=86400"})
 
 # ---------------- web app ----------------
 @app.get("/")

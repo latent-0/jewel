@@ -77,6 +77,15 @@ CREATE TABLE IF NOT EXISTS leads (
   caption TEXT, comment_draft TEXT, dm_draft TEXT, dm_to TEXT, status TEXT DEFAULT 'new', notes TEXT DEFAULT '',
   source TEXT, created_at TEXT, updated_at TEXT, UNIQUE (client_id, post_id)
 );
+CREATE TABLE IF NOT EXISTS shoot_partners (
+  id TEXT PRIMARY KEY, circle TEXT NOT NULL, sub TEXT, name TEXT NOT NULL, address TEXT, lat REAL, lng REAL, place_id TEXT,
+  photo_ref TEXT, photo_url TEXT, photo_at TEXT, rating REAL, reviews INTEGER, website TEXT, instagram TEXT, followers INTEGER,
+  cost_low INTEGER, cost_high INTEGER, cost_unit TEXT, cost_note TEXT, cost_source TEXT, source TEXT, active INTEGER DEFAULT 1, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS looks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, title TEXT, concept TEXT DEFAULT '', image TEXT, source_url TEXT,
+  tags TEXT DEFAULT '[]', notes TEXT DEFAULT '', plan TEXT DEFAULT '[]', days INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT
+);
 """
 
 
@@ -159,7 +168,7 @@ def x(sql: str, args=()) -> int:
     return _run(lambda c: c.execute(sql, _args(args)).lastrowid)
 
 
-_ID_TABLES = ("stores", "metric_snapshots", "aeo_prompts", "aeo_results", "season_events", "footfall", "runs")
+_ID_TABLES = ("stores", "metric_snapshots", "aeo_prompts", "aeo_results", "season_events", "footfall", "runs", "looks")
 
 
 def _has_id(sql: str) -> bool:
@@ -295,8 +304,10 @@ def init() -> None:
         _seed_instagram_manual(IG_MANUAL_FILE_2, "ig_manual_v2")
         _seed_instagram_manual(IG_MANUAL_FILE_3, "ig_manual_v3")
         _seed_aeo_manual()
-        from . import leads
+        from . import leads, shoots
         leads.seed_vendors()
+        _seed_laxmi()
+        shoots.seed()
         if q1("SELECT id FROM brands WHERE id='dhanalakshmi-swarna-mahal'"):
             _seed_instagram_manual("instagram_dsm_2026-12-09.json", "ig_manual_dsm_v1")
             _seed_instagram_manual("instagram_dsm_benchmark_2026-12-09.json", "ig_manual_dsm_benchmark_v1")
@@ -616,6 +627,36 @@ def _seed_area_v3() -> None:
     for bid, pid in AREA_PLACE_IDS.items():
         x("UPDATE brands SET gbp_place_id=? WHERE id=?", (pid, bid))
     set_setting("area_seed_v3", now())
+
+
+# Asked for by the team on 16 Dec 2026. Google profile from the Places API; Instagram figures from its public profile.
+LAXMI = ("laxmi-diamonds-malleshwaram", "Laxmi Diamonds", "laxmidiamondsbangalore", "http://laxmidiamonds.com/",
+         "1st, 2nd & 5th Floor, Lakshmi Arcade, No 97, 5th Cross Rd, Malleshwaram, Bengaluru, Karnataka 560003, India",
+         12.9970375, 77.572705, "ChIJnZNDk-kXrjsRVQM0-xcIN2Q")
+
+
+def _seed_laxmi() -> None:
+    from .collectors import haversine_km
+    if q1("SELECT 1 FROM settings WHERE key='laxmi_v1'"):
+        return
+    bid, name, handle, site, addr, lat, lng, place = LAXMI
+    t = now()
+    if not q1("SELECT id FROM brands WHERE id=?", (bid,)):
+        x("INSERT INTO brands(id,name,handle,website,gbp_place_id,is_client,notes,created_at) VALUES(?,?,?,?,?,0,?,?)",
+          (bid, name, handle, site, place, "Added at the team's request, 16 Dec 2026.", t))
+        x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode)
+             VALUES(?,?,?,?,?,?,?,0,?)""", (bid, addr, "Malleshwaram", "Bengaluru", "Karnataka", lat, lng, pincode_of(addr)))
+        src = "Instagram profile, read by hand (2026-12-16)"
+        snapshot(bid, "followers", 177000, src, captured_at="2026-12-16T05:00:00+00:00")
+        snapshot(bid, "totalPosts", 635, src, captured_at="2026-12-16T05:00:00+00:00")
+    for client in ("pkb", "dhanalakshmi-swarna-mahal"):
+        if not q1("SELECT id FROM brands WHERE id=?", (client,)):
+            continue
+        base = q1("SELECT lat, lng FROM stores WHERE brand_id=? AND lat IS NOT NULL ORDER BY id LIMIT 1", (client,))
+        dist = haversine_km(base["lat"], base["lng"], lat, lng) if base else None
+        x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+             ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1""", (client, bid, dist, "manual"))
+    set_setting("laxmi_v1", t)
 
 
 def _seed_area_add(flag: str) -> None:

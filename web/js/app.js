@@ -639,6 +639,7 @@ async function viewAudit(id, preview = false) {
             ${state.fill ? `<p class="hint">With gap-filling on, some triggers may come from illustrative numbers. Turn it off to see moves from live data only.</p>` : ""}`)}
           ${blk(`From screen to store ${state.fill ? illusBadge : ""}`, funnel(ctx))}
         </div>`)}
+      ${state.me.admin && !data.preview && client.is_client ? `<div class="note shootlink"><p><b>Shoot planner.</b> Locations, studios, influencers, photographers, stylists, hair, saree drapers and makeup artists on a map, with a cost calculator and ${esc(client.name)}'s looks.</p><a class="btn sm" href="#/shoots/${encodeURIComponent(client.id)}">Open the shoot planner →</a></div>` : ""}
       <p class="footer-note">KYU Audit for jewellery brands · Official APIs and public business information only · No scraping behind logins.</p>`;
     bindFilters(render, client, data);
     document.querySelectorAll("#bench th").forEach((th) => (th.onclick = () => {
@@ -996,7 +997,7 @@ function viewMethodology() {
     <li>Footfall: weekly walk-ins entered by the store.</li></ul>
     <h2>Honesty rules</h2>
     <ul><li>Every number shows its source and capture time on hover.</li><li>Anything that is not real data is marked <span class="badge-illus">Illustrative</span>, in PDFs too. Turning off “Fill gaps” shows live data only.</li>
-    <li>Official APIs only. No scraping behind logins. Public business information only; nothing about followers as people.</li><li>When a source fails, the refresh log records it and the metric shows as unavailable.</li><li>Wedding leads (admin only, never in shared audits) come from public engagement and wedding posts that involve a wedding vendor with 50K+ followers. Nothing is posted or messaged automatically.</li></ul>
+    <li>Official APIs only. No scraping behind logins. Public business information only; nothing about followers as people.</li><li>When a source fails, the refresh log records it and the metric shows as unavailable.</li><li>Shoot planner (admin only): places from the Google Places API, Instagram-only people with followers as checked on the date shown. Costs are planning estimates, marked as such, until the team enters a quote.</li><li>Wedding leads (admin only, never in shared audits) come from public engagement and wedding posts that involve a wedding vendor with 50K+ followers. Nothing is posted or messaged automatically.</li></ul>
   </article>`;
 }
 
@@ -1024,6 +1025,7 @@ async function viewLeads(clientId) {
         <h3>${esc(l.couple || "Couple not named")}</h3>
         <div class="meta">${l.couple_handles.length ? "Couple: " + l.couple_handles.map(ig).join(", ") : "No couple account tagged"}<br>
           Vendors: ${l.vendors.map((v) => `${ig(v.handle)} ${v.followers ? compact(v.followers) : ""}`).join(", ") || "—"}<br>
+          ${(() => { const inP = l.vendors.map((v) => (d.planner || {})[(v.handle || "").toLowerCase()]).filter(Boolean); return inP.length ? `In the shoot planner: ${inP.map((x) => esc(x.name)).join(", ")} · <a href="#/shoots/${encodeURIComponent(cid)}">Plan a shoot with them →</a><br>` : ""; })()}
           <a href="${esc(l.permalink)}" target="_blank" rel="noopener">Open the post ↗</a> · <span>${esc(l.source || "")}</span></div>
         ${l.signals.map((s) => `<span class="sig">${esc(s)}</span>`).join("")}
       </div>
@@ -1063,6 +1065,197 @@ async function viewLeads(clientId) {
   });
 }
 
+// ---------- shoot planner (admin only): people and places on a map, looks, cost calculator ----------
+const inr = (n) => (n == null ? "—" : "₹" + Number(n).toLocaleString("en-IN"));
+const inrK = (n) => (n == null ? "—" : n >= 100000 ? "₹" + (n / 100000).toFixed(n % 100000 ? 1 : 0) + "L" : "₹" + Math.round(n / 1000) + "K");
+const midCost = (p) => (p.cost_low != null && p.cost_high != null ? Math.round((p.cost_low + p.cost_high) / 2 / 1000) * 1000 : p.cost_low || 0);
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (loadLeaflet._p) return loadLeaflet._p;
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
+  loadLeaflet._p = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; s.onload = ok; s.onerror = () => bad(new Error("The map library did not load")); document.head.appendChild(s); });
+  return loadLeaflet._p;
+}
+// Shrinks an uploaded picture in the browser so it is stored small (longest side 1000 px, JPEG).
+function shrinkImage(file) {
+  return new Promise((ok, bad) => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", 0.82)); }; im.onerror = () => bad(new Error("That file is not an image")); im.src = r.result; };
+    r.onerror = () => bad(r.error); r.readAsDataURL(file);
+  });
+}
+const SHOOT_TAGS = ["outdoor", "studio", "podcast", "bridal", "festive", "everyday", "cotton", "silk", "handloom", "lehenga", "saree", "indo-western"];
+
+async function viewShoots(clientId, lookParam) {
+  loading();
+  let clients, P, Lk;
+  try { clients = (await api("/brands?clients_only=true")).filter((c) => !c.is_sample); } catch (e) { return errorView(e); }
+  const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
+  if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
+  try { [P, Lk] = await Promise.all([api("/shoot/partners"), api(`/brands/${encodeURIComponent(cid)}/looks`)]); } catch (e) { return errorView(e); }
+  const client = clients.find((c) => c.id === cid) || { name: cid };
+  const circ = Object.fromEntries(P.circles.map((c) => [c.id, c]));
+  const byId = Object.fromEntries(P.partners.map((p) => [p.id, p]));
+  state.shootOn = state.shootOn || new Set(P.circles.map((c) => c.id));
+  const conceptF = state.conceptF || "";
+  let look = Lk.looks.find((l) => String(l.id) === String(lookParam)) || null;
+  const ig = (h) => `<a href="https://www.instagram.com/${esc(h)}/" target="_blank" rel="noopener">@${esc(h)}</a>`;
+  const bubble = (p) => `<div class="bub">
+      ${p.has_photo ? `<img src="/api/shoot/partners/${encodeURIComponent(p.id)}/photo" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      <div class="bub-b"><p class="kicker" style="color:${circ[p.circle].color}">${esc(circ[p.circle].label)}${p.sub ? " · " + esc(p.sub) : ""}</p>
+      <b>${esc(p.name)}</b>
+      ${p.address ? `<span class="bub-a">${esc(p.address)}</span>` : ""}
+      <span>${p.rating ? `${p.rating}★ · ${fmt(p.reviews)} Google reviews` : ""}${p.followers ? `${p.rating ? " · " : ""}${compact(p.followers)} followers` : ""}</span>
+      <span class="bub-c">${inrK(p.cost_low)}–${inrK(p.cost_high)} <small>${esc(p.cost_unit || "")}</small></span>
+      <small class="muted">${esc(p.cost_source === "Quote" ? "Quote from the team" : "Estimate, not a quote")}${p.cost_note ? " · " + esc(p.cost_note) : ""}</small>
+      <small class="muted">Click to lock this cost into the shoot</small></div></div>`;
+  const shown = P.partners.filter((p) => state.shootOn.has(p.circle));
+  const looksShown = Lk.looks.filter((l) => !conceptF || l.concept === conceptF);
+  const lookCard = (l) => {
+    const tot = l.plan.reduce((s, it) => s + it.cost * it.qty, 0);
+    return `<button class="look ${look && look.id === l.id ? "on" : ""}" data-look="${l.id}">
+      ${l.image_url ? `<img src="${esc(l.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="look-ph">No image</span>`}
+      <span class="look-t">${esc(l.title || "Untitled look")}</span>
+      <span class="look-m">${esc(l.concept || "No concept yet")}${l.plan.length ? ` · ${l.plan.length} picked · ${inrK(tot)}` : ""}</span></button>`;
+  };
+  const planPanel = () => {
+    if (!look) return `<div class="plan-empty"><p class="kicker">Shoot cost</p><p>Pick a look above, or add one, then click people and places on the map to lock their cost in.</p>
+      <button class="btn sm" id="newplan">Start a shoot without a look</button></div>`;
+    const items = look.plan.map((it) => ({ ...it, p: byId[it.partner_id] })).filter((it) => it.p);
+    const tot = items.reduce((s, it) => s + it.cost * it.qty, 0);
+    const lo = items.reduce((s, it) => s + (it.p.cost_low || 0) * it.qty, 0), hi = items.reduce((s, it) => s + (it.p.cost_high || 0) * it.qty, 0);
+    const groups = P.circles.map((c) => [c, items.filter((it) => it.p.circle === c.id)]).filter(([, a]) => a.length);
+    return `<div class="plan-h">${look.image_url ? `<img src="${esc(look.image_url)}" alt="" referrerpolicy="no-referrer">` : ""}
+        <div><p class="kicker">Shoot cost · ${esc(client.name)}</p><input id="lktitle" value="${esc(look.title || "")}" aria-label="Look title">
+        <select id="lkconcept"><option value="">No concept</option>${Lk.concepts.map((c) => `<option ${c.name === look.concept ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div></div>
+      <div class="tagrow">${SHOOT_TAGS.map((t) => `<button class="tag ${look.tags.includes(t) ? "on" : ""}" data-tag="${t}">${t}</button>`).join("")}</div>
+      ${groups.map(([c, a]) => `<p class="plan-g" style="color:${c.color}">${esc(c.label)}</p>` + a.map((it) => `
+        <div class="plan-i" data-pid="${esc(it.p.id)}"><span class="plan-n">${esc(it.p.name)}<small>${esc(it.p.cost_unit || "")} · range ${inrK(it.p.cost_low)}–${inrK(it.p.cost_high)}</small></span>
+          <label>₹<input type="number" min="0" step="1000" data-cost value="${it.cost}"></label>
+          <label>×<input type="number" min="1" step="1" data-qty value="${it.qty}" title="Days or looks"></label>
+          <button class="x" data-rm title="Remove">×</button></div>`).join("")).join("") || `<p class="muted" style="margin:14px 0">Nothing picked yet. Click a pin or a name to add it.</p>`}
+      <div class="plan-t"><span>Locked total</span><b>${inr(tot)}</b></div>
+      <p class="hint">Range if every pick came in at its low or high estimate: ${inr(lo)} to ${inr(hi)}. Change any locked figure to the real quote.</p>
+      <textarea id="lknotes" placeholder="Notes: dates, model, what the client chose…">${esc(look.notes || "")}</textarea>
+      <div class="plan-a"><button class="btn sm" id="lkcopy">Copy summary</button>${look.source_url ? `<a class="btn sm quiet" href="${esc(look.source_url)}" target="_blank" rel="noopener">Source ↗</a>` : ""}<button class="btn sm quiet" id="lkdel">Delete look</button></div>`;
+  };
+  const listRows = (c) => shown.filter((p) => p.circle === c.id).map((p) => `
+      <div class="pt" data-pid="${esc(p.id)}"><span class="pt-n"><b>${esc(p.name)}</b><small>${p.instagram ? ig(p.instagram) + (p.followers ? " " + compact(p.followers) : "") : ""}${p.rating ? ` ${p.rating}★ (${fmt(p.reviews)})` : ""}${p.sub ? " · " + esc(p.sub) : ""}${p.lat == null ? " · no fixed address" : ""}</small></span>
+        <span class="pt-c">${inrK(p.cost_low)}–${inrK(p.cost_high)}</span>
+        <button class="btn sm" data-add>${look && look.plan.some((it) => it.partner_id === p.id) ? "Added" : "Add"}</button></div>`).join("");
+  $app.innerHTML = `
+    <div class="page-h"><div><p class="kicker">Admin · private, never in shared audits</p><h1>Shoot planner</h1></div><span class="spacer"></span>
+      <select id="shootclient" class="btn quiet">${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+    <div class="note"><p><b>For ${esc(client.name)}.</b> Pick a look, then choose the place, the people and the influencer from the map. Each pick locks its cost, so the client sees the shoot's price as it is built: they choose, we execute.
+      Places come from Google; Instagram-only people show their handle and followers as checked on 16 Dec 2026. Costs are planning estimates until the team types in a quote.</p></div>
+    <section class="panel"><h2>Looks <small>${Lk.looks.length} for ${esc(client.name)}</small></h2>
+      ${Lk.concepts.length ? `<div class="concepts">${Lk.concepts.map((c) => `<button class="concept ${c.name === conceptF ? "on" : ""}" data-concept="${esc(c.name)}"><b>${esc(c.name)}</b><span>${esc(c.description)}</span><small>${Lk.looks.filter((l) => l.concept === c.name).length} looks</small></button>`).join("")}</div>` : `<p class="hint" style="margin:0 0 12px">No concepts yet for ${esc(client.name)}. Add the ones chosen from the mood board.</p>`}
+      <div class="looks">
+        <div class="look add"><p class="kicker">Add a look</p>
+          <label class="btn sm">Upload a picture<input type="file" id="lkfile" accept="image/*" hidden></label>
+          <input id="lkurl" placeholder="or paste an image or Pinterest pin link"><button class="btn sm quiet" id="lkurlgo">Add link</button></div>
+        ${looksShown.map(lookCard).join("")}</div>
+      <p class="hint">${conceptF ? `Showing “${esc(conceptF)}”. <a href="#" id="allconcepts">Show all</a> · ` : ""}<a href="#" id="editconcepts">Edit concepts</a></p></section>
+    <div class="circles">${P.circles.map((c) => `<button class="circ ${state.shootOn.has(c.id) ? "on" : ""}" data-circ="${c.id}"><i style="background:${c.color}"></i>${esc(c.label)} <small>${P.partners.filter((p) => p.circle === c.id).length}</small></button>`).join("")}</div>
+    <div class="shoot">
+      <div><div id="shootmap" class="shootmap"><div class="loading">Loading the map…</div></div>
+        <section class="panel ptlist">${P.circles.filter((c) => state.shootOn.has(c.id)).map((c) => `<h3 style="color:${c.color}">${esc(c.label)}</h3>${listRows(c)}`).join("")}
+          <details class="addpt"><summary>Add someone the team works with</summary>
+            <div class="addpt-f"><select id="npc">${P.circles.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join("")}</select>
+            <input id="npn" placeholder="Name"><input id="npi" placeholder="Instagram handle"><input id="npa" placeholder="Address (optional)">
+            <input id="npl" type="number" placeholder="Quote low ₹"><input id="nph" type="number" placeholder="Quote high ₹"><button class="btn sm" id="npgo">Add</button></div></details></section></div>
+      <aside class="plan">${planPanel()}</aside>
+    </div>`;
+
+  const go = (lid) => (location.hash = `#/shoots/${encodeURIComponent(cid)}${lid ? "/" + lid : ""}`);
+  document.getElementById("shootclient").onchange = (e) => (location.hash = `#/shoots/${e.target.value}`);
+  $app.querySelectorAll("[data-look]").forEach((b) => (b.onclick = () => go(b.dataset.look)));
+  $app.querySelectorAll("[data-concept]").forEach((b) => (b.onclick = () => { state.conceptF = b.dataset.concept === conceptF ? "" : b.dataset.concept; viewShoots(cid, look && look.id); }));
+  const all = document.getElementById("allconcepts"); if (all) all.onclick = (e) => { e.preventDefault(); state.conceptF = ""; viewShoots(cid, look && look.id); };
+  document.getElementById("editconcepts").onclick = async (e) => {
+    e.preventDefault();
+    const cur = Lk.concepts.map((c) => `${c.name} :: ${c.description}`).join("\n");
+    const txt = prompt("One concept per line, as  Name :: description", cur);
+    if (txt == null) return;
+    const list = txt.split("\n").map((l) => l.split("::")).filter((a) => a[0].trim()).map(([n, d]) => ({ name: n.trim(), description: (d || "").trim() }));
+    try { await api(`/brands/${encodeURIComponent(cid)}/concepts`, { method: "PUT", body: list }); viewShoots(cid, look && look.id); } catch (err) { toast(err.message); }
+  };
+  $app.querySelectorAll("[data-circ]").forEach((b) => (b.onclick = () => { const k = b.dataset.circ; state.shootOn.has(k) ? state.shootOn.delete(k) : state.shootOn.add(k); viewShoots(cid, look && look.id); }));
+  const newLook = async (body) => { try { const r = await api(`/brands/${encodeURIComponent(cid)}/looks`, { method: "POST", body: { concept: conceptF, ...body } }); toast("Look added"); go(r.id); } catch (err) { toast(err.message); } };
+  document.getElementById("lkfile").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { newLook({ title: f.name.replace(/\.[^.]+$/, ""), image: await shrinkImage(f), tags: [] }); } catch (err) { toast(err.message); }
+  };
+  document.getElementById("lkurlgo").onclick = () => {
+    const u = document.getElementById("lkurl").value.trim();
+    if (!/^https:\/\//.test(u)) return toast("Paste an https link");
+    const direct = /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u) || /pinimg\.com/.test(u);
+    newLook(direct ? { title: "Inspiration", image: u, tags: [] } : { title: "Inspiration", source_url: u, tags: [], notes: "Link only: upload the picture to show it here." });
+  };
+  const np = document.getElementById("newplan"); if (np) np.onclick = () => newLook({ title: "Shoot plan", tags: [] });
+  document.getElementById("npgo").onclick = async () => {
+    const v = (i) => document.getElementById(i).value.trim();
+    try {
+      await api("/shoot/partners", { method: "POST", body: { circle: v("npc"), name: v("npn"), instagram: v("npi") || null, address: v("npa") || null,
+        cost_low: v("npl") ? +v("npl") : null, cost_high: v("nph") ? +v("nph") : v("npl") ? +v("npl") : null } });
+      toast("Added"); viewShoots(cid, look && look.id);
+    } catch (err) { toast(err.message); }
+  };
+
+  // ----- the look being planned -----
+  const save = async (body, rerender = true) => {
+    try { await api(`/looks/${look.id}`, { method: "PUT", body }); Object.assign(look, body); if (rerender) viewShoots(cid, look.id); } catch (err) { toast(err.message); }
+  };
+  const addPick = async (p) => {
+    if (!look) { const r = await api(`/brands/${encodeURIComponent(cid)}/looks`, { method: "POST", body: { title: "Shoot plan", concept: conceptF, plan: [{ partner_id: p.id, cost: midCost(p) }] } }); toast(`${p.name}: ${inr(midCost(p))} locked`); return go(r.id); }
+    if (look.plan.some((it) => it.partner_id === p.id)) return toast("Already in this shoot");
+    toast(`${p.name}: ${inr(midCost(p))} locked`);
+    save({ plan: [...look.plan, { partner_id: p.id, cost: midCost(p), qty: 1 }] });
+  };
+  $app.querySelectorAll(".pt").forEach((row) => (row.querySelector("[data-add]").onclick = () => addPick(byId[row.dataset.pid])));
+  if (look) {
+    document.getElementById("lktitle").onchange = (e) => save({ title: e.target.value }, false);
+    document.getElementById("lkconcept").onchange = (e) => save({ concept: e.target.value });
+    document.getElementById("lknotes").onchange = (e) => save({ notes: e.target.value }, false);
+    $app.querySelectorAll("[data-tag]").forEach((b) => (b.onclick = () => { const t = b.dataset.tag; save({ tags: look.tags.includes(t) ? look.tags.filter((x) => x !== t) : [...look.tags, t] }); }));
+    $app.querySelectorAll(".plan-i").forEach((row) => {
+      const pid = row.dataset.pid, upd = (f) => save({ plan: look.plan.map((it) => (it.partner_id === pid ? f(it) : it)) });
+      row.querySelector("[data-cost]").onchange = (e) => upd((it) => ({ ...it, cost: Math.max(0, +e.target.value || 0) }));
+      row.querySelector("[data-qty]").onchange = (e) => upd((it) => ({ ...it, qty: Math.max(1, +e.target.value || 1) }));
+      row.querySelector("[data-rm]").onclick = () => save({ plan: look.plan.filter((it) => it.partner_id !== pid) });
+    });
+    document.getElementById("lkdel").onclick = async () => { if (!confirm("Delete this look and its shoot plan?")) return; await api(`/looks/${look.id}`, { method: "DELETE" }); go(""); };
+    document.getElementById("lkcopy").onclick = async () => {
+      const items = look.plan.map((it) => ({ ...it, p: byId[it.partner_id] })).filter((it) => it.p);
+      const txt = [`${look.title}${look.concept ? " · " + look.concept : ""}`, ...items.map((it) => `${circ[it.p.circle].label}: ${it.p.name}, ${inr(it.cost)}${it.qty > 1 ? " × " + it.qty : ""}`),
+        `Total: ${inr(items.reduce((s, it) => s + it.cost * it.qty, 0))} (estimates until quotes are confirmed)`].join("\n");
+      try { await navigator.clipboard.writeText(txt); toast("Copied"); } catch { prompt("Copy this:", txt); }
+    };
+  }
+
+  // ----- the map -----
+  try { await loadLeaflet(); } catch (e) { document.getElementById("shootmap").innerHTML = `<p class="muted" style="padding:24px">${esc(e.message)}. The lists below still work.</p>`; return; }
+  const el = document.getElementById("shootmap"); if (!el) return; el.innerHTML = "";
+  const map = L.map(el, { scrollWheelZoom: false }).setView([12.97, 77.59], 11);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(map);
+  const pts = [];
+  shown.filter((p) => p.lat != null).forEach((p) => {
+    const picked = look && look.plan.some((it) => it.partner_id === p.id);
+    const m = L.circleMarker([p.lat, p.lng], { radius: picked ? 9 : 6, color: picked ? "#16130f" : "#fff", weight: picked ? 2.5 : 1.5, fillColor: circ[p.circle].color, fillOpacity: 0.9 }).addTo(map);
+    m.bindTooltip(bubble(p), { direction: "top", offset: [0, -6], className: "bubtip", opacity: 1 });
+    m.on("click", () => addPick(p));
+    pts.push([p.lat, p.lng]);
+  });
+  const inCity = pts.filter(([a, b]) => Math.abs(a - 12.97) < 0.2 && Math.abs(b - 77.59) < 0.2);
+  if (inCity.length) map.fitBounds(inCity, { padding: [20, 20], maxZoom: 13 });
+  const far = pts.length - inCity.length;
+  const note = far ? `${far} more further out (Hesaraghatta, Nandi Hills, Mysuru, Coorg, Hampi): zoom out` : "";
+  if (far) { const n = L.control({ position: "bottomleft" }); n.onAdd = () => Object.assign(document.createElement("div"), { className: "mapnote", textContent: note }); n.addTo(map); }
+}
+
 // ---------- router ----------
 async function route() {
   const [path, qs] = location.hash.replace(/^#/, "").split("?");
@@ -1071,11 +1264,12 @@ async function route() {
   window.scrollTo(0, 0);
   document.getElementById("navadmin").hidden = !state.me.admin;
   document.getElementById("navleads").hidden = !state.me.admin;
+  document.getElementById("navshoots").hidden = !state.me.admin;
   document.getElementById("navlogin").hidden = state.me.admin || !state.me.auth_enabled;
   document.getElementById("navlogout").hidden = !(state.me.admin && state.me.auth_enabled);
-  const section = parts[0] === "methodology" ? "methodology" : parts[0] === "leads" ? "leads" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
+  const section = parts[0] === "methodology" ? "methodology" : parts[0] === "leads" ? "leads" : parts[0] === "shoots" ? "shoots" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
-  const needAdmin = ["audit", "pitch", "admin", "leads"].includes(parts[0]) && !state.me.admin;
+  const needAdmin = ["audit", "pitch", "admin", "leads", "shoots"].includes(parts[0]) && !state.me.admin;
   if (needAdmin) { location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
   if (parts[0] === "audit" && parts[1] === "preview" && parts[2]) return viewAudit(parts[2], true);
   if (parts[0] === "preview" && parts[1]) return viewAudit(parts[1], true);
@@ -1085,6 +1279,7 @@ async function route() {
   if (parts[0] === "share" && parts[1]) return viewPitch(null, { token: parts[1] });
   if (parts[0] === "login") return viewLogin(params);
   if (parts[0] === "leads") return viewLeads(parts[1] ? decodeURIComponent(parts[1]) : "");
+  if (parts[0] === "shoots") return viewShoots(parts[1] ? decodeURIComponent(parts[1]) : "", parts[2] || "");
   if (parts[0] === "admin" && parts[1] === "new") return viewNewBrand(params);
   if (parts[0] === "admin" && parts[1] === "brand" && parts[2]) return viewBrandAdmin(decodeURIComponent(parts[2]));
   if (parts[0] === "admin" && parts[1] === "settings") return viewSettings();
