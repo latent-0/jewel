@@ -513,3 +513,14 @@ body.cs-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .cs-card, .cs-card.top.in, .cs-ov, .look, .look img { animation: none !important; transition: opacity .15s !important; }
 }
+
+/* ---------- proposal ---------- */
+.prop-h { flex-wrap: wrap; gap: 10px; }
+.prop-frame { position: relative; height: calc(100vh - 200px); min-height: 520px; background: #0e0c0a; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px -30px rgba(0,0,0,.6); }
+.prop-frame:fullscreen, .prop-frame.fake-fs { position: fixed; inset: 0; height: 100vh; border-radius: 0; z-index: 4000; }
+.prop-if { width: 100%; height: 100%; border: 0; display: block; background: #0e0c0a; }
+.prop-load { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #f3f0e8; gap: 10px; }
+.prop-load .kicker { color: #c9b27c; }
+.prop-bar { width: min(360px, 70vw); height: 3px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; }
+.prop-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a8741c, #e6c983); transition: width .25s ease; }
+.prop-load .muted { color: rgba(243,240,232,.6); font: 11px var(--mono); }

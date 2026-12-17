@@ -2,7 +2,9 @@
 
 Run:  python -m uvicorn backend.app:app --port 5173
 """
+import hashlib
 import json
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -36,18 +38,51 @@ def startup() -> None:
     jobs.start_scheduler()
 
 
-# ---------------- auth ----------------
-def is_admin(request: Request) -> bool:
+# ---------------- auth: roles ----------------
+# kyu_admin signs in with the admin password from the environment and sees everything. Each client user belongs to one
+# jeweller and sees Search and Methodology; the admin switches on more, per user, from FEATURES. Every gated endpoint
+# checks the feature and the jeweller on the server.
+ADMIN_USER = "kyu_admin"
+FEATURES = {"audit": "Their own audit", "leads": "Wedding leads", "shoots": "Shoot planner and Pinterest looks",
+            "proposal": "Their proposal"}
+SESSION_AGE = 7 * 86400
+
+
+def _hash(pw: str, salt: str | None = None) -> str:
+    salt = salt or secrets.token_hex(16)
+    return f"pbkdf2${salt}${hashlib.pbkdf2_hmac('sha256', pw.encode(), salt.encode(), 200_000).hex()}"
+
+
+def _pw_ok(pw: str, stored: str) -> bool:
+    try:
+        _, salt, _h = stored.split("$")
+    except ValueError:
+        return False
+    return secrets.compare_digest(_hash(pw, salt), stored)
+
+
+def current(request: Request) -> dict | None:
     if not config.ADMIN_PASSWORD:
-        return True  # local dev mode
+        return {"username": ADMIN_USER, "role": "admin"}  # local dev mode
     tok = request.cookies.get("kyu_session")
     if not tok:
-        return False
+        return None
     try:
-        signer.loads(tok, max_age=7 * 86400)
-        return True
+        data = signer.loads(tok, max_age=SESSION_AGE)
     except BadSignature:
-        return False
+        return None
+    u = data.get("u") if isinstance(data, dict) else None  # sessions from before roles carry no user: log in again
+    if u == ADMIN_USER:
+        return {"username": ADMIN_USER, "role": "admin"}
+    row = db.q1("SELECT * FROM users WHERE username=? AND active=1", (u,)) if u else None
+    if not row:
+        return None
+    return {"username": row["username"], "role": "client", "client_id": row["client_id"], "features": json.loads(row["features"] or "[]")}
+
+
+def is_admin(request: Request) -> bool:
+    u = current(request)
+    return bool(u and u["role"] == "admin")
 
 
 def admin(request: Request) -> None:
@@ -55,15 +90,46 @@ def admin(request: Request) -> None:
         raise HTTPException(401, "Login required")
 
 
+def _operator(request: Request) -> bool:
+    return bool(config.CRON_SECRET) and secrets.compare_digest(request.headers.get("authorization", ""), f"Bearer {config.CRON_SECRET}")
+
+
+def admin_or_operator(request: Request) -> None:
+    if not (_operator(request) or is_admin(request)):
+        raise HTTPException(401, "Login required")
+
+
+def allow(request: Request, feature: str, client_id: str | None = None) -> dict:
+    """Admin, or a client user with this feature switched on, for their own jeweller."""
+    u = current(request)
+    if not u:
+        raise HTTPException(401, "Login required")
+    if u["role"] == "admin":
+        return u
+    if feature not in u["features"] or (client_id is not None and client_id != u["client_id"]):
+        raise HTTPException(403, "Not available on this login")
+    return u
+
+
 class Login(BaseModel):
+    username: str = ""
     password: str
 
 
 @app.post("/api/login")
 def login(body: Login, response: Response):
-    if not config.ADMIN_PASSWORD or not secrets.compare_digest(body.password, config.ADMIN_PASSWORD):
-        raise HTTPException(401, "Wrong password")
-    response.set_cookie("kyu_session", signer.dumps("admin"), httponly=True, samesite="lax", secure=config.ON_VERCEL, max_age=7 * 86400)
+    name = body.username.strip().lower()
+    ok = False
+    if name == ADMIN_USER:
+        ok = bool(config.ADMIN_PASSWORD) and secrets.compare_digest(body.password, config.ADMIN_PASSWORD)
+    elif name:
+        row = db.q1("SELECT pw_hash FROM users WHERE username=? AND active=1", (name,))
+        ok = bool(row) and _pw_ok(body.password, row["pw_hash"])
+        if ok:
+            db.x("UPDATE users SET last_login=? WHERE username=?", (db.now(), name))
+    if not ok:
+        raise HTTPException(401, "Wrong username or password")
+    response.set_cookie("kyu_session", signer.dumps({"u": name}), httponly=True, samesite="lax", secure=config.ON_VERCEL, max_age=SESSION_AGE)
     return {"ok": True}
 
 
@@ -75,7 +141,184 @@ def logout(response: Response):
 
 @app.get("/api/me")
 def me(request: Request):
-    return {"admin": is_admin(request), "auth_enabled": bool(config.ADMIN_PASSWORD)}
+    u = current(request)
+    out = {"admin": bool(u and u["role"] == "admin"), "auth_enabled": bool(config.ADMIN_PASSWORD), "user": u and u["username"],
+           "features": list(FEATURES) if u and u["role"] == "admin" else (u or {}).get("features", []), "client_id": None, "client_name": None}
+    if u and u["role"] == "client":
+        b = db.q1("SELECT name FROM brands WHERE id=?", (u["client_id"],))
+        out.update(client_id=u["client_id"], client_name=b["name"] if b else u["client_id"])
+    return out
+
+
+# ---------------- users (admin) ----------------
+class UserIn(BaseModel):
+    username: str | None = None
+    password: str | None = None
+    client_id: str | None = None
+    features: list[str] | None = None
+    active: bool | None = None
+
+
+def _user_out(r: dict) -> dict:
+    b = db.q1("SELECT name FROM brands WHERE id=?", (r["client_id"],))
+    return {"username": r["username"], "client_id": r["client_id"], "client_name": b["name"] if b else r["client_id"],
+            "features": json.loads(r["features"] or "[]"), "active": bool(r["active"]), "created_at": r["created_at"], "last_login": r["last_login"]}
+
+
+@app.get("/api/users", dependencies=[Depends(admin_or_operator)])
+def get_users():
+    return {"users": [_user_out(r) for r in db.q("SELECT * FROM users ORDER BY username")],
+            "features": [{"id": k, "label": v} for k, v in FEATURES.items()],
+            "clients": db.q("SELECT id, name FROM brands WHERE is_client=1 AND is_sample=0 ORDER BY name")}
+
+
+@app.post("/api/users", dependencies=[Depends(admin_or_operator)])
+def post_user(body: UserIn):
+    name = (body.username or "").strip().lower()
+    if not re.fullmatch(r"[a-z0-9_.-]{3,40}", name) or name == ADMIN_USER:
+        raise HTTPException(400, "Username: 3–40 letters, digits, dot, dash or underscore")
+    if db.q1("SELECT 1 FROM users WHERE username=?", (name,)):
+        raise HTTPException(409, "That username is taken")
+    if not body.client_id or not db.q1("SELECT 1 FROM brands WHERE id=? AND is_client=1", (body.client_id,)):
+        raise HTTPException(400, "Pick a client jeweller")
+    pw = body.password or secrets.token_urlsafe(9)
+    if len(pw) < 8:
+        raise HTTPException(400, "Password: at least 8 characters")
+    feats = [f for f in (body.features or []) if f in FEATURES]
+    db.x("INSERT INTO users(username,pw_hash,client_id,features,active,created_at) VALUES(?,?,?,?,1,?)",
+         (name, _hash(pw), body.client_id, json.dumps(feats), db.now()))
+    return {"username": name, "password": pw}
+
+
+@app.put("/api/users/{name}", dependencies=[Depends(admin_or_operator)])
+def put_user(name: str, body: UserIn):
+    if not db.q1("SELECT 1 FROM users WHERE username=?", (name,)):
+        raise HTTPException(404, "No such user")
+    out = {"ok": True}
+    if body.features is not None:
+        db.x("UPDATE users SET features=? WHERE username=?", (json.dumps([f for f in body.features if f in FEATURES]), name))
+    if body.active is not None:
+        db.x("UPDATE users SET active=? WHERE username=?", (int(body.active), name))
+    if body.client_id and db.q1("SELECT 1 FROM brands WHERE id=? AND is_client=1", (body.client_id,)):
+        db.x("UPDATE users SET client_id=? WHERE username=?", (body.client_id, name))
+    if body.password is not None:
+        pw = body.password or secrets.token_urlsafe(9)
+        if len(pw) < 8:
+            raise HTTPException(400, "Password: at least 8 characters")
+        db.x("UPDATE users SET pw_hash=? WHERE username=?", (_hash(pw), name))
+        out["password"] = pw
+    return out
+
+
+@app.delete("/api/users/{name}", dependencies=[Depends(admin)])
+def delete_user(name: str):
+    db.x("DELETE FROM users WHERE username=?", (name,))
+    return {"ok": True}
+
+
+# ---------------- proposals: stored in the database (the repository is public), images served one by one ----------------
+PRESENT = """<style>.kyu-hud{position:fixed;right:18px;bottom:16px;z-index:2147483647;font:12px/1 ui-monospace,Menlo,monospace;
+color:#fff;background:rgba(0,0,0,.5);padding:8px 12px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+html.kyu-present .kyu-hud{opacity:1}html.kyu-present{scroll-behavior:smooth}html.kyu-present ::-webkit-scrollbar{display:none}</style>
+<div class=kyu-hud></div><script>(()=>{const H=document.documentElement,hud=document.querySelector('.kyu-hud');
+const S=()=>[...document.querySelectorAll('.opening,section,footer')].filter(e=>!e.parentElement.closest('section,.opening,footer'));
+const top=e=>e.getBoundingClientRect().top+scrollY;const cur=()=>{const L=S();let i=0;L.forEach((e,k)=>{if(top(e)<=scrollY+innerHeight*.4)i=k});return i};
+const show=()=>{hud.textContent=(cur()+1)+' / '+S().length+'   \u2190 \u2192'};
+const go=d=>{const L=S(),i=cur(),e=L[i];if(d>0&&e&&top(e)+e.offsetHeight>scrollY+innerHeight+40)return scrollBy({top:innerHeight*.85,behavior:'smooth'});
+if(d<0&&e&&top(e)<scrollY-40)return scrollTo({top:Math.max(top(e),scrollY-innerHeight*.85),behavior:'smooth'});
+const n=L[Math.max(0,Math.min(L.length-1,i+d))];n&&scrollTo({top:top(n),behavior:'smooth'})};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.kyu==='present'){H.classList.toggle('kyu-present',!!m.on);show()}if(m.kyu==='go')go(m.d)});
+addEventListener('keydown',e=>{if(!H.classList.contains('kyu-present'))return;const k=e.key;
+if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(1)}else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(-1)}
+else if(k==='Escape')parent.postMessage({kyu:'exit'},location.origin)});addEventListener('scroll',()=>H.classList.contains('kyu-present')&&show(),{passive:true})})()</script>"""
+
+
+class ProposalIn(BaseModel):
+    client_id: str | None = None
+    title: str | None = None
+    html: str | None = None
+
+
+class AssetIn(BaseModel):
+    mime: str
+    data: str  # base64
+
+
+def _proposal(pid: int) -> dict:
+    p = db.q1("SELECT id, client_id, title, assets, created_at, updated_at FROM proposals WHERE id=?", (pid,))
+    if not p:
+        raise HTTPException(404, "Proposal not found")
+    return p
+
+
+@app.get("/api/proposals")
+def list_proposals(request: Request):
+    u = allow(request, "proposal")
+    rows = db.q("SELECT p.id, p.client_id, p.title, p.assets, p.updated_at, b.name AS client_name FROM proposals p LEFT JOIN brands b ON b.id=p.client_id ORDER BY p.updated_at DESC")
+    if u["role"] != "admin":
+        rows = [r for r in rows if r["client_id"] == u["client_id"]]
+    return [{**r, "assets": json.loads(r["assets"] or "[]")} for r in rows]
+
+
+@app.post("/api/proposals", dependencies=[Depends(admin_or_operator)])
+def post_proposal(body: ProposalIn):
+    if not body.client_id or not db.q1("SELECT 1 FROM brands WHERE id=? AND is_client=1", (body.client_id,)):
+        raise HTTPException(400, "Pick a client jeweller")
+    t = db.now()
+    return {"id": db.x("INSERT INTO proposals(client_id,title,html,assets,created_at,updated_at) VALUES(?,?,?,?,?,?)",
+                       (body.client_id, body.title or "Proposal", body.html or "", "[]", t, t))}
+
+
+@app.post("/api/proposals/{pid}/assets", dependencies=[Depends(admin_or_operator)])
+def post_asset(pid: int, body: AssetIn):
+    import base64
+    p = _proposal(pid)
+    raw = base64.b64decode(body.data)
+    h = hashlib.sha256(raw).hexdigest()[:24]
+    if not db.q1("SELECT 1 FROM proposal_assets WHERE proposal_id=? AND hash=?", (pid, h)):
+        db.x("INSERT INTO proposal_assets(proposal_id,hash,mime,data) VALUES(?,?,?,?)", (pid, h, body.mime, body.data))
+        assets = json.loads(p["assets"] or "[]") + [{"hash": h, "mime": body.mime, "size": len(raw)}]
+        db.x("UPDATE proposals SET assets=?, updated_at=? WHERE id=?", (json.dumps(assets), db.now(), pid))
+    return {"hash": h, "url": f"/api/proposals/{pid}/a/{h}"}
+
+
+@app.put("/api/proposals/{pid}", dependencies=[Depends(admin_or_operator)])
+def put_proposal(pid: int, body: ProposalIn):
+    _proposal(pid)
+    if body.html is not None:
+        db.x("UPDATE proposals SET html=?, updated_at=? WHERE id=?", (body.html, db.now(), pid))
+    if body.title:
+        db.x("UPDATE proposals SET title=? WHERE id=?", (body.title, pid))
+    return {"ok": True}
+
+
+@app.delete("/api/proposals/{pid}", dependencies=[Depends(admin)])
+def delete_proposal(pid: int):
+    db.x("DELETE FROM proposal_assets WHERE proposal_id=?", (pid,))
+    db.x("DELETE FROM proposals WHERE id=?", (pid,))
+    return {"ok": True}
+
+
+@app.get("/api/proposals/{pid}/view")
+def view_proposal(pid: int, request: Request):
+    p = _proposal(pid)
+    allow(request, "proposal", p["client_id"])
+    html = db.q1("SELECT html FROM proposals WHERE id=?", (pid,))["html"] or "<p>Empty proposal</p>"
+    html = html.replace("</body>", PRESENT + "</body>") if "</body>" in html else html + PRESENT
+    return Response(html, media_type="text/html; charset=utf-8",
+                    headers={"Cache-Control": "private, no-cache", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "no-referrer"})
+
+
+@app.get("/api/proposals/{pid}/a/{h}")
+def proposal_asset(pid: int, h: str, request: Request):
+    import base64
+    p = _proposal(pid)
+    allow(request, "proposal", p["client_id"])
+    a = db.q1("SELECT mime, data FROM proposal_assets WHERE proposal_id=? AND hash=?", (pid, h))
+    if not a:
+        raise HTTPException(404, "Not found")
+    return Response(base64.b64decode(a["data"]), media_type=a["mime"],   # content-addressed: safe to keep for a year
+                    headers={"Cache-Control": "private, max-age=31536000, immutable", "ETag": f'"{h}"'})
 
 
 # ---------------- payload builders ----------------
@@ -266,8 +509,9 @@ def delete_brand(bid: str):
     return {"ok": True}
 
 
-@app.get("/api/audit/{bid}", dependencies=[Depends(admin)])
-def audit(bid: str):
+@app.get("/api/audit/{bid}")
+def audit(bid: str, request: Request):
+    allow(request, "audit", bid)
     return audit_payload(bid)
 
 
@@ -395,8 +639,10 @@ def cron(request: Request, client: str = "", steps: str = "", force: bool = Fals
             "log": [f'{l["brand"] or "-"} | {l["step"]} | {l["status"]} | {l["detail"][:140]}' for l in log]}
 
 
-@app.get("/api/brands/{bid}/aeo", dependencies=[Depends(admin)])
-def aeo_status(bid: str, fresh: bool = False):
+@app.get("/api/brands/{bid}/aeo")
+def aeo_status(bid: str, request: Request, fresh: bool = False):
+    if allow(request, "audit", bid)["role"] != "admin":
+        fresh = False
     if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
         raise HTTPException(404, "Client jeweller not found")
     return jobs.aeo_estimate(bid, fresh)
@@ -527,8 +773,9 @@ class LeadImport(BaseModel):
     source: str = "Instagram, read by hand"
 
 
-@app.get("/api/brands/{bid}/leads", dependencies=[Depends(admin)])
-def get_leads(bid: str):
+@app.get("/api/brands/{bid}/leads")
+def get_leads(bid: str, request: Request):
+    allow(request, "leads", bid)
     if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
         raise HTTPException(404, "Client jeweller not found")
     d = leads.list_leads(bid)
@@ -536,8 +783,9 @@ def get_leads(bid: str):
     return d
 
 
-@app.put("/api/leads/{lead_id}", dependencies=[Depends(admin)])
-def put_lead(lead_id: int, body: LeadUpdate):
+@app.put("/api/leads/{lead_id}")
+def put_lead(lead_id: int, body: LeadUpdate, request: Request):
+    allow(request, "leads", (db.q1("SELECT client_id FROM leads WHERE id=?", (lead_id,)) or {}).get("client_id", ""))
     if not db.q1("SELECT id FROM leads WHERE id=?", (lead_id,)):
         raise HTTPException(404, "Lead not found")
     try:
@@ -598,8 +846,9 @@ def _client(bid: str) -> None:
         raise HTTPException(404, "Client jeweller not found")
 
 
-@app.get("/api/shoot/partners", dependencies=[Depends(admin)])
-def get_partners():
+@app.get("/api/shoot/partners")
+def get_partners(request: Request):
+    allow(request, "shoots", None)
     return shoots.partners()
 
 
@@ -620,8 +869,9 @@ def put_partner(pid: str, body: PartnerIn):
     return {"ok": True}
 
 
-@app.get("/api/shoot/partners/{pid}/photo", dependencies=[Depends(admin)])
-def partner_photo(pid: str):
+@app.get("/api/shoot/partners/{pid}/photo")
+def partner_photo(pid: str, request: Request):
+    allow(request, "shoots", None)
     try:
         url = shoots.photo_url(pid)
     except Exception:  # noqa: BLE001 - Places refused or timed out: the card shows no photo
@@ -631,14 +881,16 @@ def partner_photo(pid: str):
     return RedirectResponse(url, headers={"Cache-Control": "private, max-age=86400"})
 
 
-@app.get("/api/brands/{bid}/looks", dependencies=[Depends(admin)])
-def get_looks(bid: str):
+@app.get("/api/brands/{bid}/looks")
+def get_looks(bid: str, request: Request):
+    allow(request, "shoots", bid)
     _client(bid)
     return shoots.looks(bid)
 
 
-@app.post("/api/brands/{bid}/looks", dependencies=[Depends(admin)])
-def post_look(bid: str, body: LookIn):
+@app.post("/api/brands/{bid}/looks")
+def post_look(bid: str, body: LookIn, request: Request):
+    allow(request, "shoots", bid)
     _client(bid)
     try:
         return {"id": shoots.add_look(bid, body.model_dump())}
@@ -646,15 +898,17 @@ def post_look(bid: str, body: LookIn):
         raise HTTPException(400, str(e))
 
 
-@app.put("/api/brands/{bid}/concepts", dependencies=[Depends(admin)])
-def put_concepts(bid: str, body: list[ConceptIn]):
+@app.put("/api/brands/{bid}/concepts")
+def put_concepts(bid: str, body: list[ConceptIn], request: Request):
+    allow(request, "shoots", bid)
     _client(bid)
     db.set_setting(f"concepts_{bid}", [c.model_dump() for c in body if c.name.strip()])
     return {"ok": True}
 
 
-@app.put("/api/looks/{look_id}", dependencies=[Depends(admin)])
-def put_look(look_id: int, body: LookIn):
+@app.put("/api/looks/{look_id}")
+def put_look(look_id: int, body: LookIn, request: Request):
+    allow(request, "shoots", (db.q1("SELECT client_id FROM looks WHERE id=?", (look_id,)) or {}).get("client_id", ""))
     try:
         shoots.update_look(look_id, body.model_dump(exclude_unset=True))
     except KeyError:
@@ -664,14 +918,16 @@ def put_look(look_id: int, body: LookIn):
     return {"ok": True}
 
 
-@app.delete("/api/looks/{look_id}", dependencies=[Depends(admin)])
-def delete_look(look_id: int):
+@app.delete("/api/looks/{look_id}")
+def delete_look(look_id: int, request: Request):
+    allow(request, "shoots", (db.q1("SELECT client_id FROM looks WHERE id=?", (look_id,)) or {}).get("client_id", ""))
     db.x("DELETE FROM looks WHERE id=?", (look_id,))
     return {"ok": True}
 
 
-@app.get("/api/looks/{look_id}/image", dependencies=[Depends(admin)])
-def look_image(look_id: int):
+@app.get("/api/looks/{look_id}/image")
+def look_image(look_id: int, request: Request):
+    allow(request, "shoots", (db.q1("SELECT client_id FROM looks WHERE id=?", (look_id,)) or {}).get("client_id", ""))
     import base64
     img = shoots.image_of(look_id)
     if not img:

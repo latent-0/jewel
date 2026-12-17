@@ -86,6 +86,17 @@ CREATE TABLE IF NOT EXISTS looks (
   id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, title TEXT, concept TEXT DEFAULT '', image TEXT, source_url TEXT,
   tags TEXT DEFAULT '[]', notes TEXT DEFAULT '', plan TEXT DEFAULT '[]', days INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS users (
+  username TEXT PRIMARY KEY, pw_hash TEXT NOT NULL, client_id TEXT, features TEXT DEFAULT '[]', active INTEGER DEFAULT 1,
+  created_at TEXT, last_login TEXT
+);
+CREATE TABLE IF NOT EXISTS proposals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, title TEXT, html TEXT DEFAULT '', assets TEXT DEFAULT '[]',
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS proposal_assets (
+  proposal_id INTEGER NOT NULL, hash TEXT NOT NULL, mime TEXT, data TEXT, PRIMARY KEY (proposal_id, hash)
+);
 """
 
 
@@ -168,7 +179,7 @@ def x(sql: str, args=()) -> int:
     return _run(lambda c: c.execute(sql, _args(args)).lastrowid)
 
 
-_ID_TABLES = ("stores", "metric_snapshots", "aeo_prompts", "aeo_results", "season_events", "footfall", "runs", "looks")
+_ID_TABLES = ("stores", "metric_snapshots", "aeo_prompts", "aeo_results", "season_events", "footfall", "runs", "looks", "proposals")
 
 
 def _has_id(sql: str) -> bool:

@@ -17,6 +17,7 @@ const fmtDate = (d) => d.toLocaleDateString("en-IN", { day: "numeric", month: "s
 const fmtTime = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
 const daysBetween = (a, b) => Math.round((b - a) / 86400000);
 const loading = (msg = "Loading…") => ($app.innerHTML = `<div class="loading">${esc(msg)}</div>`);
+const can = (f) => !!(state.me && (state.me.admin || (state.me.features || []).includes(f)));
 function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2800); }
 
 // ---------- picture cards: a rounded 3D card for any picture, swipeable like a deck (drag, arrows, keys) ----------
@@ -465,8 +466,12 @@ async function viewHome() {
   </section>`;
   const right = document.getElementById("homer");
   const coversHTML = `<p class="kicker">What an assay covers</p><ol class="covers">${COVERS.map(([t, d], i) => `<li><span class="n">${two(i + 1)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("")}</ol>`;
-  if (!state.me.admin) {
-    right.innerHTML = coversHTML + `<a class="btn" href="#/login">Log in to search the index</a>`;
+  if (!state.me.admin && state.me.user) {
+    const links = [can("audit") && [`#/audit/${encodeURIComponent(state.me.client_id)}`, "Your audit"], can("leads") && ["#/leads", "Wedding leads"],
+      can("shoots") && ["#/shoots", "Shoot planner"], can("proposal") && ["#/proposal", "Your proposal"]].filter(Boolean);
+    right.innerHTML = coversHTML + `<p class="kicker" style="margin-top:18px">${esc(state.me.client_name || "")}</p>${links.map(([h, t]) => `<a class="btn" style="margin:0 8px 8px 0" href="${h}">${t}</a>`).join("")}`;
+  } else if (!state.me.admin) {
+    right.innerHTML = coversHTML + `<a class="btn" href="#/login">Log in</a>`;
   } else {
     right.innerHTML = `<p class="kicker">In the index</p><div class="idx">Loading…</div>`;
     api("/brands?clients_only=true").then((list) => {
@@ -867,11 +872,11 @@ async function viewPitch(id, opts = {}) {
 
 // ---------- admin ----------
 async function viewLogin(params) {
-  $app.innerHTML = `<div class="loginwrap"><p class="kicker">KYU staff</p><h1>Log in</h1>
-    <form id="lf"><label class="field">Password<input type="password" id="pw" autocomplete="current-password" autofocus/></label><button class="btn primary">Log in</button><p class="err" id="lerr"></p></form></div>`;
+  $app.innerHTML = `<div class="loginwrap"><p class="kicker">KYU Audit</p><h1>Log in</h1>
+    <form id="lf"><label class="field">Username<input id="un" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus/></label><label class="field">Password<input type="password" id="pw" autocomplete="current-password"/></label><button class="btn primary">Log in</button><p class="err" id="lerr"></p></form></div>`;
   document.getElementById("lf").onsubmit = async (e) => {
     e.preventDefault();
-    try { await api("/login", { method: "POST", body: { password: document.getElementById("pw").value } }); state.me = await api("/me"); location.hash = params.get("next") || "#/"; }
+    try { await api("/login", { method: "POST", body: { username: document.getElementById("un").value, password: document.getElementById("pw").value } }); state.me = await api("/me"); location.hash = params.get("next") || "#/"; route(); }
     catch (err) { document.getElementById("lerr").textContent = err.message; }
   };
 }
@@ -883,7 +888,7 @@ async function viewAdmin() {
   try { [st, list] = await Promise.all([api("/status"), api("/brands")]); } catch (e) { return errorView(e); }
   const conn = Object.entries(st.connectors);
   $app.innerHTML = `
-    <div class="page-h"><div><p class="kicker">Admin</p><h1>The index</h1></div><span class="spacer"></span><a class="btn quiet" href="#/admin/settings">Settings</a><a class="btn primary" href="#/admin/new">Add jeweller</a></div>
+    <div class="page-h"><div><p class="kicker">Admin</p><h1>The index</h1></div><span class="spacer"></span><a class="btn quiet" href="#/admin/users">Users and access</a><a class="btn quiet" href="#/proposal">Proposals</a><a class="btn quiet" href="#/admin/settings">Settings</a><a class="btn primary" href="#/admin/new">Add jeweller</a></div>
     <div class="grid-admin">
       <section class="panel"><h2>Jewellers <small>${list.length} in the index</small></h2>
         <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Type</th><th>Locality</th><th>Rivals</th><th>Last refresh</th><th></th></tr></thead><tbody>
@@ -1086,7 +1091,7 @@ function viewMethodology() {
 async function viewLeads(clientId) {
   loading();
   let clients;
-  try { clients = await api("/brands?clients_only=true"); } catch (e) { return errorView(e); }
+  try { clients = state.me.admin ? await api("/brands?clients_only=true") : [{ id: state.me.client_id, name: state.me.client_name }]; } catch (e) { return errorView(e); }
   clients = clients.filter((c) => !c.is_sample);
   const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
   if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
@@ -1173,7 +1178,7 @@ const SHOOT_TAGS = ["outdoor", "studio", "podcast", "bridal", "festive", "everyd
 async function viewShoots(clientId, lookParam) {
   loading();
   let clients, P, Lk;
-  try { clients = (await api("/brands?clients_only=true")).filter((c) => !c.is_sample); } catch (e) { return errorView(e); }
+  try { clients = (state.me.admin ? await api("/brands?clients_only=true") : [{ id: state.me.client_id, name: state.me.client_name }]).filter((c) => !c.is_sample); } catch (e) { return errorView(e); }
   const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
   if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
   try { [P, Lk] = await Promise.all([api("/shoot/partners"), api(`/brands/${encodeURIComponent(cid)}/looks`)]); } catch (e) { return errorView(e); }
@@ -1229,7 +1234,7 @@ async function viewShoots(clientId, lookParam) {
         <button class="btn sm" data-add>${look && look.plan.some((it) => it.partner_id === p.id) ? "Added" : "Add"}</button></div>`).join("");
   $app.innerHTML = `
     <div class="page-h"><div><p class="kicker">Admin · private, never in shared audits</p><h1>Shoot planner</h1></div><span class="spacer"></span>
-      <select id="shootclient" class="btn quiet">${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+      <select id="shootclient" class="btn quiet" ${clients.length < 2 ? "hidden" : ""}>${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
     <div class="note"><p><b>For ${esc(client.name)}.</b> Pick a look, then choose the place, the people and the influencer from the map. Each pick locks its cost, so the client sees the shoot's price as it is built: they choose, we execute.
       Places come from Google; Instagram-only people show their handle and followers as checked on 16 Dec 2026. Costs are planning estimates until the team types in a quote.</p></div>
     <section class="panel"><h2>Looks <small>${Lk.looks.length} for ${esc(client.name)}</small></h2>
@@ -1354,21 +1359,127 @@ async function viewShoots(clientId, lookParam) {
   if (far) { const n = L.control({ position: "bottomleft" }); n.onAdd = () => Object.assign(document.createElement("div"), { className: "mapnote", textContent: note }); n.addTo(map); }
 }
 
+
+// ---------- users and access (admin): one login per client, features switched on per login ----------
+async function viewUsers() {
+  loading();
+  let d; try { d = await api("/users"); } catch (e) { return errorView(e); }
+  const F = d.features;
+  $app.innerHTML = `<div class="page-h"><div><p class="kicker">Admin</p><h1>Users and access</h1></div><span class="spacer"></span><a class="btn quiet" href="#/admin">← Index</a></div>
+    <div class="note"><p><b>kyu_admin</b> signs in with the admin password and sees everything. Each client login sees Search and Methodology, plus whatever you switch on below, only ever for its own jeweller.</p></div>
+    <section class="panel"><h2>Client logins <small>${d.users.length}</small></h2>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>Username</th><th>Jeweller</th>${F.map((f) => `<th title="${esc(f.label)}">${esc(f.label)}</th>`).join("")}<th>Last login</th><th></th></tr></thead><tbody>
+    ${d.users.map((u) => `<tr data-u="${esc(u.username)}" class="${u.active ? "" : "muted"}"><td><b>${esc(u.username)}</b>${u.active ? "" : " (off)"}</td><td>${esc(u.client_name || "")}</td>
+      ${F.map((f) => `<td><input type="checkbox" data-f="${f.id}" ${u.features.includes(f.id) ? "checked" : ""} aria-label="${esc(f.label)} for ${esc(u.username)}"></td>`).join("")}
+      <td class="muted">${u.last_login ? esc(u.last_login.slice(0, 16).replace("T", " ")) : "never"}</td>
+      <td style="white-space:nowrap"><button class="btn sm quiet" data-pw>New password</button><button class="btn sm quiet" data-on>${u.active ? "Turn off" : "Turn on"}</button></td></tr>`).join("") || `<tr><td colspan="${F.length + 4}" class="muted">No client logins yet</td></tr>`}
+    </tbody></table></div></section>
+    <section class="panel"><h2>Add a login</h2><form id="uf" class="row" style="gap:10px;flex-wrap:wrap;align-items:end">
+      <label class="field">Username<input id="nu" required pattern="[a-z0-9_.\-]{3,40}" placeholder="e.g. pkb_jewellers" autocapitalize="none"></label>
+      <label class="field">Jeweller<select id="nc">${d.clients.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></label>
+      <label class="field">Password<input id="np" placeholder="blank = generate one"></label>
+      <div>${F.map((f) => `<label style="margin-right:12px"><input type="checkbox" name="nf" value="${f.id}"> ${esc(f.label)}</label>`).join("")}</div>
+      <button class="btn primary">Create</button></form><p id="newpw" class="note" hidden></p></section>`;
+  const showPw = (u, pw) => { const n = document.getElementById("newpw"); n.hidden = false; n.innerHTML = `Password for <b>${esc(u)}</b>: <code>${esc(pw)}</code> · shown once, copy it now.`; };
+  $app.querySelectorAll("tr[data-u]").forEach((tr) => {
+    const u = tr.dataset.u;
+    tr.querySelectorAll("[data-f]").forEach((cb) => (cb.onchange = async () => {
+      const feats = [...tr.querySelectorAll("[data-f]:checked")].map((x) => x.dataset.f);
+      try { await api(`/users/${encodeURIComponent(u)}`, { method: "PUT", body: { features: feats } }); toast(`${u}: saved`); } catch (e) { toast(e.message); cb.checked = !cb.checked; }
+    }));
+    tr.querySelector("[data-pw]").onclick = async () => { if (!confirm(`Make a new password for ${u}? The old one stops working.`)) return; const r = await api(`/users/${encodeURIComponent(u)}`, { method: "PUT", body: { password: "" } }); showPw(u, r.password); };
+    tr.querySelector("[data-on]").onclick = async () => { await api(`/users/${encodeURIComponent(u)}`, { method: "PUT", body: { active: tr.classList.contains("muted") } }); viewUsers(); };
+  });
+  document.getElementById("uf").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const r = await api("/users", { method: "POST", body: { username: document.getElementById("nu").value, client_id: document.getElementById("nc").value,
+        password: document.getElementById("np").value || null, features: [...document.querySelectorAll("[name=nf]:checked")].map((x) => x.value) } });
+      await viewUsers(); showPw(r.username, r.password);
+    } catch (err) { toast(err.message); }
+  };
+}
+
+// ---------- proposals: every image is fetched (and decoded) before the deck shows, then served from cache ----------
+async function viewProposal(pid) {
+  loading();
+  let list; try { list = await api("/proposals"); } catch (e) { return errorView(e); }
+  if (!list.length) { $app.innerHTML = `<div class="page-h"><div><p class="kicker">Proposal</p><h1>No proposal yet</h1></div></div><p class="hint">${state.me.admin ? "Upload one with the operator script, then it shows here." : "Your KYU team will share it here."}</p>`; return; }
+  const p = list.find((x) => String(x.id) === String(pid)) || list[0];
+  const url = (h) => `/api/proposals/${p.id}/a/${h}`;
+  const total = p.assets.reduce((a, x) => a + x.size, 0);
+  $app.innerHTML = `<div class="page-h prop-h"><div><p class="kicker">Proposal${state.me.admin && p.client_name ? " · " + esc(p.client_name) : ""}</p><h1>${esc(p.title || "Proposal")}</h1></div><span class="spacer"></span>
+      ${list.length > 1 ? `<select id="propsel" class="btn quiet">${list.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(x.title)}${state.me.admin ? " · " + esc(x.client_name || "") : ""}</option>`).join("")}</select>` : ""}
+      <a class="btn quiet" href="/api/proposals/${p.id}/view" target="_blank" rel="noopener">Open in a new tab ↗</a><button class="btn primary" id="present" disabled>▶ Present</button></div>
+    <div class="prop-frame" id="pf"><div class="prop-load" id="pl"><p class="kicker">Preparing the proposal</p><div class="prop-bar"><span id="pb"></span></div><p class="muted" id="pt">0 of ${p.assets.length} images</p></div></div>
+    <p class="hint">Present goes full screen: → or Space for the next section, ← to go back, Esc to leave.</p>`;
+  const sel = document.getElementById("propsel"); if (sel) sel.onchange = () => (location.hash = `#/proposal/${sel.value}`);
+  let done = 0, bytes = 0;
+  const tick = (a) => { done++; bytes += a.size; document.getElementById("pb").style.width = `${Math.round((bytes / Math.max(1, total)) * 100)}%`; document.getElementById("pt").textContent = `${done} of ${p.assets.length} images · ${(bytes / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`; };
+  // Preload in parallel; images are decoded so the first scroll never waits. Fonts and others are just fetched into the cache.
+  await Promise.all(p.assets.map(async (a) => {
+    try {
+      if (/^image\//.test(a.mime)) { const im = new Image(); im.src = url(a.hash); await im.decode().catch(() => {}); }
+      else await fetch(url(a.hash), { credentials: "same-origin" });
+    } finally { tick(a); }
+  }));
+  if (!document.getElementById("pf")) return;   // the user moved on while loading
+  const pf = document.getElementById("pf");
+  const fr = document.createElement("iframe");
+  fr.src = `/api/proposals/${p.id}/view`; fr.title = p.title || "Proposal"; fr.className = "prop-if";
+  fr.onload = () => { document.getElementById("pl")?.remove(); document.getElementById("present").disabled = false; };
+  pf.appendChild(fr);
+  const send = (m) => fr.contentWindow && fr.contentWindow.postMessage(m, location.origin);
+  let presenting = false;
+  const stop = () => { if (!presenting) return; presenting = false; send({ kyu: "present", on: false }); pf.classList.remove("fake-fs"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  document.getElementById("present").onclick = async () => {
+    presenting = true;
+    try { await pf.requestFullscreen({ navigationUI: "hide" }); } catch { /* not allowed here: fill the window instead */ }
+    setTimeout(() => { if (presenting && !document.fullscreenElement) pf.classList.add("fake-fs"); send({ kyu: "present", on: true }); fr.focus(); }, 150);
+  };
+  const onFs = () => {
+    if (!document.getElementById("pf")) return cleanup();
+    if (document.fullscreenElement) { pf.dataset.fsAt = Date.now(); return; }
+    if (!presenting || pf.classList.contains("fake-fs")) return;
+    if (Date.now() - (+pf.dataset.fsAt || 0) < 1000) pf.classList.add("fake-fs");   // the browser dropped fullscreen at once: fill the window
+    else stop();
+  };
+  const onKey = (e) => {   // keys pressed while focus is outside the deck still drive it
+    if (!document.getElementById("pf")) return cleanup();
+    if (!presenting) return;
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); send({ kyu: "go", d: 1 }); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); send({ kyu: "go", d: -1 }); }
+    else if (e.key === "Escape") stop();
+  };
+  const onMsg = (e) => { if (e.origin === location.origin && e.data && e.data.kyu === "exit") stop(); };
+  const cleanup = () => { document.removeEventListener("fullscreenchange", onFs); document.removeEventListener("keydown", onKey); window.removeEventListener("message", onMsg); };
+  document.addEventListener("fullscreenchange", onFs); document.addEventListener("keydown", onKey); window.addEventListener("message", onMsg);
+}
+
 // ---------- router ----------
 async function route() {
   const [path, qs] = location.hash.replace(/^#/, "").split("?");
   const params = new URLSearchParams(qs || "");
   const parts = (path || "/").split("/").filter(Boolean);
   window.scrollTo(0, 0);
+  const mine = !state.me.admin && state.me.client_id;
   document.getElementById("navadmin").hidden = !state.me.admin;
-  document.getElementById("navleads").hidden = !state.me.admin;
-  document.getElementById("navshoots").hidden = !state.me.admin;
-  document.getElementById("navlogin").hidden = state.me.admin || !state.me.auth_enabled;
-  document.getElementById("navlogout").hidden = !(state.me.admin && state.me.auth_enabled);
-  const section = parts[0] === "methodology" ? "methodology" : parts[0] === "leads" ? "leads" : parts[0] === "shoots" ? "shoots" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
+  document.getElementById("navleads").hidden = !can("leads");
+  document.getElementById("navshoots").hidden = !can("shoots");
+  document.getElementById("navproposal").hidden = !can("proposal");
+  const na = document.getElementById("navaudit"); na.hidden = !(mine && can("audit")); if (mine) na.href = `#/audit/${encodeURIComponent(state.me.client_id)}`;
+  document.getElementById("navlogin").hidden = !!state.me.user || !state.me.auth_enabled;
+  document.getElementById("navlogout").hidden = !(state.me.user && state.me.auth_enabled);
+  const section = ["methodology", "leads", "shoots", "proposal"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
-  const needAdmin = ["audit", "pitch", "admin", "leads", "shoots"].includes(parts[0]) && !state.me.admin;
-  if (needAdmin) { location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
+  const own = (id) => state.me.admin || decodeURIComponent(id || "") === state.me.client_id;
+  const preview = parts[1] === "preview";
+  const ok = parts[0] === "admin" ? state.me.admin
+    : ["audit", "pitch"].includes(parts[0]) && !preview ? can("audit") && own(parts[1])
+    : ["leads", "shoots", "proposal"].includes(parts[0]) ? can(parts[0]) : true;
+  if (!ok) { if (state.me.user) { toast("Not available on this login"); location.hash = "#/"; } else location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
+  if (parts[0] === "proposal") return viewProposal(parts[1] || "");
+  if (parts[0] === "admin" && parts[1] === "users") return viewUsers();
   if (parts[0] === "audit" && parts[1] === "preview" && parts[2]) return viewAudit(parts[2], true);
   if (parts[0] === "preview" && parts[1]) return viewAudit(parts[1], true);
   if (parts[0] === "pitch-preview" && parts[1]) return viewPitch(parts[1], { preview: true });
@@ -1388,7 +1499,8 @@ async function route() {
 
 (async () => {
   state.me = await api("/me").catch(() => ({ admin: false, auth_enabled: true }));
-  document.getElementById("navlogout").onclick = async (e) => { e.preventDefault(); await api("/logout", { method: "POST" }); state.me = await api("/me"); location.hash = "#/"; route(); };
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  document.getElementById("navlogout").onclick = async (e) => { e.preventDefault(); await api("/logout", { method: "POST" }); if (window.caches) caches.delete("kyu-proposals").catch(() => {}); state.me = await api("/me"); location.hash = "#/"; route(); };
   window.addEventListener("hashchange", route);
   route();
 })();
