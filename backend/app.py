@@ -219,14 +219,21 @@ def delete_user(name: str):
 # ---------------- proposals: stored in the database (the repository is public), images served one by one ----------------
 PRESENT = """<style>.kyu-hud{position:fixed;right:18px;bottom:16px;z-index:2147483647;font:12px/1 ui-monospace,Menlo,monospace;
 color:#fff;background:rgba(0,0,0,.5);padding:8px 12px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
-html.kyu-present .kyu-hud{opacity:1}html.kyu-present{scroll-behavior:smooth}html.kyu-present ::-webkit-scrollbar{display:none}</style>
-<div class=kyu-hud></div><script>(()=>{const H=document.documentElement,hud=document.querySelector('.kyu-hud');
+html.kyu-present .kyu-hud{opacity:1}html.kyu-present{scroll-behavior:smooth}html.kyu-present ::-webkit-scrollbar{display:none}
+.kyu-veil{position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#3a1018,#120807)}
+.kyu-bar{position:fixed;left:0;top:0;height:3px;width:0;z-index:2147483647;background:linear-gradient(90deg,#b98a4e,#f1d2a3);transition:width .7s cubic-bezier(.2,.7,.2,1);opacity:0}
+html.kyu-present .kyu-bar{opacity:1}</style>
+<div class=kyu-hud></div><div class=kyu-veil></div><div class=kyu-bar></div><script>(()=>{const H=document.documentElement,hud=document.querySelector('.kyu-hud'),veil=document.querySelector('.kyu-veil'),bar=document.querySelector('.kyu-bar'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let busy=false;
 const S=()=>[...document.querySelectorAll('.opening,section,footer')].filter(e=>!e.parentElement.closest('section,.opening,footer'));
 const top=e=>e.getBoundingClientRect().top+scrollY;const cur=()=>{const L=S();let i=0;L.forEach((e,k)=>{if(top(e)<=scrollY+innerHeight*.4)i=k});return i};
-const show=()=>{hud.textContent=(cur()+1)+' / '+S().length+'   \u2190 \u2192'};
+const show=()=>{const L=S().length,i=cur();hud.textContent=(i+1)+' / '+L+'   \u2190 \u2192';bar.style.width=((i+1)/L*100)+'%'};
+const slide=(n,d)=>{if(calm){scrollTo({top:top(n),behavior:'instant'});return}if(busy)return;busy=true;
+veil.animate([{opacity:0},{opacity:.92}],{duration:260,easing:'ease-in',fill:'forwards'}).finished.then(()=>{scrollTo({top:top(n),behavior:'instant'});n.classList.add('kin');show();
+veil.animate([{opacity:.92},{opacity:0}],{duration:620,easing:'ease-out',fill:'forwards'});
+n.animate([{opacity:.2,transform:'translateY('+(d>0?48:-48)+'px) scale(.985)',filter:'blur(5px)'},{opacity:1,transform:'none',filter:'none'}],{duration:900,easing:'cubic-bezier(.2,.7,.2,1)'}).finished.then(()=>busy=false,()=>busy=false)})};
 const go=d=>{const L=S(),i=cur(),e=L[i];if(d>0&&e&&top(e)+e.offsetHeight>scrollY+innerHeight+40)return scrollBy({top:innerHeight*.85,behavior:'smooth'});
 if(d<0&&e&&top(e)<scrollY-40)return scrollTo({top:Math.max(top(e),scrollY-innerHeight*.85),behavior:'smooth'});
-const n=L[Math.max(0,Math.min(L.length-1,i+d))];n&&scrollTo({top:top(n),behavior:'smooth'})};
+const j=Math.max(0,Math.min(L.length-1,i+d));if(j!==i)slide(L[j],d)};
 addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.kyu==='present'){H.classList.toggle('kyu-present',!!m.on);show()}if(m.kyu==='go')go(m.d)});
 addEventListener('keydown',e=>{if(!H.classList.contains('kyu-present'))return;const k=e.key;
 if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(1)}else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(-1)}
