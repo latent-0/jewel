@@ -308,6 +308,8 @@ def init() -> None:
         leads.seed_vendors()
         _seed_laxmi()
         shoots.seed()
+        _seed_new_clients()
+        _seed_instagram_manual("instagram_clients_2026-12-17.json", "ig_manual_clients_v1")
         if q1("SELECT id FROM brands WHERE id='dhanalakshmi-swarna-mahal'"):
             _seed_instagram_manual("instagram_dsm_2026-12-09.json", "ig_manual_dsm_v1")
             _seed_instagram_manual("instagram_dsm_benchmark_2026-12-09.json", "ig_manual_dsm_benchmark_v1")
@@ -657,6 +659,80 @@ def _seed_laxmi() -> None:
         x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
              ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1""", (client, bid, dist, "manual"))
     set_setting("laxmi_v1", t)
+
+
+# Three more clients asked for by the team on 17 Dec 2026, each with a local set picked the way area_pick does it: jewellers
+# from the client's own PIN code plus a few from neighbouring PIN codes, most-reviewed first, from Google Places nearby search.
+# Shops that only buy gold, fashion-jewellery chains and non-jewellers were left out. SK Jewellers is the Yeshwanthpur shop:
+# the phone number in @skjewellers1992's captions is the one on skjewellers.store, which the Google profile links to.
+# (id, name, instagram, website, address, lat, lng, clients, tier, Google place id)
+NEW_CLIENTS = {"laxmi": ("laxmi-diamonds-malleshwaram", "Malleshwaram"), "sk": ("sk-jewellers-yeshwanthpur", "Yeshwanthpur"),
+               "madanji": ("madanji-meghraj-mg-road", "MG Road")}
+NEW_CLIENT_ROWS = [
+    ('laxmi-diamonds-malleshwaram', 'Laxmi Diamonds', '@laxmidiamondsbangalore', 'http://laxmidiamonds.com/', '1st , 2nd , 5th Floor, Lakshmi Arcade, No 97, 5th Cross Rd, Sangeetha Apts, Malleshwaram, Bengaluru, Karnataka 560003', 12.997037, 77.572705, None, None, 'ChIJnZNDk-kXrjsRVQM0-xcIN2Q'),
+    ('sk-jewellers-yeshwanthpur', 'S.K. Jewellers', '@skjewellers1992', 'http://skjewellers.store/', '1225, B Narayanaswamappa Rd, H Gurumurthy ReddyColony, L N Colony, Yeswanthpur, Bengaluru, Karnataka 560022', 13.023852, 77.557035, None, None, 'ChIJNXMJb2M9rjsRSVVrXzq3BMg'),
+    ('madanji-meghraj-mg-road', 'Madanji Meghraj Jewellers', '@madanjimeghraj', 'https://www.madanjimeghraj.com/', 'Shop No. 109, 1st Floor, BARTON CENTRE, 84, Mahatma Gandhi Rd, Haridevpur, Shanthala Nagar, Ashok Nagar, Bengaluru, Karnataka 560001', 12.975573, 77.605224, None, None, 'ChIJgVb7RpQXrjsRvjJgA-S6BNQ'),
+    ('grt-jewellers-malleswaram', 'GRT Jewellers (Malleswaram)', '@grtjewellers', 'http://www.grtjewels.com/', 'Old No: 1794, New No: 530, 2nd Main, Sampige Rd, near Sampige Theatre Complex, Malleshwaram, Bengaluru, Karnataka 560003', 12.993757, 77.57155, 'laxmi', 'same-pin', 'ChIJTWFuZiMWrjsRdDUNXVOejGU'),
+    ('c-krishniah-chetty-malleshwaram', 'C. Krishniah Chetty (Malleshwaram)', '@ckcsons', 'https://www.ckcjewellers.com/', '25, The Touchstone West, 9th Cross, Margosa Rd, Malleshwaram, Bengaluru, Karnataka 560003', 13.000364, 77.569266, 'laxmi', 'same-pin', 'ChIJ5TQnYS8WrjsRWpZDMFOcWwg'),
+    ('tanishq-malleswaram', 'Tanishq (Malleswaram)', '@tanishqjewellery', 'https://stores.tanishq.co.in/store-locator/jewellery-stores/Karnataka/Bangalore/Bangalore-Malleswaram-MLS', '11, Sampige Road, Between 1st and, 2nd Cross Rd, Malleshwaram, Bengaluru, Karnataka 560003', 12.994357, 77.571366, 'laxmi', 'same-pin', 'ChIJV1Uxuy8WrjsRPO0s85VYiqQ'),
+    ('kohira-diamonds-malleshwaram', 'Kohira Diamonds (Malleshwaram)', '@kohiradiamonds', 'https://www.kohira.com/store-details/kohira-malleshwaram-bengaluru', '25/2 1st Cross, Sampige Rd, beside Hydrabad Biryani, Malleshwaram, Bengaluru, Karnataka 560003', 12.994121, 77.571437, 'laxmi', 'same-pin', 'ChIJzeDLHa8XrjsRBPtQh7cCN_U'),
+    ('davanam-jewellers-malleshwaram', 'Davanam Jewellers', None, 'http://www.davanam.com/', '10,8th Cross Road, W Park Rd, Malleshwaram, Bengaluru, Karnataka 560003', 12.999313, 77.570194, 'laxmi', 'same-pin', 'ChIJzdp-jyUWrjsRYp6YV57l-Eg'),
+    ('malabar-gold-and-diamonds-malleshwaram-bangalore', 'Malabar Gold and Diamonds (Malleshwaram)', '@malabargoldanddiamonds', 'https://www.malabargoldanddiamonds.com/', 'Ground & First Floor, Theater, opp. Sampige Road, near Mantri mall, Jai Bheema Nagar, Sampangiram Nagar, Malleshwaram, Bengaluru, Karnataka 560020', 12.993209, 77.571599, 'laxmi', 'nearby-pin', 'ChIJVebsyCEXrjsRp468TZERT4o'),
+    ('bhima-jewellers-rajajinagar', 'Bhima Jewellers (Rajajinagar)', '@bhimagold.official', 'https://www.bhimagold.com/', '54, Chord Rd, next to Metro Station, 1st Block, 2nd Stage, Rajajinagar, Bengaluru, Karnataka 560010', 13.000941, 77.549929, 'laxmi,sk', 'nearby-pin', 'ChIJjxO1z5o9rjsR2ZMb70BkKtA'),
+    ('mahaveer-jewellers-yeshwanthpur', 'Mahaveer Jewellers (Yeshwanthpur)', None, None, '512/1, opp. Railway Station, near Corporation Hospital, A.T.Street, Dr.Ambedkar Nagar, Yeswanthpur, Bengaluru, Karnataka 560022', 13.021754, 77.553566, 'sk', 'same-pin', 'ChIJyRFDL3s9rjsRBurm2uXLkDY'),
+    ('om-jewellers-yeshwanthpur', 'Om Jewellers (Yeshwanthpur)', None, None, '4/11, 1st Main Rd, H Gurumurthy ReddyColony, Gokula 1st Stage, Kamla Nehru. Extension, Yeswanthpur, Bengaluru, Karnataka 560022', 13.022977, 77.556891, 'sk', 'same-pin', 'ChIJu-g5vXY9rjsRcWj0LOVzt2s'),
+    ('sjy-suman-jewellers-yeshwanthpur', 'SJY (Suman Jewellers Yeshwanthpur)', None, None, '1st Main Rd, opposite Bombay dyeing Bus stop, H Gurumurthy ReddyColony, Gokula 1st Stage, Yeswanthpur, Bengaluru, Karnataka 560022', 13.025599, 77.557582, 'sk', 'same-pin', 'ChIJORtxUQA9rjsRIiZtdgDcwvQ'),
+    ('shree-ganesh-gold-khajana-yeshwanthpur', 'Shree Ganesh Gold Khajana', None, None, 'Yeshwanthpur Main Rd, Kamla Nehru. Extension, Yeswanthpur, Bengaluru, Karnataka 560022', 13.022121, 77.556588, 'sk', 'same-pin', 'ChIJ8TN6s7w9rjsRGejR42_tzcM'),
+    ('the-best-jewellery-yeshwanthpur', 'The Best Jewellery', None, 'http://www.thebestjewellery.in/', '40/2, B Narayanaswamappa Rd, opposite Royalmart, Gokula 1st Stage, Nanjappa Reddy Colony, Yeswanthpur, Bengaluru, Karnataka 560054', 13.028545, 77.558841, 'sk', 'nearby-pin', 'ChIJz9Qbd2E9rjsRcrjOA42ckDA'),
+    ('tanishq-new-bel-road', 'Tanishq (New BEL Road)', '@tanishqjewellery', 'https://stores.tanishq.co.in/store-locator/jewellery-stores/Karnataka/Bangalore/Bangalore-NewBELRoad-BBE', 'No. 42/4 , Ground Floor, New BEL Rd, Chikkamaranahalli, Amarjyothi Layout, Raj Mahal Vilas 2nd Stage, R.M.V. 2nd Stage, Bengaluru, Karnataka 560054', 13.034682, 77.568109, 'sk', 'nearby-pin', 'ChIJNWPQx_AXrjsRmGPyZ_IkaEk'),
+    ('giva-orion-mall', 'GIVA (Orion Mall)', '@giva.co', 'https://www.giva.co/', 'Bride Shop No. 4, 1st Floor, Orion Mall, Dr Rajkumar Rd, Rajajinagar, Bengaluru, Karnataka 560055', 13.011021, 77.554956, 'sk', 'nearby-pin', 'ChIJ4WNl23w9rjsRr7FkVd_jHLM'),
+    ('navrathan-jewellers-mg-road', 'Navrathan Jewellers', None, 'http://www.navrathan.com/', '1st Floor, 87, Mahatma Gandhi Rd, Haridevpur, Shanthala Nagar, Ashok Nagar, Bengaluru, Karnataka 560001', 12.975763, 77.604378, 'madanji', 'same-pin', 'ChIJLU6lP4cWrjsRqTUoBD5rT8c'),
+    ('raj-diamonds-mg-road', 'Raj Diamonds (MG Road)', '@rajdiamonds', 'http://www.rajdiamonds.com/', 'The Grandiose, 52, M G Road, opp. Metro Station-MG Road, Haridevpur, Shanthala Nagar, Ashok Nagar, Bengaluru, Karnataka 560001', 12.975051, 77.607534, 'madanji', 'same-pin', 'ChIJr9cyRoMWrjsRPIQQyyg8ra4'),
+    ('joyalukkas-jewellery-mg-road-bangalore', 'Joyalukkas (MG Road)', '@joyalukkas', 'https://www.joyalukkas.in/', '98, Mahatma Gandhi Rd, near Anil Kumble Circle, Haridevpur, Shanthala Nagar, Ashok Nagar, Bengaluru, Karnataka 560001', 12.976078, 77.603206, 'madanji', 'same-pin', 'ChIJyX7QiXwWrjsRXBzNdAN8l4A'),
+    ('malabar-gold-and-diamonds-mg-road-bangalore', 'Malabar Gold and Diamonds (MG Road)', '@malabargoldanddiamonds', 'https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road', 'No 52, opposite Metro Station Mg Road, Haridevpur, Shanthala Nagar, Ashok Nagar, Bengaluru, Karnataka 560001', 12.975046, 77.607662, 'madanji', 'same-pin', 'ChIJwySpRfMXrjsRbo-vAM4w_Lw'),
+    ('c-krishniah-chetty-commercial-street', 'C. Krishniah Chetty & Sons', '@ckcsons', None, None, None, None, 'madanji', 'same-pin', None),
+    ('abaran-timeless-jewellery-mg-road', 'Abaran Timeless Jewellery', '@abarantimelessjewellery', 'http://www.abaran.com/', '45, Residency Cross Road, Mahatma Gandhi Rd, near Mayo Hall, Shanthala Nagar, Ashok Nagar, Bengaluru, Karnataka 560025', 12.973464, 77.609301, 'madanji', 'nearby-pin', 'ChIJo2swVYAWrjsRdOvrymD8O1Y'),
+    ('p-c-chandra-jewellers-ulsoor', 'P.C. Chandra Jewellers (Ulsoor)', '@p.c.chandrajewellers', 'http://www.pcchandraindia.com/', '46, Ulsoor Rd, Yellappa Garden, Yellappa Chetty Layout, Sivanchetti Gardens, Bengaluru, Karnataka 560042', 12.976033, 77.615179, 'madanji', 'nearby-pin', 'ChIJtT58H_IXrjsRRj90IKGXyLo'),
+    ('neelkanth-gold-and-diamonds-richmond-road', 'Neelkanth Gold and Diamonds', '@myneelkanth', 'http://myneelkanth.com/', '5, Richmond Rd, Shanthala Nagar, Ashok Nagar, Bengaluru, Karnataka 560025', 12.965481, 77.59992, 'madanji', 'nearby-pin', 'ChIJv6gUstcVrjsRHVHId0ymKRE'),
+]
+
+
+def _seed_new_clients() -> None:
+    from .collectors import haversine_km
+    if q1("SELECT 1 FROM settings WHERE key='clients_dec17_v1'"):
+        return
+    t = now()
+    rows = {r[0]: r for r in NEW_CLIENT_ROWS}
+    client_ids = {v[0] for v in NEW_CLIENTS.values()}
+    for bid, name, handle, site, addr, lat, lng, _clients, _tier, place in NEW_CLIENT_ROWS:
+        is_client = bid in client_ids
+        locality = next((loc for cid, loc in NEW_CLIENTS.values() if cid == bid), None)
+        if q1("SELECT id FROM brands WHERE id=?", (bid,)):
+            if is_client:
+                x("UPDATE brands SET is_client=1, handle=?, website=?, gbp_place_id=? WHERE id=?", (handle, site, place, bid))
+            elif place:
+                x("UPDATE brands SET gbp_place_id=COALESCE(gbp_place_id, ?) WHERE id=?", (place, bid))
+            continue
+        if not addr:  # only reused when it is already in the database
+            continue
+        note = ("Client added at the team's request, 17 Dec 2026." if is_client
+                else "Picked from Google Places nearby search for a client's local set, 17 Dec 2026.")
+        x("INSERT INTO brands(id,name,handle,website,gbp_place_id,is_client,notes,created_at) VALUES(?,?,?,?,?,?,?,?)",
+          (bid, name, handle, site, place, int(is_client), note, t))
+        x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode)
+             VALUES(?,?,?,?,?,?,?,0,?)""", (bid, addr, locality, "Bengaluru", "Karnataka", lat, lng, pincode_of(addr)))
+    for key, (cid, _loc) in NEW_CLIENTS.items():
+        base = q1("SELECT lat, lng FROM stores WHERE brand_id=? AND lat IS NOT NULL ORDER BY id LIMIT 1", (cid,))
+        for bid, *_rest in NEW_CLIENT_ROWS:
+            r = rows[bid]
+            if not r[7] or key not in r[7].split(",") or not q1("SELECT id FROM brands WHERE id=?", (bid,)):
+                continue
+            s = q1("SELECT lat, lng FROM stores WHERE brand_id=? AND lat IS NOT NULL ORDER BY id LIMIT 1", (bid,))
+            dist = haversine_km(base["lat"], base["lng"], s["lat"], s["lng"]) if base and s else None
+            x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+                 ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=excluded.distance_km, source=excluded.source""",
+              (cid, bid, dist, r[8]))
+    set_setting("clients_dec17_v1", t)
 
 
 def _seed_area_add(flag: str) -> None:
