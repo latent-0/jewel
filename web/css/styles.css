@@ -463,3 +463,53 @@ table.edit input[type="checkbox"] { width: auto; display: inline; accent-color: 
 .plan textarea { min-height: 64px; margin-top: 12px; resize: vertical; }
 .plan-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 @media (max-width: 980px) { .shoot { grid-template-columns: 1fr; } .plan { position: static; max-height: none; } .shootmap { height: 420px; } }
+
+/* ---------- picture cards: rounded, 3D, swipeable (opens from looks, map bubbles and partner rows) ---------- */
+.look { border-radius: 14px; overflow: hidden; transition: transform .25s cubic-bezier(.2,.9,.3,1.2), box-shadow .25s; }
+.look:not(.add):hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 14px 30px -14px rgba(22,19,15,.45); }
+.look img { transition: transform .5s ease; }
+.look:not(.add):hover img { transform: scale(1.05); }
+.plan-h img { border-radius: 10px; cursor: zoom-in; }
+.pt-n b { cursor: pointer; }
+.pt-n b:hover { text-decoration: underline; text-underline-offset: 3px; }
+body.cs-lock { overflow: hidden; }
+.cs-ov { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgba(22,19,15,.55);
+  backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1); animation: cs-fade .3s ease both; perspective: 1400px; }
+.cs-ov.out { animation: cs-fade .25s ease reverse both; }
+@keyframes cs-fade { from { opacity: 0; } to { opacity: 1; } }
+.cs-stage { position: relative; width: min(400px, 88vw); height: min(620px, 74vh); margin-bottom: 48px; transform-style: preserve-3d; }
+.cs-card { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--card); border-radius: 26px; overflow: hidden;
+  box-shadow: 0 40px 80px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.4) inset; touch-action: none; user-select: none;
+  transform-origin: 50% 90%; will-change: transform; transition: transform .45s cubic-bezier(.2,1.15,.3,1), opacity .35s, filter .35s; }
+.cs-card.back1 { transform: translateY(18px) scale(.94) rotate(-2.5deg); filter: brightness(.82); pointer-events: none; }
+.cs-card.back2 { transform: translateY(34px) scale(.88) rotate(2.5deg); filter: brightness(.68); pointer-events: none; }
+.cs-card.top { cursor: grab; transform: rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); }
+.cs-card.top.drag { cursor: grabbing; transition: none; }
+.cs-card.top.in { animation: cs-rise .62s cubic-bezier(.2,1.25,.3,1) both; }
+@keyframes cs-rise { from { opacity: 0; transform: translateY(80px) rotateX(24deg) scale(.82); } 60% { opacity: 1; } to { transform: none; } }
+.cs-card.fly { transition: transform .42s cubic-bezier(.4,0,.7,.4), opacity .42s; opacity: 0; pointer-events: none; }
+.cs-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle at var(--gx,50%) var(--gy,30%), rgba(255,255,255,.35), transparent 55%); }
+.cs-card.top:hover::after { opacity: 1; }
+.cs-img { flex: 1 1 auto; min-height: 0; overflow: hidden; background: linear-gradient(100deg, var(--paper-2) 30%, #f6f3ec 50%, var(--paper-2) 70%) 0 0 / 300% 100%; animation: cs-shim 1.3s linear infinite; }
+@keyframes cs-shim { to { background-position: -150% 0; } }
+.cs-img img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.cs-img.none { display: grid; place-items: center; background: linear-gradient(135deg, var(--cc, #7a4fa0), #16130f); color: #fff; font: 600 64px var(--serif); }
+.cs-body { flex: 0 0 auto; padding: 16px 20px 18px; }
+.cs-body .kicker { margin: 0 0 4px; }
+.cs-body h3 { margin: 0 0 6px; font: 500 21px/1.2 var(--serif); }
+.cs-body p { margin: 0 0 4px; font-size: 13px; color: var(--ink-2); }
+.cs-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.cs-stamp { position: absolute; top: 22px; padding: 4px 12px; border: 2px solid; border-radius: 8px; font: 600 12px var(--mono); letter-spacing: .08em;
+  text-transform: uppercase; background: rgba(251,250,246,.85); opacity: 0; transition: opacity .1s; }
+.cs-stamp.l { right: 20px; color: var(--ahead); transform: rotate(10deg); }
+.cs-stamp.r { left: 20px; color: var(--accent); transform: rotate(-10deg); }
+.cs-nav { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; color: #fff; font: 12px var(--mono); }
+.cs-b, .cs-x { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(251,250,246,.92); color: var(--ink); font-size: 18px;
+  box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); transition: transform .2s cubic-bezier(.2,1.4,.3,1); }
+.cs-b:hover, .cs-x:hover { transform: scale(1.12); }
+.cs-b:active, .cs-x:active { transform: scale(.94); }
+.cs-x { position: fixed; top: 18px; right: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-card, .cs-card.top.in, .cs-ov, .look, .look img { animation: none !important; transition: opacity .15s !important; }
+}

@@ -1,0 +1,28 @@
+{
+ "engine": "Google AI Mode",
+ "captured_at": "2026-12-17T16:30:00+00:00",
+ "city": "Bengaluru",
+ "method": "Google AI Mode (udm=50), India, English, in a logged-in browser on 17 December 2026. Answers are recorded as the jewellers recommended, in the order shown (map cards first; for answers without cards, the names in the text); descriptions are paraphrased.",
+ "answers": [
+  {
+   "prompt": "best jewellers on MG Road Bengaluru",
+   "answer": "Recommendation cards in order: Malabar Gold and Diamonds (MG Road); Joyalukkas Jewellery (MG Road); Bhima Jewellers (Dickenson Road); Abaran Timeless Jewellery; Navrathan Jewellers; C. Krishniah Chetty Group of Jewellers; Raj Diamonds (MG Road); CaratLane Jewellery (MG Road).",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "diamond jewellers near MG Road Bangalore 560001",
+   "answer": "Recommendation cards in order: Malabar Gold and Diamonds (MG Road); Joyalukkas Jewellery (MG Road); Navrathan Jewellers; Raj Diamonds (MG Road); C. Krishniah Chetty Group of Jewellers; ZOYA; Ananya Jewels; CaratLane Jewellery (MG Road); GIVA (Brigade Road); Zaveri Bros Fine Jewellery.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "Bengali style gold jewellery shop in Bangalore",
+   "answer": "Recommendation cards in order: P C Chandra Jewellers (Koramangala); P C Chandra Jewellers (Marathahalli); P.C. Chandra Jewellers (Ulsoor); Senco Gold & Diamonds (Koramangala, Phoenix Mall, Mall of Asia). Text also names Tanishq.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "Is Madanji Meghraj Jewellers MG Road Bangalore good",
+   "answer": "Card: Madanji Meghraj Jewellers Pvt Ltd (5.0, 11 reviews). Calls it a well-regarded boutique heritage jeweller, founded 1902, in Barton Centre on MG Road: gold, natural diamonds, Polki, antique Jadau and coloured gemstones, lightweight everyday lines and bridal pieces, custom design with in-house CAD, attentive staff, free parking. Cautions: only 11 Google reviews, and a boutique rather than a large showroom.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  }
+ ]
+}

@@ -309,7 +309,8 @@ def init() -> None:
         _seed_laxmi()
         shoots.seed()
         _seed_new_clients()
-        _seed_instagram_manual("instagram_clients_2026-12-17.json", "ig_manual_clients_v1")
+        _seed_instagram_manual("instagram_clients_2026-12-17.json", "ig_manual_clients_v2")  # v2 adds the tagged grid tiles
+        _seed_new_clients_aeo()
         if q1("SELECT id FROM brands WHERE id='dhanalakshmi-swarna-mahal'"):
             _seed_instagram_manual("instagram_dsm_2026-12-09.json", "ig_manual_dsm_v1")
             _seed_instagram_manual("instagram_dsm_benchmark_2026-12-09.json", "ig_manual_dsm_benchmark_v1")
@@ -733,6 +734,39 @@ def _seed_new_clients() -> None:
                  ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=excluded.distance_km, source=excluded.source""",
               (cid, bid, dist, r[8]))
     set_setting("clients_dec17_v1", t)
+
+
+# How Google's AI answers and Instagram name these jewellers (checked 17 Dec 2026); matched alongside each brand's own name.
+NEW_CLIENT_ALIASES = {
+    "laxmi-diamonds-malleshwaram": ["Laxmi Diamonds", "Lakshmi Diamonds", "Laxmi Imperial"],
+    "sk-jewellers-yeshwanthpur": ["S.K Jewellers", "SK Jewellers", "S K Jewellers"],
+    "madanji-meghraj-mg-road": ["Madanji Meghraj"],
+    "grt-jewellers-malleswaram": ["GRT Jewellers"], "c-krishniah-chetty-malleshwaram": ["C. Krishniah Chetty", "Krishniah Chetty"],
+    "tanishq-malleswaram": ["Tanishq"], "tanishq-new-bel-road": ["Tanishq"], "kohira-diamonds-malleshwaram": ["Kohira"],
+    "davanam-jewellers-malleshwaram": ["Davanam"], "malabar-gold-and-diamonds-malleshwaram-bangalore": ["Malabar Gold"],
+    "malabar-gold-and-diamonds-mg-road-bangalore": ["Malabar Gold"], "bhima-jewellers-rajajinagar": ["Bhima Jewellers"],
+    "mahaveer-jewellers-yeshwanthpur": ["Mahaveer Jewellers"], "om-jewellers-yeshwanthpur": ["Om Jewellers"],
+    "sjy-suman-jewellers-yeshwanthpur": ["Suman Jewellers"], "shree-ganesh-gold-khajana-yeshwanthpur": ["Ganesh Gold Khajana"],
+    "giva-orion-mall": ["GIVA"], "navrathan-jewellers-mg-road": ["Navrathan"], "raj-diamonds-mg-road": ["Raj Diamonds"],
+    "joyalukkas-jewellery-mg-road-bangalore": ["Joyalukkas"], "abaran-timeless-jewellery-mg-road": ["Abaran"],
+    "p-c-chandra-jewellers-ulsoor": ["P.C. Chandra", "P C Chandra", "PC Chandra"], "neelkanth-gold-and-diamonds-richmond-road": ["Neelkanth"],
+}
+NEW_CLIENT_AEO = [("laxmi-diamonds-malleshwaram", "aeo_google_ai_mode_laxmi_2026-12-17.json", "Laxmi AI panel"),
+                  ("sk-jewellers-yeshwanthpur", "aeo_google_ai_mode_sk_2026-12-17.json", "SK Jewellers AI panel"),
+                  ("madanji-meghraj-mg-road", "aeo_google_ai_mode_madanji_2026-12-17.json", "Madanji Meghraj AI panel")]
+
+
+def _seed_new_clients_aeo() -> None:
+    if q1("SELECT 1 FROM settings WHERE key='clients_aeo_v1'"):
+        return
+    for bid, names in NEW_CLIENT_ALIASES.items():
+        row = q1("SELECT aliases FROM brands WHERE id=?", (bid,))
+        if row:
+            have = json.loads(row["aliases"] or "[]")
+            x("UPDATE brands SET aliases=? WHERE id=?", (json.dumps(list(dict.fromkeys(have + names))), bid))
+    for cid, fname, label in NEW_CLIENT_AEO:
+        _seed_aeo_manual(cid, fname, "aeo_manual_" + cid + "_v1", label)
+    set_setting("clients_aeo_v1", now())
 
 
 def _seed_area_add(flag: str) -> None:

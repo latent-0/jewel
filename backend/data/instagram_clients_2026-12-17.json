@@ -1,6 +1,6 @@
 {
  "captured_at": "2026-12-17T06:00:00+00:00",
- "method": "Read by hand from each public Instagram profile in a logged-in browser on 2026-12-16/17: follower and post counts as the profile shows them (rounded, e.g. 176K); post dates from each post's ID; likes and comments from each of the latest 12 grid posts' public page; posts in 3 and 6 months counted from the grid (grids were scrolled back six months; for Neelkanth, GIVA and Abaran, which post several times a day, the scroll covered three months only, so their 6-month count and weekly activity are left out); format mix from the posts read. Shoot types are not tagged in this pass. Tanishq, Malabar, Joyalukkas, GRT, Bhima, GIVA, Kohira, P.C. Chandra and Abaran are brand-wide accounts, not the local store.",
+ "method": "Read by hand from each public Instagram profile in a logged-in browser on 2026-12-16/17: follower and post counts as the profile shows them (rounded, e.g. 176K); post dates from each post's ID; likes and comments from each of the latest 12 grid posts' public page; posts in 3 and 6 months counted from the grid (grids were scrolled back six months; for Neelkanth, GIVA and Abaran, which post several times a day, the scroll covered three months only, so their 6-month count and weekly activity are left out); format mix from the posts read. Shoot type and average colour of the latest 12 grid tiles were tagged by eye for Laxmi Diamonds and its local set (GRT, C. Krishniah Chetty, Tanishq, Kohira, Malabar, Bhima); not yet for the SK Jewellers and Madanji Meghraj sets. Tanishq, Malabar, Joyalukkas, GRT, Bhima, GIVA, Kohira, P.C. Chandra and Abaran are brand-wide accounts, not the local store.",
  "brands": [
   {
    "bid": "laxmi-diamonds-malleshwaram",
@@ -11,15 +11,15 @@
    "posts3m": 40,
    "posts6m": 74,
    "activity": [
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
     2,
+    3,
+    1,
+    4,
+    4,
     4,
     1,
-    3,
+    4,
     2,
     2,
     3,
@@ -202,7 +202,68 @@
      "festive": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "DhAjGXPTsGW",
+     "shoot_type": "studio",
+     "colour": "#7a3028"
+    },
+    {
+     "sc": "Dg91URHTMvB",
+     "shoot_type": "studio",
+     "colour": "#431814"
+    },
+    {
+     "sc": "Dg4fU2nzgyp",
+     "shoot_type": "studio",
+     "colour": "#93372b"
+    },
+    {
+     "sc": "Dg2Hnf7zF7Y",
+     "shoot_type": "studio",
+     "colour": "#390d0d"
+    },
+    {
+     "sc": "Dgzz0M6TbXk",
+     "shoot_type": "studio",
+     "colour": "#4b1913"
+    },
+    {
+     "sc": "Dgrr9BZIGqo",
+     "shoot_type": "studio",
+     "colour": "#6c4234"
+    },
+    {
+     "sc": "DgriI87zOMG",
+     "shoot_type": "flatlay",
+     "colour": "#3e1813"
+    },
+    {
+     "sc": "DghtbX5TFkO",
+     "shoot_type": "studio",
+     "colour": "#0a0804"
+    },
+    {
+     "sc": "DgWyJxdzFao",
+     "shoot_type": "studio",
+     "colour": "#341210"
+    },
+    {
+     "sc": "DgPg8Yhz6AZ",
+     "shoot_type": "flatlay",
+     "colour": "#4d1a1b"
+    },
+    {
+     "sc": "DgJ7H_rzLuz",
+     "shoot_type": "flatlay",
+     "colour": "#74332f"
+    },
+    {
+     "sc": "DgE0bVazY1E",
+     "shoot_type": "studio",
+     "colour": "#530d10"
+    }
+   ]
   },
   {
    "bid": "sk-jewellers-yeshwanthpur",
@@ -213,19 +274,19 @@
    "posts3m": 60,
    "posts6m": 126,
    "activity": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    4,
+    5,
+    6,
+    4,
+    6,
+    4,
+    6,
+    4,
+    6,
+    5,
+    6,
+    4,
+    6,
     5,
     5,
     5,
@@ -415,8 +476,8 @@
    "posts3m": 27,
    "posts6m": 66,
    "activity": [
-    0,
-    0,
+    3,
+    3,
     4,
     3,
     3,
@@ -617,32 +678,32 @@
    "posts3m": 116,
    "posts6m": 219,
    "activity": [
+    13,
     0,
+    5,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    9,
+    11,
+    10,
+    10,
+    14,
+    10,
+    7,
+    6,
     8,
+    4,
+    6,
+    6,
+    9,
+    10,
+    5,
+    13,
     4,
     8,
     17,
     10,
     13,
-    12
+    11
    ],
    "formatMix": {
     "reel": 0.76,
@@ -808,7 +869,68 @@
      "festive": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "DhCOROaBGxO",
+     "shoot_type": "studio",
+     "colour": "#a77e66"
+    },
+    {
+     "sc": "DhCiW_ayqEC",
+     "shoot_type": "studio",
+     "colour": "#040404"
+    },
+    {
+     "sc": "DhCiBXsSYvA",
+     "shoot_type": "studio",
+     "colour": "#060506"
+    },
+    {
+     "sc": "DhChz_kSBsF",
+     "shoot_type": "studio",
+     "colour": "#040404"
+    },
+    {
+     "sc": "DhChkn-S0GB",
+     "shoot_type": "studio",
+     "colour": "#050406"
+    },
+    {
+     "sc": "Dg9jfQGSwil",
+     "shoot_type": "instore",
+     "colour": "#6c886d"
+    },
+    {
+     "sc": "Dg4Kgu7y1tT",
+     "shoot_type": "studio",
+     "colour": "#5f6060"
+    },
+    {
+     "sc": "Dg3mG_nJOhU",
+     "shoot_type": "studio",
+     "colour": "#866050"
+    },
+    {
+     "sc": "DgzpVI_yIuw",
+     "shoot_type": "studio",
+     "colour": "#ad8b8e"
+    },
+    {
+     "sc": "DgzpHqOS2sj",
+     "shoot_type": "studio",
+     "colour": "#8a5d50"
+    },
+    {
+     "sc": "Dgzo9TsSjiG",
+     "shoot_type": "studio",
+     "colour": "#a57878"
+    },
+    {
+     "sc": "DgzKewJvekH",
+     "shoot_type": "instore",
+     "colour": "#b09f8e"
+    }
+   ]
   },
   {
    "bid": "c-krishniah-chetty-malleshwaram",
@@ -819,15 +941,15 @@
    "posts3m": 59,
    "posts6m": 93,
    "activity": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     2,
     2,
-    3,
+    1,
+    6,
+    2,
+    1,
+    4,
+    7,
+    4,
     0,
     1,
     2,
@@ -837,7 +959,7 @@
     5,
     3,
     2,
-    6,
+    5,
     10,
     3,
     1,
@@ -1003,9 +1125,86 @@
      "cta": false,
      "non_english": false,
      "festive": false
+    },
+    {
+     "sc": "De4FPnqS9pl",
+     "permalink": "https://www.instagram.com/p/De4FPnqS9pl/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-24T11:59:49+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DcJD1XJSXhC",
+     "permalink": "https://www.instagram.com/p/DcJD1XJSXhC/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-08-17T12:40:24+00:00",
+     "detail": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "De4FPnqS9pl",
+     "shoot_type": "studio",
+     "colour": "#61332d"
+    },
+    {
+     "sc": "DcJD1XJSXhC",
+     "shoot_type": "studio",
+     "colour": "#f3dfe2"
+    },
+    {
+     "sc": "DhC98O9yEPF",
+     "shoot_type": "instore",
+     "colour": "#b98c8e"
+    },
+    {
+     "sc": "Dg_o6YnpzS0",
+     "shoot_type": "ugc",
+     "colour": "#52585d"
+    },
+    {
+     "sc": "Dg_hV18AJk8",
+     "shoot_type": "ugc",
+     "colour": "#6f6f6a"
+    },
+    {
+     "sc": "Dg9U8lcSEj2",
+     "shoot_type": "studio",
+     "colour": "#d7b595"
+    },
+    {
+     "sc": "Dg7CiuZmivw",
+     "shoot_type": "studio",
+     "colour": "#9f8579"
+    },
+    {
+     "sc": "Dg6h85CS5eX",
+     "shoot_type": "ugc",
+     "colour": "#827580"
+    },
+    {
+     "sc": "Dg4u-cTkZHm",
+     "shoot_type": "ugc",
+     "colour": "#8c8583"
+    },
+    {
+     "sc": "Dg4fUvsTrZR",
+     "shoot_type": "ugc",
+     "colour": "#86737a"
+    },
+    {
+     "sc": "Dg4ZlrIJfPI",
+     "shoot_type": "ugc",
+     "colour": "#65635c"
+    },
+    {
+     "sc": "Dg2cE99ySS_",
+     "shoot_type": "studio",
+     "colour": "#dccac0"
+    }
+   ]
   },
   {
    "bid": "c-krishniah-chetty-commercial-street",
@@ -1016,15 +1215,15 @@
    "posts3m": 59,
    "posts6m": 93,
    "activity": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     2,
     2,
-    3,
+    1,
+    6,
+    2,
+    1,
+    4,
+    7,
+    4,
     0,
     1,
     2,
@@ -1034,7 +1233,7 @@
     5,
     3,
     2,
-    6,
+    5,
     10,
     3,
     1,
@@ -1200,9 +1399,86 @@
      "cta": false,
      "non_english": false,
      "festive": false
+    },
+    {
+     "sc": "De4FPnqS9pl",
+     "permalink": "https://www.instagram.com/p/De4FPnqS9pl/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-24T11:59:49+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DcJD1XJSXhC",
+     "permalink": "https://www.instagram.com/p/DcJD1XJSXhC/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-08-17T12:40:24+00:00",
+     "detail": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "De4FPnqS9pl",
+     "shoot_type": "studio",
+     "colour": "#61332d"
+    },
+    {
+     "sc": "DcJD1XJSXhC",
+     "shoot_type": "studio",
+     "colour": "#f3dfe2"
+    },
+    {
+     "sc": "DhC98O9yEPF",
+     "shoot_type": "instore",
+     "colour": "#b98c8e"
+    },
+    {
+     "sc": "Dg_o6YnpzS0",
+     "shoot_type": "ugc",
+     "colour": "#52585d"
+    },
+    {
+     "sc": "Dg_hV18AJk8",
+     "shoot_type": "ugc",
+     "colour": "#6f6f6a"
+    },
+    {
+     "sc": "Dg9U8lcSEj2",
+     "shoot_type": "studio",
+     "colour": "#d7b595"
+    },
+    {
+     "sc": "Dg7CiuZmivw",
+     "shoot_type": "studio",
+     "colour": "#9f8579"
+    },
+    {
+     "sc": "Dg6h85CS5eX",
+     "shoot_type": "ugc",
+     "colour": "#827580"
+    },
+    {
+     "sc": "Dg4u-cTkZHm",
+     "shoot_type": "ugc",
+     "colour": "#8c8583"
+    },
+    {
+     "sc": "Dg4fUvsTrZR",
+     "shoot_type": "ugc",
+     "colour": "#86737a"
+    },
+    {
+     "sc": "Dg4ZlrIJfPI",
+     "shoot_type": "ugc",
+     "colour": "#65635c"
+    },
+    {
+     "sc": "Dg2cE99ySS_",
+     "shoot_type": "studio",
+     "colour": "#dccac0"
+    }
+   ]
   },
   {
    "bid": "tanishq-malleswaram",
@@ -1213,17 +1489,17 @@
    "posts3m": 63,
    "posts6m": 100,
    "activity": [
+    3,
+    2,
+    3,
+    5,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    2,
+    4,
+    4,
+    2,
+    4,
+    2,
     1,
     5,
     6,
@@ -1235,9 +1511,9 @@
     5,
     4,
     2,
+    3,
     5,
     5,
-    6,
     5
    ],
    "formatMix": {
@@ -1402,9 +1678,86 @@
      "cta": false,
      "non_english": false,
      "festive": false
+    },
+    {
+     "sc": "DgNNagch6kO",
+     "permalink": "https://www.instagram.com/p/DgNNagch6kO/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-11-26T13:26:39+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgCWlewSlEB",
+     "permalink": "https://www.instagram.com/p/DgCWlewSlEB/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-11-22T08:15:09+00:00",
+     "detail": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "DgsAeE0tG6x",
+     "shoot_type": "studio",
+     "colour": "#4c5265"
+    },
+    {
+     "sc": "DgNNagch6kO",
+     "shoot_type": "studio",
+     "colour": "#453933"
+    },
+    {
+     "sc": "DgCWlewSlEB",
+     "shoot_type": "ugc",
+     "colour": "#5b4840"
+    },
+    {
+     "sc": "DhDMFu4SVfr",
+     "shoot_type": "studio",
+     "colour": "#927669"
+    },
+    {
+     "sc": "Dg-CD-EmFY0",
+     "shoot_type": "flatlay",
+     "colour": "#f0ebe2"
+    },
+    {
+     "sc": "Dg44hket9Cq",
+     "shoot_type": "studio",
+     "colour": "#898c93"
+    },
+    {
+     "sc": "Dg2S6tFSkKW",
+     "shoot_type": "studio",
+     "colour": "#504841"
+    },
+    {
+     "sc": "DgzvNk1SSm3",
+     "shoot_type": "festive",
+     "colour": "#ab755c"
+    },
+    {
+     "sc": "DgxMusxmhyc",
+     "shoot_type": "flatlay",
+     "colour": "#ddd4c7"
+    },
+    {
+     "sc": "DgwzvVYmm6m",
+     "shoot_type": "studio",
+     "colour": "#988272"
+    },
+    {
+     "sc": "DgnDS2lGqac",
+     "shoot_type": "festive",
+     "colour": "#b9816e"
+    },
+    {
+     "sc": "DgksFYUBakt",
+     "shoot_type": "festive",
+     "colour": "#78482f"
+    }
+   ]
   },
   {
    "bid": "tanishq-new-bel-road",
@@ -1415,17 +1768,17 @@
    "posts3m": 63,
    "posts6m": 100,
    "activity": [
+    3,
+    2,
+    3,
+    5,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    2,
+    4,
+    4,
+    2,
+    4,
+    2,
     1,
     5,
     6,
@@ -1437,9 +1790,9 @@
     5,
     4,
     2,
+    3,
     5,
     5,
-    6,
     5
    ],
    "formatMix": {
@@ -1604,9 +1957,86 @@
      "cta": false,
      "non_english": false,
      "festive": false
+    },
+    {
+     "sc": "DgNNagch6kO",
+     "permalink": "https://www.instagram.com/p/DgNNagch6kO/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-11-26T13:26:39+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgCWlewSlEB",
+     "permalink": "https://www.instagram.com/p/DgCWlewSlEB/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-11-22T08:15:09+00:00",
+     "detail": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "DgsAeE0tG6x",
+     "shoot_type": "studio",
+     "colour": "#4c5265"
+    },
+    {
+     "sc": "DgNNagch6kO",
+     "shoot_type": "studio",
+     "colour": "#453933"
+    },
+    {
+     "sc": "DgCWlewSlEB",
+     "shoot_type": "ugc",
+     "colour": "#5b4840"
+    },
+    {
+     "sc": "DhDMFu4SVfr",
+     "shoot_type": "studio",
+     "colour": "#927669"
+    },
+    {
+     "sc": "Dg-CD-EmFY0",
+     "shoot_type": "flatlay",
+     "colour": "#f0ebe2"
+    },
+    {
+     "sc": "Dg44hket9Cq",
+     "shoot_type": "studio",
+     "colour": "#898c93"
+    },
+    {
+     "sc": "Dg2S6tFSkKW",
+     "shoot_type": "studio",
+     "colour": "#504841"
+    },
+    {
+     "sc": "DgzvNk1SSm3",
+     "shoot_type": "festive",
+     "colour": "#ab755c"
+    },
+    {
+     "sc": "DgxMusxmhyc",
+     "shoot_type": "flatlay",
+     "colour": "#ddd4c7"
+    },
+    {
+     "sc": "DgwzvVYmm6m",
+     "shoot_type": "studio",
+     "colour": "#988272"
+    },
+    {
+     "sc": "DgnDS2lGqac",
+     "shoot_type": "festive",
+     "colour": "#b9816e"
+    },
+    {
+     "sc": "DgksFYUBakt",
+     "shoot_type": "festive",
+     "colour": "#78482f"
+    }
+   ]
   },
   {
    "bid": "bhima-jewellers-rajajinagar",
@@ -1808,7 +2238,68 @@
      "festive": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "DhDKEl_lRTT",
+     "shoot_type": "studio",
+     "colour": "#755956"
+    },
+    {
+     "sc": "Dg9RpVLBrxR",
+     "shoot_type": "studio",
+     "colour": "#89533a"
+    },
+    {
+     "sc": "DgoscRlvM4y",
+     "shoot_type": "studio",
+     "colour": "#ae7b53"
+    },
+    {
+     "sc": "DghtXLMBpuB",
+     "shoot_type": "studio",
+     "colour": "#38251c"
+    },
+    {
+     "sc": "DgfIgKFNzHY",
+     "shoot_type": "festive",
+     "colour": "#343d4c"
+    },
+    {
+     "sc": "DgXTQbXBm4a",
+     "shoot_type": "festive",
+     "colour": "#7d4a39"
+    },
+    {
+     "sc": "DgPruo4hcp0",
+     "shoot_type": "festive",
+     "colour": "#713f2f"
+    },
+    {
+     "sc": "DgH9W9uo8xQ",
+     "shoot_type": "flatlay",
+     "colour": "#c1b29a"
+    },
+    {
+     "sc": "Df9qK6kv6Nd",
+     "shoot_type": "festive",
+     "colour": "#986e67"
+    },
+    {
+     "sc": "DfyEsNuAdvo",
+     "shoot_type": "festive",
+     "colour": "#794c36"
+    },
+    {
+     "sc": "Dfj5gWrjXFT",
+     "shoot_type": "festive",
+     "colour": "#885532"
+    },
+    {
+     "sc": "DffBuYmGvIg",
+     "shoot_type": "instore",
+     "colour": "#aba39a"
+    }
+   ]
   },
   {
    "bid": "raj-diamonds-mg-road",
@@ -2021,29 +2512,29 @@
    "posts3m": 115,
    "posts6m": 198,
    "activity": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-    2,
+    8,
+    11,
+    7,
     8,
     5,
+    3,
+    3,
+    2,
+    8,
+    8,
     7,
+    7,
+    6,
+    5,
+    7,
+    7,
+    4,
+    4,
+    8,
+    13,
+    8,
+    5,
+    6,
     20,
     16,
     12
@@ -2210,9 +2701,94 @@
      "cta": false,
      "non_english": false,
      "festive": false
+    },
+    {
+     "sc": "DgKqQmENJwM",
+     "permalink": "https://www.instagram.com/p/DgKqQmENJwM/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-11-25T13:40:59+00:00",
+     "detail": false
+    },
+    {
+     "sc": "Dequvy-tEBu",
+     "permalink": "https://www.instagram.com/p/Dequvy-tEBu/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-19T07:33:06+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DcA0AAZtd4M",
+     "permalink": "https://www.instagram.com/p/DcA0AAZtd4M/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-08-14T07:48:07+00:00",
+     "detail": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "DgKqQmENJwM",
+     "shoot_type": "festive",
+     "colour": "#a36754"
+    },
+    {
+     "sc": "Dequvy-tEBu",
+     "shoot_type": "studio",
+     "colour": "#573830"
+    },
+    {
+     "sc": "DcA0AAZtd4M",
+     "shoot_type": "studio",
+     "colour": "#533d39"
+    },
+    {
+     "sc": "DhDOLgwtqKg",
+     "shoot_type": "studio",
+     "colour": "#bba991"
+    },
+    {
+     "sc": "DhDDil5NHJP",
+     "shoot_type": "studio",
+     "colour": "#4b2f20"
+    },
+    {
+     "sc": "DhArdUStTIC",
+     "shoot_type": "studio",
+     "colour": "#25160f"
+    },
+    {
+     "sc": "Dg-Qxl4tN1f",
+     "shoot_type": "studio",
+     "colour": "#2e1912"
+    },
+    {
+     "sc": "Dg96d2dNCUD",
+     "shoot_type": "festive",
+     "colour": "#58463c"
+    },
+    {
+     "sc": "Dg7uEJBNzJS",
+     "shoot_type": "festive",
+     "colour": "#6d4137"
+    },
+    {
+     "sc": "Dg7a_-aNqJi",
+     "shoot_type": "studio",
+     "colour": "#a47657"
+    },
+    {
+     "sc": "Dg5PWontXV0",
+     "shoot_type": "studio",
+     "colour": "#987d60"
+    },
+    {
+     "sc": "Dg4yHBFtagu",
+     "shoot_type": "festive",
+     "colour": "#9b5e36"
+    }
+   ]
   },
   {
    "bid": "malabar-gold-and-diamonds-mg-road-bangalore",
@@ -2223,29 +2799,29 @@
    "posts3m": 115,
    "posts6m": 198,
    "activity": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-    2,
+    8,
+    11,
+    7,
     8,
     5,
+    3,
+    3,
+    2,
+    8,
+    8,
     7,
+    7,
+    6,
+    5,
+    7,
+    7,
+    4,
+    4,
+    8,
+    13,
+    8,
+    5,
+    6,
     20,
     16,
     12
@@ -2412,9 +2988,94 @@
      "cta": false,
      "non_english": false,
      "festive": false
+    },
+    {
+     "sc": "DgKqQmENJwM",
+     "permalink": "https://www.instagram.com/p/DgKqQmENJwM/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-11-25T13:40:59+00:00",
+     "detail": false
+    },
+    {
+     "sc": "Dequvy-tEBu",
+     "permalink": "https://www.instagram.com/p/Dequvy-tEBu/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-10-19T07:33:06+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DcA0AAZtd4M",
+     "permalink": "https://www.instagram.com/p/DcA0AAZtd4M/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-08-14T07:48:07+00:00",
+     "detail": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "DgKqQmENJwM",
+     "shoot_type": "festive",
+     "colour": "#a36754"
+    },
+    {
+     "sc": "Dequvy-tEBu",
+     "shoot_type": "studio",
+     "colour": "#573830"
+    },
+    {
+     "sc": "DcA0AAZtd4M",
+     "shoot_type": "studio",
+     "colour": "#533d39"
+    },
+    {
+     "sc": "DhDOLgwtqKg",
+     "shoot_type": "studio",
+     "colour": "#bba991"
+    },
+    {
+     "sc": "DhDDil5NHJP",
+     "shoot_type": "studio",
+     "colour": "#4b2f20"
+    },
+    {
+     "sc": "DhArdUStTIC",
+     "shoot_type": "studio",
+     "colour": "#25160f"
+    },
+    {
+     "sc": "Dg-Qxl4tN1f",
+     "shoot_type": "studio",
+     "colour": "#2e1912"
+    },
+    {
+     "sc": "Dg96d2dNCUD",
+     "shoot_type": "festive",
+     "colour": "#58463c"
+    },
+    {
+     "sc": "Dg7uEJBNzJS",
+     "shoot_type": "festive",
+     "colour": "#6d4137"
+    },
+    {
+     "sc": "Dg7a_-aNqJi",
+     "shoot_type": "studio",
+     "colour": "#a47657"
+    },
+    {
+     "sc": "Dg5PWontXV0",
+     "shoot_type": "studio",
+     "colour": "#987d60"
+    },
+    {
+     "sc": "Dg4yHBFtagu",
+     "shoot_type": "festive",
+     "colour": "#9b5e36"
+    }
+   ]
   },
   {
    "bid": "joyalukkas-jewellery-mg-road-bangalore",
@@ -2425,22 +3086,22 @@
    "posts3m": 68,
    "posts6m": 106,
    "activity": [
+    3,
+    7,
+    5,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    4,
+    5,
     0,
     1,
+    2,
+    5,
+    2,
+    2,
+    2,
+    2,
+    3,
+    4,
     2,
     9,
     12,
@@ -2802,31 +3463,31 @@
    "posts3m": 135,
    "posts6m": 237,
    "activity": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    15,
+    10,
+    7,
+    7,
+    7,
+    7,
+    5,
     8,
+    7,
+    9,
+    9,
+    5,
+    6,
+    8,
+    10,
+    6,
+    16,
+    12,
+    7,
+    9,
+    14,
     10,
     7,
     8,
-    13,
+    14,
     14
    ],
    "formatMix": {
@@ -3354,23 +4015,23 @@
    "posts3m": 85,
    "posts6m": 169,
    "activity": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
+    7,
+    5,
+    6,
+    5,
+    4,
+    10,
+    7,
+    9,
+    6,
+    7,
+    8,
+    3,
+    7,
+    4,
+    8,
+    5,
+    3,
     4,
     5,
     11,
@@ -3378,7 +4039,7 @@
     12,
     3,
     3,
-    15,
+    12,
     8
    ],
    "formatMix": {
@@ -3543,9 +4204,94 @@
      "cta": false,
      "non_english": false,
      "festive": true
+    },
+    {
+     "sc": "DgkQac9O6J_",
+     "permalink": "https://www.instagram.com/p/DgkQac9O6J_/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-12-05T12:15:23+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgkQ2k5O8Pv",
+     "permalink": "https://www.instagram.com/p/DgkQ2k5O8Pv/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-12-05T12:19:14+00:00",
+     "detail": false
+    },
+    {
+     "sc": "DgkRcZNuXyV",
+     "permalink": "https://www.instagram.com/p/DgkRcZNuXyV/",
+     "kind": null,
+     "own": true,
+     "posted_at": "2026-12-05T12:24:23+00:00",
+     "detail": false
     }
    ],
-   "tiles": []
+   "tiles": [
+    {
+     "sc": "DgkQac9O6J_",
+     "shoot_type": "festive",
+     "colour": "#b58385"
+    },
+    {
+     "sc": "DgkQ2k5O8Pv",
+     "shoot_type": "festive",
+     "colour": "#bc8e95"
+    },
+    {
+     "sc": "DgkRcZNuXyV",
+     "shoot_type": "festive",
+     "colour": "#c58b95"
+    },
+    {
+     "sc": "DhCjQjJRR_f",
+     "shoot_type": "festive",
+     "colour": "#bb817c"
+    },
+    {
+     "sc": "Dg-C1jai8wY",
+     "shoot_type": "festive",
+     "colour": "#b8999b"
+    },
+    {
+     "sc": "Dg7yZvSRtF1",
+     "shoot_type": "festive",
+     "colour": "#dd958e"
+    },
+    {
+     "sc": "Dg4X0iwCnz_",
+     "shoot_type": "studio",
+     "colour": "#794f42"
+    },
+    {
+     "sc": "Dg7KzarglM1",
+     "shoot_type": "festive",
+     "colour": "#f28783"
+    },
+    {
+     "sc": "Dg11PRIxhQj",
+     "shoot_type": "festive",
+     "colour": "#a27573"
+    },
+    {
+     "sc": "Dgz9iwYC5Ai",
+     "shoot_type": "festive",
+     "colour": "#a26f70"
+    },
+    {
+     "sc": "Dgz4ymFCoiR",
+     "shoot_type": "festive",
+     "colour": "#a97373"
+    },
+    {
+     "sc": "DgxGzRMifDv",
+     "shoot_type": "festive",
+     "colour": "#a97f80"
+    }
+   ]
   }
  ]
 }

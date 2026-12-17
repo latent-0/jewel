@@ -19,6 +19,87 @@ const daysBetween = (a, b) => Math.round((b - a) / 86400000);
 const loading = (msg = "Loading…") => ($app.innerHTML = `<div class="loading">${esc(msg)}</div>`);
 function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2800); }
 
+// ---------- picture cards: a rounded 3D card for any picture, swipeable like a deck (drag, arrows, keys) ----------
+// items: [{img, kicker, title, lines: [html], actions: [{label, primary, fn}], href, hrefLabel, color, initial}]
+function cardStack(items, start = 0) {
+  if (!items || !items.length) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const n = items.length; let i = Math.max(0, Math.min(start, n - 1));
+  const back = document.activeElement;
+  const ov = document.createElement("div");
+  ov.className = "cs-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+  ov.innerHTML = `<div class="cs-stage"></div>${n > 1 ? `<div class="cs-nav"><button class="cs-b" data-p aria-label="Previous">←</button><span class="cs-n"></span><button class="cs-b" data-n aria-label="Next">→</button></div>` : ""}<button class="cs-x" aria-label="Close">×</button>`;
+  document.body.appendChild(ov); document.body.classList.add("cs-lock");
+  const stage = ov.querySelector(".cs-stage");
+  const html = (it) => `${it.img ? `<div class="cs-img"><img src="${esc(it.img)}" alt="" referrerpolicy="no-referrer" draggable="false"></div>` : `<div class="cs-img none" style="--cc:${esc(it.color || "")}">${esc(it.initial || "")}</div>`}
+    <span class="cs-stamp l">Next</span><span class="cs-stamp r">Back</span>
+    <div class="cs-body">${it.kicker ? `<p class="kicker">${esc(it.kicker)}</p>` : ""}<h3>${esc(it.title || "")}</h3>${(it.lines || []).filter(Boolean).map((l) => `<p>${l}</p>`).join("")}
+    <div class="cs-act">${(it.actions || []).map((a, k) => `<button class="btn sm ${a.primary ? "" : "quiet"}" data-a="${k}">${esc(a.label)}</button>`).join("")}${it.href ? `<a class="btn sm quiet" href="${esc(it.href)}" target="_blank" rel="noopener">${esc(it.hrefLabel || "Source ↗")}</a>` : ""}</div></div>`;
+  const make = (k, cls) => {
+    const c = document.createElement("div"); c.className = "cs-card " + cls; c.innerHTML = html(items[k]);
+    const im = c.querySelector(".cs-img img");
+    if (im) im.onerror = () => { const d = im.parentNode; d.classList.add("none"); d.style.setProperty("--cc", items[k].color || ""); d.textContent = items[k].initial || ""; };
+    return c;
+  };
+  let top = null;
+  const render = (enter) => {
+    stage.innerHTML = "";
+    for (let d = Math.min(2, n - 1); d >= 1; d--) stage.appendChild(make((i + d) % n, "back" + d));
+    top = make(i, "top" + (enter && !reduce ? " in" : "")); stage.appendChild(top);
+    const cnt = ov.querySelector(".cs-n"); if (cnt) cnt.textContent = `${i + 1} / ${n}`;
+    top.querySelectorAll("[data-a]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const a = items[i].actions[+b.dataset.a]; if (a.close !== false) close(); a.fn(items[i]); }));
+    wire(top);
+  };
+  const step = (dir) => {   // dir 1 = next (card leaves left), -1 = back (leaves right)
+    if (n < 2) return;
+    const c = top; c.classList.remove("in", "drag");
+    if (!reduce) { c.classList.add("fly"); c.style.transform = `translate(${dir > 0 ? "-" : ""}140%, 40px) rotate(${dir > 0 ? -24 : 24}deg)`; }
+    i = (i + dir + n) % n;
+    setTimeout(() => render(true), reduce ? 0 : 230);
+  };
+  const wire = (c) => {
+    let x0 = 0, y0 = 0, dx = 0, dy = 0, t0 = 0, on = false;
+    const sl = c.querySelector(".cs-stamp.l"), sr = c.querySelector(".cs-stamp.r");
+    c.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, a") || n < 2) return;
+      on = true; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; t0 = Date.now(); c.classList.remove("in"); c.classList.add("drag"); c.setPointerCapture(e.pointerId);
+    });
+    c.addEventListener("pointermove", (e) => {
+      const r = c.getBoundingClientRect();
+      if (!on) {   // gentle 3D tilt and a light sheen that follow the pointer
+        if (reduce || e.pointerType !== "mouse") return;
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        c.style.setProperty("--ry", `${(px - 0.5) * 10}deg`); c.style.setProperty("--rx", `${(0.5 - py) * 8}deg`);
+        c.style.setProperty("--gx", `${px * 100}%`); c.style.setProperty("--gy", `${py * 100}%`);
+        return;
+      }
+      dx = e.clientX - x0; dy = e.clientY - y0;
+      c.style.transform = `translate(${dx}px, ${dy * 0.35}px) rotate(${dx / 16}deg)`;
+      sl.style.opacity = Math.min(1, Math.max(0, -dx / 110)); sr.style.opacity = Math.min(1, Math.max(0, dx / 110));
+    });
+    const end = () => {
+      if (!on) return; on = false; c.classList.remove("drag");
+      const fast = Math.abs(dx) / Math.max(1, Date.now() - t0) > 0.6;
+      if (Math.abs(dx) > 110 || (fast && Math.abs(dx) > 40)) return step(dx < 0 ? 1 : -1);
+      c.style.transform = ""; sl.style.opacity = sr.style.opacity = 0;
+    };
+    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+    c.addEventListener("pointerleave", () => { if (!on) { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); } });
+  };
+  const key = (e) => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); };
+  function close() {
+    document.removeEventListener("keydown", key); ov.classList.add("out");
+    if (top && !reduce) { top.classList.remove("in"); top.style.transform = "translateY(40px) scale(.9) rotateX(12deg)"; top.style.opacity = "0"; }
+    setTimeout(() => { ov.remove(); document.body.classList.remove("cs-lock"); if (back && back.focus) back.focus(); }, reduce ? 0 : 240);
+  }
+  document.addEventListener("keydown", key);
+  ov.addEventListener("click", (e) => { if (e.target === ov || e.target === stage) close(); });
+  ov.querySelector(".cs-x").onclick = close;
+  const pb = ov.querySelector("[data-p]"), nb = ov.querySelector("[data-n]");
+  if (pb) pb.onclick = () => step(-1); if (nb) nb.onclick = () => step(1);
+  render(true); ov.querySelector(".cs-x").focus();
+}
+
 async function api(path, opts = {}) {
   const res = await fetch("/api" + path, { headers: { "Content-Type": "application/json" }, credentials: "same-origin", ...opts,
     body: opts.body && typeof opts.body !== "string" ? JSON.stringify(opts.body) : opts.body });
@@ -1111,7 +1192,7 @@ async function viewShoots(clientId, lookParam) {
       <span>${p.rating ? `${p.rating}★ · ${fmt(p.reviews)} Google reviews` : ""}${p.followers ? `${p.rating ? " · " : ""}${compact(p.followers)} followers` : ""}</span>
       <span class="bub-c">${inrK(p.cost_low)}–${inrK(p.cost_high)} <small>${esc(p.cost_unit || "")}</small></span>
       <small class="muted">${esc(p.cost_source === "Quote" ? "Quote from the team" : "Estimate, not a quote")}${p.cost_note ? " · " + esc(p.cost_note) : ""}</small>
-      <small class="muted">Click to lock this cost into the shoot</small></div></div>`;
+      <small class="muted">Click to open the card</small></div></div>`;
   const shown = P.partners.filter((p) => state.shootOn.has(p.circle));
   const looksShown = Lk.looks.filter((l) => !conceptF || l.concept === conceptF);
   const lookCard = (l) => {
@@ -1172,7 +1253,12 @@ async function viewShoots(clientId, lookParam) {
 
   const go = (lid) => (location.hash = `#/shoots/${encodeURIComponent(cid)}${lid ? "/" + lid : ""}`);
   document.getElementById("shootclient").onchange = (e) => (location.hash = `#/shoots/${e.target.value}`);
-  $app.querySelectorAll("[data-look]").forEach((b) => (b.onclick = () => go(b.dataset.look)));
+  const lookItem = (l) => ({ img: l.image_url, kicker: l.concept || "Look · no concept yet", title: l.title || "Untitled look",
+    lines: [l.plan.length ? `${l.plan.length} picked · ${esc(inrK(l.plan.reduce((a, it) => a + (it.cost || 0) * (it.qty || 1), 0)))}` : "No one picked yet", l.notes && !/^From (Pinterest|the team)/.test(l.notes) ? esc(l.notes) : ""],
+    actions: [{ label: look && look.id === l.id ? "Planning this look" : "Plan this shoot →", primary: true, fn: () => go(l.id) }],
+    href: l.source_url, hrefLabel: /pinterest/.test(l.source_url || "") ? "Pinterest ↗" : "Source ↗", initial: (l.title || "L")[0] });
+  $app.querySelectorAll("[data-look]").forEach((b) => (b.onclick = () => cardStack(looksShown.map(lookItem), looksShown.findIndex((l) => String(l.id) === b.dataset.look))));
+  const ph = $app.querySelector(".plan-h img"); if (ph && look) ph.onclick = () => cardStack([lookItem(look)]);
   $app.querySelectorAll("[data-concept]").forEach((b) => (b.onclick = () => { state.conceptF = b.dataset.concept === conceptF ? "" : b.dataset.concept; viewShoots(cid, look && look.id); }));
   const all = document.getElementById("allconcepts"); if (all) all.onclick = (e) => { e.preventDefault(); state.conceptF = ""; viewShoots(cid, look && look.id); };
   document.getElementById("editconcepts").onclick = async (e) => {
@@ -1216,6 +1302,18 @@ async function viewShoots(clientId, lookParam) {
     save({ plan: [...look.plan, { partner_id: p.id, cost: midCost(p), qty: 1 }] });
   };
   $app.querySelectorAll(".pt").forEach((row) => (row.querySelector("[data-add]").onclick = () => addPick(byId[row.dataset.pid])));
+  const partnerCards = (p) => {   // the deck is every partner in the same circle, so a swipe browses the alternatives
+    const deck = shown.filter((q) => q.circle === p.circle);
+    cardStack(deck.map((q) => ({
+      img: q.has_photo ? `/api/shoot/partners/${encodeURIComponent(q.id)}/photo` : "", color: circ[q.circle].color, initial: (q.name || "?")[0],
+      kicker: circ[q.circle].label + (q.sub ? " · " + q.sub : ""), title: q.name,
+      lines: [q.address ? esc(q.address) : "", [q.rating ? `${q.rating}★ · ${fmt(q.reviews)} Google reviews` : "", q.followers ? `${compact(q.followers)} followers` : ""].filter(Boolean).join(" · "),
+        `<b>${esc(inrK(q.cost_low))}–${esc(inrK(q.cost_high))}</b> <small>${esc(q.cost_unit || "")}</small> · ${esc(q.cost_source === "Quote" ? "quote from the team" : "estimate, not a quote")}`],
+      actions: [{ label: look && look.plan.some((it) => it.partner_id === q.id) ? "Already in this shoot" : `Lock ${inrK(midCost(q))} into the shoot`, primary: true, fn: () => addPick(q) }],
+      href: q.instagram ? `https://www.instagram.com/${q.instagram}/` : q.website || "", hrefLabel: q.instagram ? `@${q.instagram} ↗` : "Website ↗",
+    })), deck.indexOf(p));
+  };
+  $app.querySelectorAll(".pt").forEach((row) => { const b = row.querySelector(".pt-n b"); if (b) b.onclick = () => partnerCards(byId[row.dataset.pid]); });
   if (look) {
     document.getElementById("lktitle").onchange = (e) => save({ title: e.target.value }, false);
     document.getElementById("lkconcept").onchange = (e) => save({ concept: e.target.value });
@@ -1246,7 +1344,7 @@ async function viewShoots(clientId, lookParam) {
     const picked = look && look.plan.some((it) => it.partner_id === p.id);
     const m = L.circleMarker([p.lat, p.lng], { radius: picked ? 9 : 6, color: picked ? "#16130f" : "#fff", weight: picked ? 2.5 : 1.5, fillColor: circ[p.circle].color, fillOpacity: 0.9 }).addTo(map);
     m.bindTooltip(bubble(p), { direction: "top", offset: [0, -6], className: "bubtip", opacity: 1 });
-    m.on("click", () => addPick(p));
+    m.on("click", () => partnerCards(p));
     pts.push([p.lat, p.lng]);
   });
   const inCity = pts.filter(([a, b]) => Math.abs(a - 12.97) < 0.2 && Math.abs(b - 77.59) < 0.2);

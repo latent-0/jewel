@@ -1,0 +1,38 @@
+{
+ "engine": "Google AI Mode",
+ "captured_at": "2026-12-17T16:30:00+00:00",
+ "city": "Bengaluru",
+ "method": "Google AI Mode (udm=50), India, English, in a logged-in browser on 17 December 2026. Answers are recorded as the jewellers recommended, in the order shown (map cards first; for answers without cards, the names in the text); descriptions are paraphrased.",
+ "answers": [
+  {
+   "prompt": "best diamond jewellers in Malleshwaram Bengaluru",
+   "answer": "Recommendation cards in order: C. Krishniah Chetty Group of Jewellers (Malleshwaram); Malabar Gold and Diamonds (Malleshwaram); Bhima Jewellers (Malleswaram); GRT Jewellers (Malleswaram); ORRA Fine Jewellery; BlueStone Jewellery Malleshwaram; Kohira Diamonds (lab-grown, Malleshwaram); Wondr Diamonds (lab-grown, Malleswaram).",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "best jewellers in Malleshwaram Bengaluru 560003",
+   "answer": "Recommendation cards in order: GRT Jewellers (Malleswaram); C. Krishniah Chetty Group of Jewellers (Malleshwaram); Bhima Jewellers (Malleswaram); AVR Swarna Mahal Jewellers (Malleswaram East); Malabar Gold and Diamonds (Malleshwaram); Lalithaa Jewellery Mart; Pipada Jewellers; Swagat Jewellers; Sunrise Gold & Diamonds; BlueStone Jewellery Malleshwaram; Emmadi Silver Jewellery.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "best diamond jewellery brand in Bangalore for bridal sets",
+   "answer": "Recommendation cards in order: C. Krishniah Chetty Group of Jewellers; Tanishq Jewellery (Dickenson Road); Malabar Gold and Diamonds (MG Road); ZOYA, from the House of Tata; Tyaani Jewellery (Dickenson Road); Raj Diamonds (Jayanagar); Ananya Jewels.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "closed setting diamond jewellery in Bangalore",
+   "answer": "Recommendation cards in order: Kirtilals Diamond Jewellery Store; GRT Jewellers; Ganjam Jewellers; Glora Diamonds; CaratLane Jewellery.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "diamond jewellery wholesaler in Bangalore",
+   "answer": "Recommendation cards in order: Vijay Gems & Jewellery (Surana Ensemble); Tathyaa Gems & Jewels; Saklecha Diamonds & Jewellery; Grey Gems and Jewellers; V Anand Jewels (Gewerchand Jasraj Jewellers).",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "Is Laxmi Diamonds Malleshwaram Bangalore good for diamond jewellery",
+   "answer": "Card: Laxmi Diamonds - Laxmi Imperial Pvt Ltd (4.7, 30 reviews). Says yes, a strong choice for traditional South Indian closed-setting diamond jewellery: established 2007, a manufacturer and wholesaler with certified natural diamonds in 22kt closed settings and 18kt open settings. Notes it is an upper-floor boutique showroom in Lakshmi Arcade, closed on Sundays, and that for wider walk-in choice Malabar Gold and Diamonds, ORRA and Kohira Diamonds on Sampige Road offer broader browsing.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  }
+ ]
+}

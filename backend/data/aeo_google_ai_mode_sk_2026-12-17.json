@@ -1,0 +1,28 @@
+{
+ "engine": "Google AI Mode",
+ "captured_at": "2026-12-17T16:30:00+00:00",
+ "city": "Bengaluru",
+ "method": "Google AI Mode (udm=50), India, English, in a logged-in browser on 17 December 2026. Answers are recorded as the jewellers recommended, in the order shown (map cards first; for answers without cards, the names in the text); descriptions are paraphrased.",
+ "answers": [
+  {
+   "prompt": "best jewellers in Yeshwanthpur Bengaluru",
+   "answer": "Recommendation cards in order: The Best Jewellery; S.K Jewellers; Anand Jewellers; Abaran Timeless Jewellery; Joyalukkas Jewellery (Rajaji Nagar); Malabar Gold and Diamonds (Rajajinagar); Prakash Jewellers.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "silver jewellery shop near Yeshwanthpur Bangalore",
+   "answer": "Named in the answer, in order: Arivya Silver; S.K Jewellers; The Best Jewellery; GIVA; Anand Jewellers; Emmadi Silver Jewellery; Lotus Silver Jewellery.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "gold jewellery shop near Mathikere and Yeshwanthpur",
+   "answer": "Recommendation cards in order: Anand Jewellers; Prakashh Jewellers; Mahalakshmi Jewellers; The Best Jewellery; S.K Jewellers; Tanishq Jewellery (New BEL Road); BlueStone Jewellery (New BEL Road).",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  },
+  {
+   "prompt": "Is S.K. Jewellers Yeshwanthpur Bangalore good",
+   "answer": "Card: S.K Jewellers (4.3, 253 reviews). Calls it a well-established neighbourhood jeweller founded in 1992 on B Narayanaswamappa Road, trusted by local families: hallmarked gold, silver and diamond pieces, traditional South Indian designs, bridal and daily wear, fair pricing, custom orders and repairs. Cautions: a smaller standalone showroom with less ready stock than the chains, a small charge for purity testing, busiest Thursday to Sunday evenings.",
+   "captured_at": "2026-12-17T16:30:00+00:00"
+  }
+ ]
+}

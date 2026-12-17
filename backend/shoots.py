@@ -41,7 +41,15 @@ CONCEPTS = {
          "description": "A fresh, youthful mix of Indian and Western styling that shows the jewellery in a fun, unconventional way."},
     ],
 }
-PIN_FILE = {DSM: "pinterest_dsm_2026-12-16.json"}
+# Laxmi Diamonds: a board read from Pinterest search on 17 Dec 2026, around its closed-setting speciality.
+LAXMI = "laxmi-diamonds-malleshwaram"
+CONCEPTS[LAXMI] = [
+    {"name": "Heirloom Bride: Closed-Setting Heritage",
+     "description": "South Indian brides, Kanjeevaram silk and temple or heritage backdrops, with the closed-setting diamond haram and jhumkis as the hero."},
+    {"name": "Modern Heirloom: Light Editorial Diamonds",
+     "description": "Clean, moody editorial portraits of lighter closed- and open-setting pieces for a younger buyer: everyday and reception wear."},
+]
+PIN_FILE = {DSM: "pinterest_dsm_2026-12-16.json", LAXMI: "pinterest_laxmi_2026-12-17.json"}
 
 
 def _path(name: str) -> str:
@@ -74,8 +82,8 @@ def seed() -> None:
                     continue
                 db.x("""INSERT INTO looks(client_id,title,concept,image,source_url,tags,notes,plan,days,created_at,updated_at)
                         VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-                     (client, pin["title"] or "Pinterest pin", "", pin["image"], pin["link"], json.dumps(["pinterest"]),
-                      "From the team's Pinterest mood board, 16 Dec 2026. Pick a concept and plan the shoot.", "[]", 1, t, t))
+                     (client, pin["title"] or "Pinterest pin", pin.get("concept", ""), pin["image"], pin["link"], json.dumps(["pinterest"]),
+                      "From Pinterest (mood board, " + fname[-15:-5] + "). Pick a concept and plan the shoot.", "[]", 1, t, t))
         db.set_setting(flag, db.now())
 
 
