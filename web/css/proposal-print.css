@@ -1,0 +1,52 @@
+@page { size: A4; margin: 12mm; }
+@media print {
+  html, body { width: auto; height: auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .kyu-hud, .kyu-veil, .kyu-bar, #progress, #steps, #threads, #road, .switch, .rail button { display: none !important; }
+  .opening, #track, #timeline, #story, #story .crest { height: auto !important; min-height: 0 !important; }
+  header.ighero, #timeline, #story .crest { position: relative !important; top: auto !important; overflow: visible; }
+  header.ighero { min-height: 0 !important; grid-template-columns: minmax(0, 1fr) 37%; gap: 5mm; padding: 12mm 8mm; }
+  header.ighero .intro { padding: 0 !important; }
+  header .phone { width: 100%; min-width: 0; max-width: 64mm; }
+  section { break-before: auto !important; min-height: 0 !important; padding: 7mm 6mm; overflow: visible; }
+  body { font-size: 10.5pt; line-height: 1.4; }
+  h1, h2, h3 { break-after: avoid; }
+  h1 { font-size: 44pt !important; }
+  h2 { font-size: 27pt !important; letter-spacing: -.035em !important; margin: 2mm 0 4mm; }
+  p, li { orphans: 3; widows: 3; }
+  .kx, .kx:not(.kin) { opacity: 1 !important; transform: none !important; }
+  .split, .gallerybody, .crestgrid { gap: 5mm; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .gallery, header.ighero, .phase, .close { break-inside: avoid; }
+  figure { margin: 0; }
+  section.split { display: flow-root; }
+  section.split > figure, .split > .mosaic {
+    float: right; width: 41%; margin: 0 0 4mm 5mm; break-inside: avoid;
+  }
+  section.split > figure { min-height: 38mm; max-height: 64mm; }
+  details, .phaseinfo { clear: both; }
+  .gallerybody { display: block; }
+  .plates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2mm; aspect-ratio: auto; }
+  .plates figure { position: static; width: 100%; height: auto; aspect-ratio: 1; opacity: 1 !important; clip-path: none !important; }
+  .gallerybody .pick { display: inline-block; width: auto; margin-right: 3mm; font-size: 12pt; }
+  #caption { min-height: 0; }
+  #story .crest { padding: 7mm 6mm; }
+  #story .crest>small, #story h2, #story .seal, #story .line:nth-child(n) {
+    position: static; display: block; transform: none; opacity: 1 !important; width: 100%; margin: 2mm auto; text-align: left;
+  }
+  #story .seal { max-width: 40mm; }
+  #story .line strong { font-size: 15pt; }
+  #story .line:nth-child(n) { font-size: 10.5pt; break-inside: avoid; }
+  #timeline { padding: 6mm; }
+  #timeline::after { display: none; }
+  #timeline .rail { position: static; }
+  #timeline .phase:nth-child(n) {
+    display: grid; position: relative; grid-template-columns: 43% minmax(0, 1fr); gap: 4mm;
+    padding: 4mm 0; opacity: 1 !important; visibility: visible !important; text-align: left;
+  }
+  #timeline .phase:nth-child(n) figure {
+    position: static; width: 100%; height: 37mm; mask-image: none; z-index: auto; filter: none;
+  }
+  #timeline .phase:nth-child(n)>div { width: auto; }
+  #timeline .phase p { font-size: 11pt; }
+  .phaseinfo { padding: 4mm 6mm; }
+}

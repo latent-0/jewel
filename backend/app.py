@@ -318,14 +318,79 @@ def view_proposal(pid: int, request: Request):
 
 @app.get("/api/proposals/{pid}/a/{h}")
 def proposal_asset(pid: int, h: str, request: Request):
-    import base64
     p = _proposal(pid)
     allow(request, "proposal", p["client_id"])
+    return _proposal_asset_response(pid, h)
+
+
+def _proposal_asset_response(pid: int, h: str, shared: bool = False):
+    import base64
     a = db.q1("SELECT mime, data FROM proposal_assets WHERE proposal_id=? AND hash=?", (pid, h))
     if not a:
         raise HTTPException(404, "Not found")
     return Response(base64.b64decode(a["data"]), media_type=a["mime"],   # content-addressed: safe to keep for a year
-                    headers={"Cache-Control": "private, max-age=31536000, immutable", "ETag": f'"{h}"'})
+                    headers={"Cache-Control": "private, no-store" if shared else "private, max-age=31536000, immutable",
+                             "ETag": f'"{h}"'})
+
+
+PROPOSAL_SHARE_DAYS = 14
+proposal_share_signer = URLSafeTimedSerializer(config.SECRET_KEY, salt="kyu-proposal-share")
+PROPOSAL_SHARE_HEADERS = {"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer",
+                          "X-Frame-Options": "SAMEORIGIN", "X-Robots-Tag": "noindex, nofollow"}
+
+
+@app.post("/api/proposals/{pid}/share")
+def create_proposal_share(pid: int, request: Request):
+    p = _proposal(pid)
+    allow(request, "proposal", p["client_id"])
+    token = proposal_share_signer.dumps(pid)
+    return {"path": f"/api/proposal-share/{token}", "expires_in_days": PROPOSAL_SHARE_DAYS}
+
+
+def _shared_proposal_id(token: str) -> int:
+    try:
+        pid = proposal_share_signer.loads(token, max_age=PROPOSAL_SHARE_DAYS * 86400)
+    except BadSignature:
+        raise HTTPException(404, "This proposal link is invalid or has expired") from None
+    if type(pid) is not int:
+        raise HTTPException(404, "Proposal not found")
+    _proposal(pid)
+    return pid
+
+
+@app.get("/api/proposal-share/{token}")
+def shared_proposal_page(token: str):
+    _shared_proposal_id(token)
+    html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>KYU proposal</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#180b0e;color:#f9efe2;font:14px system-ui;display:flex;flex-direction:column;height:100dvh}}
+header{{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:12px}}
+button{{font:inherit;color:inherit;background:transparent;border:1px solid #c9a984;border-radius:5px;padding:8px 12px;cursor:pointer}}
+iframe{{border:0;display:block;width:100%;flex:1;min-height:0}}iframe:fullscreen{{height:100%;width:100%}}
+</style></head><body><header><strong>PKB Bridal Couture · KYU</strong><button id="expand" type="button">Full screen</button></header>
+<iframe id="deck" src="/api/proposal-share/{token}/view" title="PKB proposal" allowfullscreen></iframe>
+<script>
+const deck=document.getElementById("deck"), expand=document.getElementById("expand");
+expand.onclick=async()=>{{try{{await deck.requestFullscreen();deck.focus()}}catch{{expand.textContent="Full screen unavailable"}}}};
+document.addEventListener("fullscreenchange",()=>deck.contentWindow.postMessage({{kyu:"present",on:!!document.fullscreenElement}},location.origin));
+addEventListener("message",e=>{{if(e.origin===location.origin&&e.source===deck.contentWindow&&e.data?.kyu==="exit"&&document.fullscreenElement)document.exitFullscreen()}});
+</script></body></html>"""
+    return Response(html, media_type="text/html", headers=PROPOSAL_SHARE_HEADERS)
+
+
+@app.get("/api/proposal-share/{token}/view")
+def shared_proposal_view(token: str):
+    pid = _shared_proposal_id(token)
+    html = db.q1("SELECT html FROM proposals WHERE id=?", (pid,))["html"] or "<p>Empty proposal</p>"
+    html = html.replace(f"/api/proposals/{pid}/a/", f"/api/proposal-share/{token}/a/")
+    html = html.replace("</body>", PRESENT + "</body>") if "</body>" in html else html + PRESENT
+    return Response(html, media_type="text/html", headers=PROPOSAL_SHARE_HEADERS)
+
+
+@app.get("/api/proposal-share/{token}/a/{h}")
+def shared_proposal_asset(token: str, h: str):
+    return _proposal_asset_response(_shared_proposal_id(token), h, shared=True)
 
 
 # ---------------- payload builders ----------------

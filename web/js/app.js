@@ -1470,6 +1470,109 @@ async function viewUsers() {
 }
 
 // ---------- proposals: every image is fetched (and decoded) before the deck shows, then served from cache ----------
+async function portableProposal(proposal) {
+  const base = `/api/proposals/${proposal.id}`;
+  const [page, styles] = await Promise.all([fetch(`${base}/view`), fetch("/css/proposal-print.css?v=1")]);
+  if (!page.ok || !styles.ok) throw new Error("The proposal could not be prepared. Try again after signing in.");
+  let html = await page.text();
+  const printStyles = await styles.text();
+  const pattern = new RegExp(`${base}/a/[0-9a-f]{24}(?![0-9a-f])`, "g");
+  const urls = [...new Set(html.match(pattern) || [])];
+  const embedded = new Map();
+  let next = 0;
+  const loadAssets = async () => {
+    while (next < urls.length) {
+      const url = urls[next++];
+      const response = await fetch(url);
+      const type = response.headers.get("content-type") || "";
+      if (!response.ok || !/^(image\/|font\/|application\/(font|octet-stream|x-font))/.test(type)) {
+        throw new Error("A proposal image or font is unavailable. Please retry the export.");
+      }
+      const blob = await response.blob();
+      if (!blob.size) throw new Error("A proposal image or font was empty. Please retry the export.");
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("An asset could not be embedded. Please retry the export."));
+        reader.readAsDataURL(blob);
+      });
+      embedded.set(url, data);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(6, urls.length) }, loadAssets));
+  html = html.replace(pattern, (url) => embedded.get(url));
+  const style = `<style>${printStyles}</style>`;
+  return /<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, () => style + "</body>") : html + style;
+}
+
+function proposalPrintHTML(html) {
+  const printScript = `<script>
+    (function () {
+      function printProposal() {
+        document.querySelectorAll("details").forEach((detail) => { detail.open = true; });
+        Promise.all([document.fonts.ready, ...Array.from(document.images, (image) => image.decode())])
+          .then(() => requestAnimationFrame(() => requestAnimationFrame(() => window.print())))
+          .catch(() => alert("A proposal image could not be prepared. Close this tab and retry."));
+      }
+      window.addEventListener("load", printProposal, { once: true });
+    })();
+  </script>`;
+  return /<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, () => printScript + "</body>") : html + printScript;
+}
+
+function bindProposalExports(proposal) {
+  const htmlButton = document.getElementById("proposal-html");
+  const pdfButton = document.getElementById("proposal-pdf");
+  if (!htmlButton || !pdfButton) return;
+  let cached;
+  const filename = (proposal.title || "proposal").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "proposal";
+  const exportFile = async (format) => {
+    const tab = format === "pdf" ? window.open("", "_blank") : null;
+    if (format === "pdf" && !tab) return toast("Allow pop-ups to open the PDF print window.");
+    if (tab) {
+      tab.opener = null;
+      tab.document.title = "Preparing proposal PDF";
+      tab.document.body.textContent = "Preparing the proposal and its images…";
+    }
+    const button = format === "pdf" ? pdfButton : htmlButton;
+    const label = button.textContent;
+    htmlButton.disabled = pdfButton.disabled = true;
+    button.textContent = "Preparing…";
+    try {
+      cached ||= portableProposal(proposal);
+      const html = await cached;
+      const file = new Blob([tab ? proposalPrintHTML(html) : html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(file);
+      if (tab) {
+        if (tab.closed) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        tab.location.replace(url);
+        const release = () => { if (tab.closed) { clearInterval(watch); URL.revokeObjectURL(url); } };
+        const watch = setInterval(release, 3000);
+      } else {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename + ".html";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+    } catch (e) {
+      cached = null;
+      tab?.close();
+      toast(e.message || "The proposal export failed. Please retry.");
+    } finally {
+      htmlButton.disabled = pdfButton.disabled = false;
+      button.textContent = label;
+    }
+  };
+  htmlButton.onclick = () => exportFile("html");
+  pdfButton.onclick = () => exportFile("pdf");
+}
+
 async function viewProposal(pid) {
   loading();
   let list; try { list = await api("/proposals"); } catch (e) { return errorView(e); }
@@ -1479,10 +1582,34 @@ async function viewProposal(pid) {
   const total = p.assets.reduce((a, x) => a + x.size, 0);
   $app.innerHTML = `<div class="page-h prop-h"><div><p class="kicker">Proposal${state.me.admin && p.client_name ? " · " + esc(p.client_name) : ""}</p><h1>${esc(p.title || "Proposal")}</h1></div><span class="spacer"></span>
       ${list.length > 1 ? `<select id="propsel" class="btn quiet">${list.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(x.title)}${state.me.admin ? " · " + esc(x.client_name || "") : ""}</option>`).join("")}</select>` : ""}
-      <a class="btn quiet" href="/api/proposals/${p.id}/view" target="_blank" rel="noopener">Open in a new tab ↗</a><button class="btn primary" id="present" disabled>▶ Present</button></div>
+      <a class="btn quiet" href="/api/proposals/${p.id}/view" target="_blank" rel="noopener">Open in a new tab ↗</a>
+      ${p.client_id === "pkb" ? `<button class="btn quiet" id="proposal-html">Export HTML</button><button class="btn quiet" id="proposal-pdf">Export PDF</button>` : ""}
+      <button class="btn quiet" id="proposal-share">Copy share link</button>
+      <button class="btn primary" id="present" disabled>▶ Present</button></div>
+    <p id="proposal-share-result" class="hint" hidden></p>
     <div class="prop-frame" id="pf"><div class="prop-load" id="pl"><p class="kicker">Preparing the proposal</p><div class="prop-bar"><span id="pb"></span></div><p class="muted" id="pt">0 of ${p.assets.length} images</p></div></div>
     <p class="hint">Present goes full screen: → or Space for the next section, ← to go back, Esc to leave.</p>`;
   const sel = document.getElementById("propsel"); if (sel) sel.onchange = () => (location.hash = `#/proposal/${sel.value}`);
+  bindProposalExports(p);
+  const shareButton = document.getElementById("proposal-share");
+  shareButton.onclick = async () => {
+    shareButton.disabled = true;
+    try {
+      const share = await api(`/proposals/${p.id}/share`, { method: "POST" });
+      const link = new URL(share.path, location.origin).href;
+      const result = document.getElementById("proposal-share-result");
+      if (!result) return;
+      result.innerHTML = `View-only link · expires in ${share.expires_in_days} days · <a href="${esc(link)}" target="_blank" rel="noopener">Open shared proposal ↗</a>
+        <input aria-label="Proposal share link" readonly value="${esc(link)}">`;
+      result.hidden = false;
+      try { await navigator.clipboard.writeText(link); toast("Proposal link copied"); }
+      catch { result.querySelector("input").select(); }
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      shareButton.disabled = false;
+    }
+  };
   let done = 0, bytes = 0;
   const tick = (a) => { done++; bytes += a.size; document.getElementById("pb").style.width = `${Math.round((bytes / Math.max(1, total)) * 100)}%`; document.getElementById("pt").textContent = `${done} of ${p.assets.length} images · ${(bytes / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`; };
   // Preload in parallel; images are decoded so the first scroll never waits. Fonts and others are just fetched into the cache.
