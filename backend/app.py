@@ -519,7 +519,12 @@ def delete_brand(bid: str):
 @app.get("/api/audit/{bid}")
 def audit(bid: str, request: Request):
     allow(request, "audit", bid)
-    return audit_payload(bid)
+    payload = audit_payload(bid)
+    if bid == "madanji-meghraj-mg-road":
+        data = config.ROOT / "backend" / "data"
+        payload["exhibition_communities"] = json.loads((data / "madanji_exhibitions.json").read_text(encoding="utf-8"))
+        payload["bridal_references"] = json.loads((data / "madanji_bridal.json").read_text(encoding="utf-8"))
+    return payload
 
 
 # ---------------- competitor set ----------------

@@ -524,3 +524,25 @@ body.cs-lock { overflow: hidden; }
 .prop-bar { width: min(360px, 70vw); height: 3px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; }
 .prop-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a8741c, #e6c983); transition: width .25s ease; }
 .prop-load .muted { color: rgba(243,240,232,.6); font: 11px var(--mono); }
+
+/* ---------- exhibition communities ---------- */
+.exhibitions { margin: 24px 0 28px; padding: clamp(18px, 3vw, 36px); background: #ebe5d7; border: 1px solid var(--rule); }
+.exhibitions-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+.exhibitions-head h2 { font: 500 clamp(28px, 4vw, 42px)/1.1 var(--serif); margin: 6px 0 8px; }
+.exhibitions-head p:last-child { max-width: 65ch; }
+.exhibition-zone { margin-top: 22px; }
+.exhibition-zone h3 { font: 500 25px/1.2 var(--serif); margin: 0 0 10px; }
+.exhibition-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.exhibition-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--rule); background: var(--card); }
+.exhibition-card p { margin: 0; }
+.exhibition-card h4 { margin: 0; font: 500 26px/1.1 var(--serif); }
+.exhibition-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.exhibition-price strong { color: #553711; font-size: 20px; }
+.exhibition-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: auto; padding-top: 6px; }
+.exhibition-links a { text-decoration: underline; text-underline-offset: 3px; }
+.exhibition-references { margin: 0 0 30px; }
+.exhibition-references h2 { font: 500 28px/1.2 var(--serif); margin: 0 0 10px; }
+.exhibition-references a { display: flex; align-items: center; gap: 16px; padding-right: 14px; border: 1px solid var(--rule); background: var(--card); }
+.exhibition-references img { width: min(34%, 124px); height: auto; aspect-ratio: 1; object-fit: contain; }
+.look [hidden] { display: none; }
+@media print { .exhibition-card { break-inside: avoid; } }

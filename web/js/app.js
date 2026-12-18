@@ -636,9 +636,34 @@ function runBadge(run) {
   return `<span>Last refresh ${fmtTime(run.started_at)} <span class="runstat ${cls}">${esc(run.status)}</span>${run.cost_usd ? ` <span class="muted">$${run.cost_usd.toFixed(2)}</span>` : ""}</span>`;
 }
 
+function exhibitionBoard(communities) {
+  const zones = ["South", "East", "North", "West"];
+  return `<section class="exhibitions" aria-labelledby="exhibition-title">
+    <div class="exhibitions-head"><div>
+      <p class="kicker">Bengaluru · Venue shortlist</p>
+      <h2 id="exhibition-title">Apartment &amp; villa exhibitions</h2>
+      <p>Explore communities with publicly listed homes at ₹4 crore or above. Prices refer to example homes. Venue access and event permission are pending.</p>
+    </div>
+    <label class="ctl no-print"><span class="ctl-k">Bengaluru zone</span><select id="exhibition-zone">
+      <option value="">All zones</option>${zones.map((zone) => `<option>${zone}</option>`).join("")}
+    </select></label></div>
+    ${zones.map((zone) => `<section class="exhibition-zone" data-exhibition-zone="${zone}">
+      <h3>${zone} Bengaluru</h3><div class="exhibition-grid">
+      ${communities.filter((community) => community.zone === zone).map((community) => `<article class="exhibition-card">
+        <p class="kicker">${esc(community.area)} · ${esc(community.type)}</p>
+        <h4>${esc(community.name)}</h4>
+        <p class="exhibition-price"><strong>${esc(community.price)}</strong> <small>${esc(community.basis)}</small></p>
+        <p>${esc(community.venue)}</p>
+        <div class="exhibition-links"><a href="${esc(community.source)}" target="_blank" rel="noopener">Price source ↗</a>
+          ${community.project ? `<a href="${esc(community.project)}" target="_blank" rel="noopener">Community details ↗</a>` : ""}</div>
+      </article>`).join("")}</div></section>`).join("")}
+  </section>`;
+}
+
 async function viewAudit(id, preview = false) {
   loading();
   let payload;
+  let exhibitionZone = "";
   try { payload = preview ? previewPayload(decodeURIComponent(id)) : await api("/audit/" + encodeURIComponent(id)); } catch (e) { return errorView(e); }
   const render = () => {
     const data = prepare(payload);
@@ -671,6 +696,13 @@ async function viewAudit(id, preview = false) {
         </div>
         ${s.score == null ? hallmark(null, delta) : hallmark(`<span class="calc" title="Computed by the KYU scoring engine from the metrics in this view">${s.score}</span>`, delta)}
       </header>
+      ${payload.exhibition_communities?.length ? exhibitionBoard(payload.exhibition_communities) : ""}
+      ${payload.bridal_references?.length ? `<section class="exhibition-references" aria-labelledby="bridal-title">
+        <h2 id="bridal-title">Bridal jewellery from the catalogue</h2>
+        <div class="exhibition-grid">${payload.bridal_references.map((item) => `<a href="${esc(item.source)}" target="_blank" rel="noopener">
+          <img src="${esc(item.image)}" alt="" width="124" height="124" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+          <span>${esc(item.title)} ↗</span></a>`).join("")}</div>
+      </section>` : ""}
       <div class="strip">
         <div class="fig"><div class="fig-k">Local search rank</div><div class="fig-v">${localRank ? val(client, "localRank", "#" + localRank) : "—"} <small>of ${ctx.set.length}</small></div>
           <div class="fig-d">${client.m.localRank != null ? `Average position ${val(client, "localRank", client.m.localRank)} on local searches` : "Needs SerpAPI"}</div></div>
@@ -728,6 +760,18 @@ async function viewAudit(id, preview = false) {
       ${state.me.admin && !data.preview && client.is_client ? `<div class="note shootlink"><p><b>Shoot planner.</b> Locations, studios, influencers, photographers, stylists, hair, saree drapers and makeup artists on a map, with a cost calculator and ${esc(client.name)}'s looks.</p><a class="btn sm" href="#/shoots/${encodeURIComponent(client.id)}">Open the shoot planner →</a></div>` : ""}
       <p class="footer-note">KYU Audit for jewellery brands · Official APIs and public business information only · No scraping behind logins.</p>`;
     bindFilters(render, client, data);
+    const zoneSelect = document.getElementById("exhibition-zone");
+    if (zoneSelect) {
+      const filterExhibitions = () => {
+        exhibitionZone = zoneSelect.value;
+        $app.querySelectorAll("[data-exhibition-zone]").forEach((section) => {
+          section.hidden = Boolean(exhibitionZone && exhibitionZone !== section.dataset.exhibitionZone);
+        });
+      };
+      zoneSelect.value = exhibitionZone;
+      zoneSelect.onchange = filterExhibitions;
+      filterExhibitions();
+    }
     document.querySelectorAll("#bench th").forEach((th) => (th.onclick = () => {
       const k = th.dataset.k; if (state.sortKey === k) state.sortAsc = !state.sortAsc; else { state.sortKey = k; state.sortAsc = ["name", "handle", "distanceKm"].includes(k); } render();
     }));
@@ -1199,11 +1243,19 @@ async function viewShoots(clientId, lookParam) {
       <small class="muted">${esc(p.cost_source === "Quote" ? "Quote from the team" : "Estimate, not a quote")}${p.cost_note ? " · " + esc(p.cost_note) : ""}</small>
       <small class="muted">Click to open the card</small></div></div>`;
   const shown = P.partners.filter((p) => state.shootOn.has(p.circle));
-  const looksShown = Lk.looks.filter((l) => !conceptF || l.concept === conceptF);
+  const seenPinterestImages = new Set();
+  const looksShown = Lk.looks.filter((l) => !conceptF || l.concept === conceptF).map((l) => {
+    // Pinterest serves the same image under several size paths. Keep its first thumbnail on the board.
+    const asset = l.image_url?.match(/^https:\/\/i\.pinimg\.com\/[^/]+\/([^?#]+)/i)?.[1];
+    if (!asset) return l;
+    if (seenPinterestImages.has(asset)) return { ...l, image_url: null, repeatedImage: true };
+    seenPinterestImages.add(asset);
+    return l;
+  });
   const lookCard = (l) => {
     const tot = l.plan.reduce((s, it) => s + it.cost * it.qty, 0);
     return `<button class="look ${look && look.id === l.id ? "on" : ""}" data-look="${l.id}">
-      ${l.image_url ? `<img src="${esc(l.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="look-ph">No image</span>`}
+      ${l.image_url ? `<img src="${esc(l.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="look-ph" hidden>Image unavailable · open source</span>` : `<span class="look-ph">${l.repeatedImage ? "Photo shown on another look" : "No image"}</span>`}
       <span class="look-t">${esc(l.title || "Untitled look")}</span>
       <span class="look-m">${esc(l.concept || "No concept yet")}${l.plan.length ? ` · ${l.plan.length} picked · ${inrK(tot)}` : ""}</span></button>`;
   };
