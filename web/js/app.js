@@ -644,18 +644,31 @@ function exhibitionBoard(communities) {
       <h2 id="exhibition-title">Apartment &amp; villa exhibitions</h2>
       <p>Explore communities with publicly listed homes at ₹4 crore or above. Prices refer to example homes. Venue access and event permission are pending.</p>
     </div>
-    <label class="ctl no-print"><span class="ctl-k">Bengaluru zone</span><select id="exhibition-zone">
-      <option value="">All zones</option>${zones.map((zone) => `<option>${zone}</option>`).join("")}
-    </select></label></div>
+    </div>
+    <div class="exhibition-filter no-print" role="group" aria-label="Filter by Bengaluru zone">
+      ${["", ...zones].map((zone) => `<button type="button" data-exhibition-filter="${zone}" aria-pressed="${!zone}">
+        ${zone || "All zones"} <span>${zone ? communities.filter((community) => community.zone === zone).length : communities.length}</span>
+      </button>`).join("")}
+    </div>
     ${zones.map((zone) => `<section class="exhibition-zone" data-exhibition-zone="${zone}">
       <h3>${zone} Bengaluru</h3><div class="exhibition-grid">
       ${communities.filter((community) => community.zone === zone).map((community) => `<article class="exhibition-card">
-        <p class="kicker">${esc(community.area)} · ${esc(community.type)}</p>
-        <h4>${esc(community.name)}</h4>
-        <p class="exhibition-price"><strong>${esc(community.price)}</strong> <small>${esc(community.basis)}</small></p>
-        <p>${esc(community.venue)}</p>
-        <div class="exhibition-links"><a href="${esc(community.source)}" target="_blank" rel="noopener">Price source ↗</a>
-          ${community.project ? `<a href="${esc(community.project)}" target="_blank" rel="noopener">Community details ↗</a>` : ""}</div>
+        <figure class="exhibition-image">
+          <div class="exhibition-image-fallback">Project image unavailable</div>
+          <img src="${esc(community.image)}" alt="${esc(community.imageAlt)}" width="800" height="450" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true">
+          <span class="exhibition-type">${esc(community.type)}</span>
+          <figcaption><a href="${esc(community.imageSource)}" target="_blank" rel="noopener">${esc(community.imageCredit)} ↗</a></figcaption>
+        </figure>
+        <div class="exhibition-card-body">
+          <div class="exhibition-card-title"><div><p class="kicker">${esc(community.area)}</p><h4>${esc(community.name)}</h4></div>
+            <p class="exhibition-price"><strong>${esc(community.price)}</strong><small>${esc(community.basis)}</small></p></div>
+          <p class="exhibition-venue">${esc(community.venue)}</p>
+          <div class="exhibition-links">
+            <a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(community.name + " " + community.area + " Bengaluru")}" target="_blank" rel="noopener">View on map ↗</a>
+            <a href="${esc(community.source)}" target="_blank" rel="noopener">Price source ↗</a>
+            ${community.project ? `<a href="${esc(community.project)}" target="_blank" rel="noopener">Community details ↗</a>` : ""}
+          </div>
+        </div>
       </article>`).join("")}</div></section>`).join("")}
   </section>`;
 }
@@ -760,17 +773,21 @@ async function viewAudit(id, preview = false) {
       ${state.me.admin && !data.preview && client.is_client ? `<div class="note shootlink"><p><b>Shoot planner.</b> Locations, studios, influencers, photographers, stylists, hair, saree drapers and makeup artists on a map, with a cost calculator and ${esc(client.name)}'s looks.</p><a class="btn sm" href="#/shoots/${encodeURIComponent(client.id)}">Open the shoot planner →</a></div>` : ""}
       <p class="footer-note">KYU Audit for jewellery brands · Official APIs and public business information only · No scraping behind logins.</p>`;
     bindFilters(render, client, data);
-    const zoneSelect = document.getElementById("exhibition-zone");
-    if (zoneSelect) {
-      const filterExhibitions = () => {
-        exhibitionZone = zoneSelect.value;
+    const zoneButtons = $app.querySelectorAll("[data-exhibition-filter]");
+    if (zoneButtons.length) {
+      const filterExhibitions = (zone) => {
+        exhibitionZone = zone;
+        zoneButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.exhibitionFilter === zone));
+        });
         $app.querySelectorAll("[data-exhibition-zone]").forEach((section) => {
-          section.hidden = Boolean(exhibitionZone && exhibitionZone !== section.dataset.exhibitionZone);
+          section.hidden = Boolean(zone && zone !== section.dataset.exhibitionZone);
         });
       };
-      zoneSelect.value = exhibitionZone;
-      zoneSelect.onchange = filterExhibitions;
-      filterExhibitions();
+      zoneButtons.forEach((button) => {
+        button.onclick = () => filterExhibitions(button.dataset.exhibitionFilter);
+      });
+      filterExhibitions(exhibitionZone);
     }
     document.querySelectorAll("#bench th").forEach((th) => (th.onclick = () => {
       const k = th.dataset.k; if (state.sortKey === k) state.sortAsc = !state.sortAsc; else { state.sortKey = k; state.sortAsc = ["name", "handle", "distanceKm"].includes(k); } render();

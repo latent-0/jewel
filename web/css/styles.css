@@ -526,20 +526,34 @@ body.cs-lock { overflow: hidden; }
 .prop-load .muted { color: rgba(243,240,232,.6); font: 11px var(--mono); }
 
 /* ---------- exhibition communities ---------- */
-.exhibitions { margin: 24px 0 28px; padding: clamp(18px, 3vw, 36px); background: #ebe5d7; border: 1px solid var(--rule); }
+.exhibitions { margin: 24px 0 28px; padding: clamp(16px, 3vw, 36px); background: #ebe5d7; border: 1px solid var(--rule); border-radius: 16px; }
 .exhibitions-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
 .exhibitions-head h2 { font: 500 clamp(28px, 4vw, 42px)/1.1 var(--serif); margin: 6px 0 8px; }
 .exhibitions-head p:last-child { max-width: 65ch; }
 .exhibition-zone { margin-top: 22px; }
-.exhibition-zone h3 { font: 500 25px/1.2 var(--serif); margin: 0 0 10px; }
-.exhibition-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
-.exhibition-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--rule); background: var(--card); }
+.exhibition-zone h3 { font: 500 27px/1.2 var(--serif); margin: 0 0 10px; }
+.exhibition-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 22px; }
+.exhibition-filter button { background: var(--card); border: 1px solid var(--rule-2); border-radius: 999px; padding: 7px 13px; }
+.exhibition-filter button span { margin-left: 5px; opacity: .78; }
+.exhibition-filter button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.exhibition-filter button:focus-visible, .exhibition-links a:focus-visible, .exhibition-image a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.exhibition-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 16px; }
+.exhibition-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; border: 1px solid var(--rule); background: var(--card); box-shadow: 0 9px 18px -16px #423017; }
+.exhibition-image { position: relative; aspect-ratio: 16 / 9; margin: 0; background: #dad0be; }
+.exhibition-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.exhibition-image-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-2); }
+.exhibition-type, .exhibition-image figcaption { position: absolute; border-radius: 5px; padding: 4px 8px; font-size: 12px; }
+.exhibition-type { top: 10px; left: 10px; color: var(--ink); background: var(--card); }
+.exhibition-image figcaption { bottom: 8px; right: 8px; color: #fff; background: #16130fe8; }
+.exhibition-card-body { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: clamp(14px, 2vw, 22px); }
+.exhibition-card-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 8px 16px; }
 .exhibition-card p { margin: 0; }
 .exhibition-card h4 { margin: 0; font: 500 26px/1.1 var(--serif); }
-.exhibition-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-.exhibition-price strong { color: #553711; font-size: 20px; }
-.exhibition-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: auto; padding-top: 6px; }
-.exhibition-links a { text-decoration: underline; text-underline-offset: 3px; }
+.exhibition-price { display: flex; flex-direction: column; line-height: 1.35; }
+.exhibition-price strong { color: #553711; font-size: 22px; }
+.exhibition-venue { color: var(--ink-2); }
+.exhibition-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: auto; border-top: 1px solid var(--rule); padding-top: 12px; }
+.exhibition-links a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
 .exhibition-references { margin: 0 0 30px; }
 .exhibition-references h2 { font: 500 28px/1.2 var(--serif); margin: 0 0 10px; }
 .exhibition-references a { display: flex; align-items: center; gap: 16px; padding-right: 14px; border: 1px solid var(--rule); background: var(--card); }

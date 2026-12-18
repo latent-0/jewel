@@ -8,7 +8,11 @@
     "basis": "4 BHK listing",
     "venue": "Ask the association about a weekend clubhouse showcase and outside-vendor access.",
     "source": "https://www.magicbricks.com/project-prestige-falcon-city-4bhk-for-sale-in-bangalore-pppfs",
-    "project": "https://proplisto.com/prestige-falcon-city"
+    "project": "https://proplisto.com/prestige-falcon-city",
+    "image": "/images/exhibitions/prestige-falcon-city.webp",
+    "imageSource": "https://www.magicbricks.com/prestige-falcon-city-kanakapura-road-bangalore-pdpid-4d4235303432363237",
+    "imageCredit": "Magicbricks",
+    "imageAlt": "Prestige Falcon City apartment towers"
   },
   {
     "zone": "South",
@@ -18,7 +22,11 @@
     "price": "₹4.72 Cr",
     "basis": "4 BHK listing",
     "venue": "Ask the clubhouse team about the banquet hall for an appointment-led preview.",
-    "source": "https://www.jllhomes.co.in/villas-new/bengaluru/nambiar-bellezea"
+    "source": "https://www.jllhomes.co.in/villas-new/bengaluru/nambiar-bellezea",
+    "image": "/images/exhibitions/nambiar-bellezea.webp",
+    "imageSource": "https://www.tripadvisor.com.au/Hotel_Review-g297628-d25073385-Reviews-Nambiar_Club_Bellezea-Bengaluru_Bangalore_District_Karnataka.html",
+    "imageCredit": "Tripadvisor · Club Bellezea",
+    "imageAlt": "Club Bellezea exterior at Nambiar Bellezea"
   },
   {
     "zone": "East",
@@ -28,7 +36,11 @@
     "price": "₹6.90 Cr",
     "basis": "Published starting price",
     "venue": "Check whether the residents’ clubhouse accepts private trunk shows.",
-    "source": "https://www.squareyards.com/bangalore-residential-property/prestige-white-meadows/1403/project"
+    "source": "https://www.squareyards.com/bangalore-residential-property/prestige-white-meadows/1403/project",
+    "image": "/images/exhibitions/prestige-white-meadows.webp",
+    "imageSource": "https://housing.com/in/buy/projects/page/31907-prestige-white-meadows-by-prestige-projects-pvt-ltd-in-whitefield",
+    "imageCredit": "Housing.com",
+    "imageAlt": "Apartment towers at Prestige White Meadows"
   },
   {
     "zone": "East",
@@ -39,7 +51,11 @@
     "basis": "Published starting price",
     "venue": "Ask community management about a small, resident-sponsored clubhouse exhibition.",
     "source": "https://www.getrightproperty.com/residential/projects/bengaluru/whitefield/windmills-of-your-mind-5336a9d5fa84a00e03af6b2b1f349398",
-    "project": "https://www.totalenvironment.in/projects-windmillsofyourmind/"
+    "project": "https://www.totalenvironment.in/projects-windmillsofyourmind/",
+    "image": "/images/exhibitions/windmills-of-your-mind.webp",
+    "imageSource": "https://img.squareyards.com/secondaryPortal/638604506659490086-280824020425425.jpg",
+    "imageCredit": "Square Yards",
+    "imageAlt": "Brick façade and planted terraces at Windmills of Your Mind"
   },
   {
     "zone": "North",
@@ -49,7 +65,11 @@
     "price": "₹5.11 Cr",
     "basis": "Developer starting price",
     "venue": "Ask the property team about a clubhouse preview with timed appointments.",
-    "source": "https://www.embassylaketerraces.com/embassy-lake-terraces-bangalore-apartments/"
+    "source": "https://www.embassylaketerraces.com/embassy-lake-terraces-bangalore-apartments/",
+    "image": "/images/exhibitions/embassy-lake-terraces.webp",
+    "imageSource": "https://propkonnect.com/Project-Images/EmbassyGroup-BANGALORE/EmbassyLakeTerraces-Bangalore/Embassy%20Lake%20Terraces%20tower%20view.jpeg",
+    "imageCredit": "PropKonnect",
+    "imageAlt": "Embassy Lake Terraces apartment towers in Hebbal"
   },
   {
     "zone": "North",
@@ -60,7 +80,11 @@
     "basis": "4 BHK resale listing",
     "venue": "Ask clubhouse management about a resident-led jewellery preview.",
     "source": "https://housing.com/in/buy/resale/page/20576612-4-bhk-villa-in-hosahalli-for-rs-100000000",
-    "project": "https://www.embassyboulevard.com/embassy-boulevard-bangalore-villas/"
+    "project": "https://www.embassyboulevard.com/embassy-boulevard-bangalore-villas/",
+    "image": "/images/exhibitions/embassy-boulevard.webp",
+    "imageSource": "https://interrni.com/images/projects/bespoke-residential/boulevard-villa-1.jpg",
+    "imageCredit": "Interrni",
+    "imageAlt": "Villa exterior at Embassy Boulevard"
   },
   {
     "zone": "West",
@@ -71,7 +95,11 @@
     "basis": "3 BHK listing",
     "venue": "Ask management about the Midori or Kaze club lounges for a small preview.",
     "source": "https://www.magicbricks.com/propertyDetails/3-BHK-2678-Sq-ft-Multistorey-Apartment-FOR-Sale-Rajaji-Nagar-in-Bangalore%26id%3D4d423837313436353933",
-    "project": "https://www.kessaku.in/"
+    "project": "https://www.kessaku.in/",
+    "image": "/images/exhibitions/phoenix-kessaku.webp",
+    "imageSource": "https://www.squareyards.com/sale/resale-properties-in-the-phoenix-mills-kessaku-bangalore",
+    "imageCredit": "Square Yards",
+    "imageAlt": "Apartment tower and grounds at Phoenix Kessaku"
   },
   {
     "zone": "West",
@@ -81,6 +109,10 @@
     "price": "₹4.56 Cr",
     "basis": "Reported 4 BHK resale asking price",
     "venue": "Ask the residents’ association whether it has a common space and permits commercial events.",
-    "source": "https://mypropertypoint.com/blog/4-bhk-luxury-apartments-in-bangalore-2026"
+    "source": "https://mypropertypoint.com/blog/4-bhk-luxury-apartments-in-bangalore-2026",
+    "image": "/images/exhibitions/sobha-rajvilas.webp",
+    "imageSource": "https://homecompass.in/project/sobha-rajvilas",
+    "imageCredit": "HomeCompass · completion photo",
+    "imageAlt": "Sobha Rajvilas apartment tower after completion"
   }
 ]
