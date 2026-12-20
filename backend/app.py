@@ -8,13 +8,14 @@ import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from pydantic import BaseModel
 
-from . import collectors, config, db, jobs, leads, shoots
+from . import bookings, collectors, config, db, footfall, jobs, leads, shoots
 
 app = FastAPI(title="KYU Audit for Jewellery Brands")
 
@@ -44,7 +45,7 @@ def startup() -> None:
 # checks the feature and the jeweller on the server.
 ADMIN_USER = "kyu_admin"
 FEATURES = {"audit": "Their own audit", "leads": "Wedding leads", "shoots": "Shoot planner and Pinterest looks",
-            "proposal": "Their proposal"}
+            "proposal": "Their proposal", "footfall": "Footfall tools: bookings, events, gold rate, rankings, reviews, reminders"}
 SESSION_AGE = 7 * 86400
 
 
@@ -700,6 +701,14 @@ def cron(request: Request, client: str = "", steps: str = "", force: bool = Fals
                 lead_runs[c["id"]] = f"{type(e).__name__}: {e}"[:160]
         if steps == "leads":
             return {"refreshed": None, "leads": lead_runs}
+    if not steps:  # weekly near-me ranking, for stores where someone has run it once
+        for c in db.q("SELECT id FROM brands WHERE is_client=1 AND is_sample=0"):
+            last = db.get_setting(f"nearme:{c['id']}")
+            if last and datetime.fromisoformat(last["at"]) < datetime.now(timezone.utc) - timedelta(days=7):
+                try:
+                    footfall.run_nearme(c["id"], last["query"])
+                except Exception:  # noqa: BLE001
+                    pass
     bid = client if (force and client) else jobs.due_client()
     if not bid:
         return {"refreshed": None}
@@ -1014,6 +1023,163 @@ def look_image(look_id: int, request: Request):
     head, _, data = img.partition(",")
     mime = head[5:].split(";")[0] or "image/jpeg"
     return Response(base64.b64decode(data), media_type=mime, headers={"Cache-Control": "private, max-age=86400"})
+
+
+# ---------------- footfall tools: private viewing bookings, events, gold rate, rankings, reviews ----------------
+class BookIn(BaseModel):
+    name: str = ""
+    phone: str = ""
+    email: str = ""
+    occasion: str = ""
+    event_date: str = ""
+    visit_date: str = ""
+    slot: str = ""
+    party_size: int = 2
+    interests: list[str] = []
+    budget: str = ""
+    message: str = ""
+    source: str = ""
+    ref: str = ""
+    consent: bool = False
+    event: int | None = None
+    token: str = ""
+    website: str = ""  # left empty by people; bots fill every field
+
+
+def _client(cid: str) -> dict:
+    info = bookings.store_info(cid)
+    if not info:
+        raise HTTPException(404, "Store not found")
+    return info
+
+
+@app.get("/api/public/{cid}/book")
+def public_book(cid: str, event: int | None = None, t: str = ""):
+    d = bookings.public_page(cid)
+    if not d:
+        raise HTTPException(404, "Store not found")
+    if event:
+        d["invite"] = bookings.event_for_invite(cid, event, t)
+    return d
+
+
+@app.post("/api/public/{cid}/book")
+def public_book_post(cid: str, body: BookIn):
+    _client(cid)
+    if body.website:
+        return {"ok": True, "code": "V000000"}  # quietly drop bots
+    try:
+        r = bookings.create(cid, body.model_dump())
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True, **r}
+
+
+@app.get("/api/brands/{cid}/footfall")
+def footfall_dash(cid: str, request: Request):
+    allow(request, "footfall", cid)
+    _client(cid)
+    d = bookings.dashboard(cid)
+    d["nearme"] = footfall.nearme(cid)
+    d["reviews"] = footfall.reviews(cid)
+    return d
+
+
+@app.post("/api/brands/{cid}/bookings")
+def staff_booking(cid: str, body: BookIn, request: Request):
+    u = allow(request, "footfall", cid)
+    _client(cid)
+    try:
+        r = bookings.create(cid, body.model_dump(), by=u["username"])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return r
+
+
+@app.put("/api/bookings/{bid}")
+def put_booking(bid: int, body: dict, request: Request):
+    row = db.q1("SELECT client_id FROM bookings WHERE id=?", (bid,))
+    allow(request, "footfall", (row or {}).get("client_id", ""))
+    if not row:
+        raise HTTPException(404, "Booking not found")
+    try:
+        bookings.update(bid, body)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.put("/api/brands/{cid}/booking-settings")
+def put_booking_settings(cid: str, body: dict, request: Request):
+    allow(request, "footfall", cid)
+    _client(cid)
+    try:
+        return bookings.save_settings(cid, body)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/brands/{cid}/events")
+def post_event(cid: str, body: dict, request: Request):
+    allow(request, "footfall", cid)
+    _client(cid)
+    try:
+        return {"id": bookings.save_event(cid, body)}
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.put("/api/events/{eid}")
+def put_event(eid: int, body: dict, request: Request):
+    row = db.q1("SELECT client_id FROM store_events WHERE id=?", (eid,))
+    allow(request, "footfall", (row or {}).get("client_id", ""))
+    if not row:
+        raise HTTPException(404, "Event not found")
+    if body.get("active") is False:
+        db.x("UPDATE store_events SET active=0, updated_at=? WHERE id=?", (db.now(), eid))
+        return {"ok": True}
+    try:
+        bookings.save_event(row["client_id"], body, eid)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.put("/api/brands/{cid}/gold")
+def put_gold(cid: str, body: dict, request: Request):
+    u = allow(request, "footfall", cid)
+    _client(cid)
+    try:
+        return bookings.save_gold(cid, body, u["username"])
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/brands/{cid}/nearme")
+def post_nearme(cid: str, body: dict, request: Request):
+    allow(request, "footfall", cid)
+    _client(cid)
+    try:
+        return footfall.run_nearme(cid, str(body.get("query") or ""))
+    except (RuntimeError, httpx.HTTPError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/brands/{cid}/reviews/refresh")
+def post_reviews(cid: str, request: Request):
+    allow(request, "footfall", cid)
+    _client(cid)
+    try:
+        return footfall.fetch_reviews(cid)
+    except (RuntimeError, httpx.HTTPError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/book/{cid}")
+@app.get("/exchange/{cid}")
+@app.get("/event/{cid}/{eid}")
+def book_page(cid: str, eid: int | None = None):
+    return FileResponse(WEB / "book.html", headers={"Cache-Control": "no-cache"})
 
 # ---------------- web app ----------------
 @app.get("/")

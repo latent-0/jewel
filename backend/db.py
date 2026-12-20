@@ -90,6 +90,19 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT PRIMARY KEY, pw_hash TEXT NOT NULL, client_id TEXT, features TEXT DEFAULT '[]', active INTEGER DEFAULT 1,
   created_at TEXT, last_login TEXT
 );
+CREATE TABLE IF NOT EXISTS bookings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, code TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL,
+  email TEXT DEFAULT '', occasion TEXT DEFAULT '', event_date TEXT DEFAULT '', visit_date TEXT NOT NULL, slot TEXT NOT NULL,
+  party_size INTEGER DEFAULT 2, interests TEXT DEFAULT '[]', budget TEXT DEFAULT '', message TEXT DEFAULT '',
+  source TEXT DEFAULT 'direct', ref TEXT DEFAULT '', lead_id INTEGER, status TEXT DEFAULT 'requested', purchase_value INTEGER,
+  notes TEXT DEFAULT '', consent INTEGER DEFAULT 0, created_by TEXT DEFAULT 'customer', created_at TEXT, updated_at TEXT,
+  confirmed_at TEXT, visited_at TEXT, purchased_at TEXT, event_id INTEGER
+);
+CREATE TABLE IF NOT EXISTS store_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, title TEXT NOT NULL, kind TEXT DEFAULT 'Trunk show',
+  date TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT DEFAULT '', capacity INTEGER DEFAULT 30, venue TEXT DEFAULT '',
+  description TEXT DEFAULT '', public INTEGER DEFAULT 1, token TEXT NOT NULL, active INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT
+);
 CREATE TABLE IF NOT EXISTS proposals (
   id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, title TEXT, html TEXT DEFAULT '', assets TEXT DEFAULT '[]',
   created_at TEXT, updated_at TEXT
@@ -179,7 +192,7 @@ def x(sql: str, args=()) -> int:
     return _run(lambda c: c.execute(sql, _args(args)).lastrowid)
 
 
-_ID_TABLES = ("stores", "metric_snapshots", "aeo_prompts", "aeo_results", "season_events", "footfall", "runs", "looks", "proposals")
+_ID_TABLES = ("stores", "metric_snapshots", "aeo_prompts", "aeo_results", "season_events", "footfall", "runs", "looks", "proposals", "bookings", "store_events")
 
 
 def _has_id(sql: str) -> bool:

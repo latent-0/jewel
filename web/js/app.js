@@ -468,7 +468,7 @@ async function viewHome() {
   const coversHTML = `<p class="kicker">What an assay covers</p><ol class="covers">${COVERS.map(([t, d], i) => `<li><span class="n">${two(i + 1)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("")}</ol>`;
   if (!state.me.admin && state.me.user) {
     const links = [can("audit") && [`#/audit/${encodeURIComponent(state.me.client_id)}`, "Your audit"], can("leads") && ["#/leads", "Wedding leads"],
-      can("shoots") && ["#/shoots", "Shoot planner"], can("proposal") && ["#/proposal", "Your proposal"]].filter(Boolean);
+      can("shoots") && ["#/shoots", "Shoot planner"], can("proposal") && ["#/proposal", "Your proposal"], can("footfall") && ["#/footfall", "Footfall tools"]].filter(Boolean);
     right.innerHTML = coversHTML + `<p class="kicker" style="margin-top:18px">${esc(state.me.client_name || "")}</p>${links.map(([h, t]) => `<a class="btn" style="margin:0 8px 8px 0" href="${h}">${t}</a>`).join("")}`;
   } else if (!state.me.admin) {
     right.innerHTML = coversHTML + `<a class="btn" href="#/login">Log in</a>`;
@@ -1183,6 +1183,7 @@ async function viewLeads(clientId) {
       <div class="act">
         <button class="btn sm" data-copy="comment">Copy comment</button>
         <button class="btn sm" data-copy="dm">Copy DM</button>
+        <button class="btn sm quiet" data-booklink>Copy booking link</button>
         <select data-status>${d.statuses.map((s) => `<option ${s === l.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
         <textarea data-notes placeholder="Notes: HNI check, who replied, visit date…">${esc(l.notes || "")}</textarea>
       </div>
@@ -1207,6 +1208,10 @@ async function viewLeads(clientId) {
       const text = b.dataset.copy === "dm" ? l.dm_draft : l.comment_draft;
       try { await navigator.clipboard.writeText(text); toast("Copied"); } catch { prompt("Copy this:", text); }
     }));
+    el.querySelector("[data-booklink]").onclick = async () => {
+      const u = `${location.origin}/book/${encodeURIComponent(cid)}?src=lead&ref=${l.id}`;
+      try { await navigator.clipboard.writeText(u); toast("Booking link copied: add it to the DM"); } catch { prompt("Copy this:", u); }
+    };
     el.querySelector("[data-status]").onchange = async (e) => { await api(`/leads/${l.id}`, { method: "PUT", body: { status: e.target.value } }); l.status = e.target.value; toast("Saved"); };
     el.querySelector("[data-notes]").onchange = async (e) => { await api(`/leads/${l.id}`, { method: "PUT", body: { notes: e.target.value } }); toast("Notes saved"); };
   });
@@ -1653,6 +1658,282 @@ async function viewProposal(pid) {
 }
 
 // ---------- router ----------
+// ---------- footfall tools: bookings, events, gold rate, near-me ranking, reviews, reminders, calendar ----------
+const FF_TABS = [["bookings", "Bookings"], ["events", "Events"], ["gold", "Gold rate"], ["nearme", "Near me"], ["reviews", "Reviews"], ["reminders", "Reminders"], ["calendar", "Calendar"]];
+const FF_CHANNELS = [["instagram", "Instagram bio"], ["google", "Google profile"], ["whatsapp", "WhatsApp status"], ["website", "Website"], ["planner", "Wedding planners"], ["elite", "The Elite hamper card"], ["counter", "In-store QR / counter"]];
+const waLink = (phone, text) => `https://wa.me/${String(phone || "").replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+const dayLabel = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("Copied"); } catch { prompt("Copy this:", t); } }
+
+async function viewFootfall(clientId, tab) {
+  loading();
+  let clients;
+  try { clients = state.me.admin ? await api("/brands?clients_only=true") : [{ id: state.me.client_id, name: state.me.client_name }]; } catch (e) { return errorView(e); }
+  clients = clients.filter((c) => !c.is_sample);
+  const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
+  if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
+  tab = FF_TABS.some(([k]) => k === tab) ? tab : "bookings";
+  let d;
+  try { d = await api(`/brands/${encodeURIComponent(cid)}/footfall`); } catch (e) { return errorView(e); }
+  const base = `${location.origin}/book/${encodeURIComponent(cid)}`;
+  const go = (t) => (location.hash = `#/footfall/${encodeURIComponent(cid)}/${t}`);
+  const reload = () => viewFootfall(cid, tab);
+  const f = d.funnel;
+  $app.innerHTML = `
+    <div class="page-h"><div><p class="kicker">Footfall · ${esc(d.store.name)}</p><h1>Bring people into the store</h1></div><span class="spacer"></span>
+      ${clients.length > 1 ? `<select id="ffclient" class="btn quiet">${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` : ""}</div>
+    <div class="ff-kpis">
+      ${[["Booked", f.booked], ["Visited", f.visited, f.booked ? Math.round((f.visited / f.booked) * 100) + "% of bookings" : ""], ["Purchased", f.purchased, f.visited ? Math.round((f.purchased / f.visited) * 100) + "% of visits" : ""],
+         ["Sales from bookings", inr(f.value), "entered by the store"], ["To update", f.to_update, "past visits without an outcome"]].map(([k, v, s]) => `<div class="ff-kpi"><span>${k}</span><b>${typeof v === "number" ? fmt(v) : v}</b><small>${s || "&nbsp;"}</small></div>`).join("")}
+    </div>
+    <nav class="ff-tabs">${FF_TABS.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" data-tab="${k}">${l}${k === "reminders" && d.reminders.length ? ` <i>${d.reminders.length}</i>` : ""}</button>`).join("")}</nav>
+    <div id="ffbody" class="ff-body"></div>`;
+  const sel = document.getElementById("ffclient"); if (sel) sel.onchange = () => (location.hash = `#/footfall/${sel.value}/${tab}`);
+  $app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+  const body = document.getElementById("ffbody");
+  ({ bookings: ffBookings, events: ffEvents, gold: ffGold, nearme: ffNearme, reviews: ffReviews, reminders: ffReminders, calendar: ffCalendar })[tab](body, d, { cid, base, reload });
+}
+
+function bookingCard(b, d) {
+  const past = b.visit_date < d.today;
+  const confirmText = `Hello ${b.name.split(" ")[0]}, this is ${d.store.name}. Your private viewing is confirmed for ${dayLabel(b.visit_date)} at ${b.slot}. We look forward to welcoming you.`;
+  return `<article class="ff-bk ${["purchased", "cancelled", "no-show"].includes(b.status) ? "done" : ""} ${past && ["requested", "confirmed"].includes(b.status) ? "due" : ""}" data-id="${b.id}">
+    <div class="ff-when"><b>${dayLabel(b.visit_date)}</b><span>${esc(b.slot)}</span><small>${esc(b.code)}</small></div>
+    <div class="ff-who"><h3>${esc(b.name)} <small>${b.party_size} ${b.party_size === 1 ? "person" : "people"}</small></h3>
+      <p><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email ? ` · ${esc(b.email)}` : ""} · from <b>${esc(b.source_label)}</b>${b.ref ? ` (${esc(b.ref)})` : ""}${b.event_id ? " · event RSVP" : ""}</p>
+      <p>${[b.occasion, b.event_date && "on " + dayLabel(b.event_date), b.budget].filter(Boolean).map(esc).join(" · ")}</p>
+      ${b.interests.length ? `<p>${b.interests.map((i) => `<span class="sig">${esc(i)}</span>`).join("")}</p>` : ""}
+      ${b.message ? `<p class="muted">“${esc(b.message)}”</p>` : ""}</div>
+    <div class="ff-act">
+      <select data-status>${d.statuses.map((s) => `<option ${s === b.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+      <input data-value type="number" min="0" placeholder="Sale value ₹" value="${b.purchase_value ?? ""}" ${b.status === "purchased" ? "" : "hidden"}>
+      <a class="btn sm" target="_blank" rel="noopener" href="${waLink(b.phone, confirmText)}">WhatsApp to confirm</a>
+      <textarea data-notes placeholder="Notes: pieces shown, follow-up…">${esc(b.notes || "")}</textarea>
+    </div></article>`;
+}
+function bindBookingCards(root, d, reload) {
+  root.querySelectorAll(".ff-bk").forEach((el) => {
+    const id = el.dataset.id, v = el.querySelector("[data-value]");
+    el.querySelector("[data-status]").onchange = async (e) => {
+      try { await api(`/bookings/${id}`, { method: "PUT", body: { status: e.target.value } }); toast("Saved"); v.hidden = e.target.value !== "purchased"; if (e.target.value === "purchased") v.focus(); else reload(); }
+      catch (err) { toast(err.message); }
+    };
+    v.onchange = async () => { await api(`/bookings/${id}`, { method: "PUT", body: { purchase_value: v.value } }); toast("Sale value saved"); reload(); };
+    el.querySelector("[data-notes]").onchange = async (e) => { await api(`/bookings/${id}`, { method: "PUT", body: { notes: e.target.value } }); toast("Notes saved"); };
+  });
+}
+
+function ffBookings(el, d, { cid, base, reload }) {
+  const s = d.settings, filt = state.ffFilter || "upcoming";
+  const upcoming = (b) => b.visit_date >= d.today && !["cancelled", "no-show"].includes(b.status);
+  const needs = (b) => b.visit_date < d.today && ["requested", "confirmed"].includes(b.status);
+  const list = d.bookings.filter((b) => !b.event_id || filt === "all").filter((b) => filt === "all" ? true : filt === "upcoming" ? upcoming(b) : filt === "needs" ? needs(b) : b.status === filt);
+  if (filt === "upcoming") list.reverse();
+  const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  el.innerHTML = `
+    <section class="panel ff-open"><div class="ff-row"><div><h2>Booking page <span class="ff-pill ${s.enabled ? "on" : ""}">${s.enabled ? "Open" : "Closed"}</span></h2>
+      <p class="muted">Customers pick a day and time, the store confirms by call or WhatsApp. Nothing is sent automatically.</p></div>
+      <span class="spacer"></span><a class="btn sm" target="_blank" rel="noopener" href="${base}">Open the page ↗</a>
+      <button class="btn sm ${s.enabled ? "quiet" : ""}" id="fftoggle">${s.enabled ? "Close bookings" : "Open bookings"}</button></div>
+      <details><summary>Times and days</summary><div class="ff-grid3">
+        <label>Time slots<input id="ffslots" value="${esc(s.slots.join(", "))}"></label>
+        <label>Visits per slot<input id="ffcap" type="number" min="1" max="20" value="${s.capacity}"></label>
+        <label>Days ahead<input id="ffdays" type="number" min="7" max="120" value="${s.days_ahead}"></label></div>
+        <p class="muted">Closed on: ${WD.map((w, i) => `<label class="ff-ck"><input type="checkbox" data-wd="${i}" ${s.closed_weekdays.includes(i) ? "checked" : ""}> ${w}</label>`).join("")}</p>
+        <label class="ff-full">Line under the heading<textarea id="ffintro" rows="2">${esc(s.intro)}</textarea></label>
+        <button class="btn sm" id="ffsave">Save</button></details></section>
+    <section class="panel"><h2>Links for each channel <small>each booking records where it came from</small></h2>
+      <div class="ff-links">${FF_CHANNELS.map(([k, l]) => `<div><span>${l}</span><code>${esc(base)}?src=${k}</code><button class="btn sm quiet" data-copy="${esc(base)}?src=${k}">Copy</button></div>`).join("")}
+        <div><span>Old gold estimator</span><code>${esc(location.origin)}/exchange/${esc(cid)}?src=instagram</code><button class="btn sm quiet" data-copy="${esc(location.origin)}/exchange/${esc(cid)}?src=instagram">Copy</button></div></div>
+      <p class="muted">Wedding leads have their own booking link on each lead card: a booking from it marks the lead “visit booked”.</p></section>
+    ${d.by_source.length ? `<section class="panel"><h2>Which channels bring visits</h2><div class="table-scroll"><table><thead><tr><th>Channel</th><th>Booked</th><th>Visited</th><th>Purchased</th><th>Sales</th></tr></thead><tbody>
+      ${d.by_source.map((r) => `<tr><td>${esc(r.label)}</td><td>${r.booked}</td><td>${r.visited}</td><td>${r.purchased}</td><td>${inr(r.value)}</td></tr>`).join("")}</tbody></table></div></section>` : ""}
+    <section class="panel"><h2>Log a visit or phone booking</h2><div class="ff-grid3">
+      <label>Name<input id="nbname"></label><label>Mobile<input id="nbphone" type="tel"></label><label>Came from<select id="nbsrc">${["walk-in", "phone", ...FF_CHANNELS.map(([k]) => k), "lead", "exchange", "reminder"].map((k) => `<option value="${k}">${esc(d.sources[k] || k)}</option>`).join("")}</select></label>
+      <label>Date<input id="nbdate" type="date" value="${d.today}"></label><label>Time<input id="nbslot" type="time" value="${new Date().toTimeString().slice(0, 5)}"></label>
+      <label>Outcome<select id="nbstatus"><option value="confirmed">Booked for later</option><option value="visited" selected>Visited today</option><option value="purchased">Purchased</option></select></label>
+      <label>Occasion<select id="nbocc"><option value="">—</option>${d.occasions.map((o) => `<option>${esc(o)}</option>`).join("")}</select></label>
+      <label>Occasion date<input id="nbev" type="date"></label><label>Sale value ₹<input id="nbval" type="number" min="0"></label></div>
+      <button class="btn sm" id="nbadd">Add</button> <span class="muted">Ask “how did you hear about us?” at billing: it fills the channel table above.</span></section>
+    <div class="lead-filters">${[["upcoming", "Upcoming"], ["needs", "Needs an outcome"], ["requested", "Requested"], ["purchased", "Purchased"], ["all", "All"]].map(([k, l]) => `<button class="btn sm ${k === filt ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div>
+    <section class="ff-list">${list.map((b) => bookingCard(b, d)).join("") || `<p class="muted" style="padding:20px 0">No bookings here yet.</p>`}</section>`;
+  el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = () => copyText(b.dataset.copy)));
+  el.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { state.ffFilter = b.dataset.f; reload(); }));
+  const save = async (extra) => {
+    try {
+      await api(`/brands/${encodeURIComponent(cid)}/booking-settings`, { method: "PUT", body: extra || { slots: document.getElementById("ffslots").value.split(/[,\s]+/).filter(Boolean),
+        capacity: +document.getElementById("ffcap").value, days_ahead: +document.getElementById("ffdays").value, intro: document.getElementById("ffintro").value,
+        closed_weekdays: [...el.querySelectorAll("[data-wd]:checked")].map((c) => +c.dataset.wd) } });
+      toast("Saved"); reload();
+    } catch (e) { toast(e.message); }
+  };
+  document.getElementById("fftoggle").onclick = () => save({ enabled: !d.settings.enabled });
+  document.getElementById("ffsave").onclick = () => save();
+  document.getElementById("nbadd").onclick = async () => {
+    const v = (id) => document.getElementById(id).value;
+    try {
+      const r = await api(`/brands/${encodeURIComponent(cid)}/bookings`, { method: "POST", body: { name: v("nbname"), phone: v("nbphone"), source: v("nbsrc"), visit_date: v("nbdate"), slot: v("nbslot"), occasion: v("nbocc"), event_date: v("nbev"), consent: true } });
+      const st = v("nbstatus");
+      if (st !== "confirmed") await api(`/bookings/${r.id}`, { method: "PUT", body: { status: st, purchase_value: st === "purchased" ? v("nbval") : null } });
+      toast("Added"); reload();
+    } catch (e) { toast(e.message); }
+  };
+  bindBookingCards(el, d, reload);
+}
+
+function ffEvents(el, d, { cid, reload }) {
+  const sel = state.ffEvent && d.events.find((e) => e.id === state.ffEvent);
+  const link = (e) => `${location.origin}/event/${encodeURIComponent(cid)}/${e.id}${e.public ? "" : "?t=" + e.token}`;
+  el.innerHTML = `
+    <section class="panel"><h2>Plan an event <small>trunk shows, bridal preview evenings, launches</small></h2><div class="ff-grid3">
+      <label>Title<input id="evt" placeholder="Rajsi Virasat bridal preview"></label><label>Kind<select id="evk">${d.event_kinds.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
+      <label>Date<input id="evd" type="date"></label><label>Starts<input id="evs" type="time" value="18:30"></label><label>Ends<input id="eve" type="time" value="21:00"></label>
+      <label>Places<input id="evc" type="number" min="1" value="30"></label><label>Venue<input id="evv" placeholder="Third floor, the store"></label>
+      <label>Who can RSVP<select id="evp"><option value="1">Anyone with the link (also listed on the booking page)</option><option value="0">Invitation only (private link)</option></select></label></div>
+      <label class="ff-full">Invitation text<textarea id="evx" rows="2" placeholder="An evening with the new bridal collection, with stylists on hand…"></textarea></label>
+      <button class="btn sm" id="evadd">Create event</button></section>
+    <section class="ff-events">${d.events.map((e) => `<article class="ff-ev ${e.date < d.today ? "past" : ""} ${sel && sel.id === e.id ? "on" : ""}">
+      <div class="ff-when"><b>${dayLabel(e.date)}</b><span>${e.start_time}${e.end_time ? "–" + e.end_time : ""}</span></div>
+      <div><h3>${esc(e.title)} <small>${esc(e.kind)} · ${e.public ? "open" : "invitation only"}</small></h3>
+        <p>${e.rsvps} RSVPs · ${e.guests} of ${e.capacity} places · ${e.came} came · ${e.bought} bought${e.value ? " · " + inr(e.value) : ""}</p></div>
+      <div class="ff-act"><button class="btn sm quiet" data-link="${esc(link(e))}">Copy invite link</button><button class="btn sm" data-ev="${e.id}">Guest list</button><button class="btn sm quiet" data-off="${e.id}">Remove</button></div></article>`).join("") || `<p class="muted">No events yet.</p>`}</section>
+    ${sel ? `<section class="panel"><h2>Guest list · ${esc(sel.title)} <small>mark people as they arrive</small></h2><section class="ff-list">${d.bookings.filter((b) => b.event_id === sel.id).map((b) => bookingCard(b, d)).join("") || `<p class="muted">No RSVPs yet.</p>`}</section></section>` : ""}`;
+  document.getElementById("evadd").onclick = async () => {
+    const v = (id) => document.getElementById(id).value;
+    try { await api(`/brands/${encodeURIComponent(cid)}/events`, { method: "POST", body: { title: v("evt"), kind: v("evk"), date: v("evd"), start_time: v("evs"), end_time: v("eve"), capacity: +v("evc"), venue: v("evv"), public: v("evp") === "1", description: v("evx") } }); toast("Event created"); reload(); }
+    catch (e) { toast(e.message); }
+  };
+  el.querySelectorAll("[data-link]").forEach((b) => (b.onclick = () => copyText(b.dataset.link)));
+  el.querySelectorAll("[data-ev]").forEach((b) => (b.onclick = () => { state.ffEvent = +b.dataset.ev; reload(); }));
+  el.querySelectorAll("[data-off]").forEach((b) => (b.onclick = async () => { if (!confirm("Remove this event? RSVPs stay in bookings.")) return; await api(`/events/${b.dataset.off}`, { method: "PUT", body: { active: false } }); toast("Removed"); reload(); }));
+  bindBookingCards(el, d, reload);
+}
+
+function goldCard(canvas, g, store) {
+  const c = canvas.getContext("2d"), W = 1080, H = 1350;
+  canvas.width = W; canvas.height = H;
+  const bg = c.createRadialGradient(W * 0.7, H * 0.15, 50, W * 0.5, H * 0.5, H * 0.9); bg.addColorStop(0, "#5a1a26"); bg.addColorStop(1, "#1c0a0c");
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "#c9a063"; c.lineWidth = 3; c.strokeRect(54, 54, W - 108, H - 108); c.lineWidth = 1; c.strokeRect(70, 70, W - 140, H - 140);
+  c.textAlign = "center"; c.fillStyle = "#f1d2a3";
+  c.font = "500 34px Georgia"; c.fillText(store.toUpperCase(), W / 2, 190);
+  c.font = "italic 64px Georgia"; c.fillStyle = "#fff6e8"; c.fillText("Today's gold rate", W / 2, 300);
+  c.font = "28px Georgia"; c.fillStyle = "#d9c3a0"; c.fillText(new Date(g.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }), W / 2, 360);
+  [["22K", g.rate22], ["24K", g.rate24], ["18K", g.rate18]].forEach(([k, v], i) => {
+    const y = 520 + i * 210;
+    c.strokeStyle = "#c9a06366"; c.beginPath(); c.moveTo(200, y + 70); c.lineTo(W - 200, y + 70); c.stroke();
+    c.fillStyle = "#f1d2a3"; c.font = "500 40px Georgia"; c.fillText(k + " · per gram", W / 2, y - 75);
+    c.fillStyle = "#fff6e8"; c.font = "500 110px Georgia"; c.fillText("₹" + Number(v).toLocaleString("en-IN"), W / 2, y + 40);
+  });
+  c.fillStyle = "#d9c3a0"; c.font = "26px Georgia"; c.fillText(g.note || "Book a private viewing · link in bio", W / 2, H - 150);
+  c.font = "20px Georgia"; c.fillStyle = "#a8957a"; c.fillText("Rates are indicative and exclude making charges and GST", W / 2, H - 110);
+}
+function ffGold(el, d, { cid, reload }) {
+  const g = d.gold || {}, today = g.date === d.today;
+  el.innerHTML = `
+    <section class="panel"><h2>Today's rate <small>${g.date ? (today ? "set today" : "last set " + dayLabel(g.date)) : "not set yet"}</small></h2>
+      <p class="muted">Enter the rate the store is selling at today. It fills the rate card below and the old gold estimator customers see.</p>
+      <div class="ff-grid3"><label>22K ₹ per gram<input id="g22" type="number" value="${today ? g.rate22 || "" : ""}" placeholder="${g.rate22 || ""}"></label>
+        <label>24K ₹ per gram (optional)<input id="g24" type="number" value="${today ? g.rate24 || "" : ""}" placeholder="worked out from 22K"></label>
+        <label>18K ₹ per gram (optional)<input id="g18" type="number" value="${today ? g.rate18 || "" : ""}" placeholder="worked out from 22K"></label>
+        <label>Exchange deduction %<input id="gded" type="number" min="0" max="30" step="0.5" value="${g.deduction_pct ?? 0}"></label>
+        <label>Line on the card<input id="gnote" value="${esc(g.note || "")}" placeholder="Book a private viewing · link in bio"></label>
+        <label class="ff-ck" style="align-self:end"><input type="checkbox" id="gex" ${g.exchange_on !== false ? "checked" : ""}> Show the old gold estimator</label></div>
+      <button class="btn sm" id="gsave">Save today's rate</button>
+      <p class="muted">The estimator only shows a rate set in the last 3 days, so customers never see an old one.</p></section>
+    ${g.rate22 ? `<section class="panel"><h2>Rate card to post <small>Instagram post size, 1080 × 1350</small></h2>
+      <div class="ff-card"><canvas id="gcv"></canvas><div><p>Post it in the morning on Instagram and WhatsApp status, with the booking link in the bio, so the rate post turns into visits.</p>
+      <button class="btn sm" id="gdl">Download PNG</button> <a class="btn sm quiet" target="_blank" rel="noopener" href="${location.origin}/exchange/${encodeURIComponent(cid)}">Open the estimator ↗</a>
+      ${d.gold_history.length > 1 ? `<table class="ff-mini"><thead><tr><th>Day</th><th>22K</th><th>24K</th></tr></thead><tbody>${d.gold_history.slice(-7).reverse().map((h) => `<tr><td>${dayLabel(h.date)}</td><td>${inr(h.rate22)}</td><td>${inr(h.rate24)}</td></tr>`).join("")}</tbody></table>` : ""}</div></div></section>` : ""}`;
+  document.getElementById("gsave").onclick = async () => {
+    const v = (id) => document.getElementById(id).value;
+    try { await api(`/brands/${encodeURIComponent(cid)}/gold`, { method: "PUT", body: { rate22: v("g22") || g.rate22, rate24: v("g24"), rate18: v("g18"), deduction_pct: v("gded"), note: v("gnote"), exchange_on: document.getElementById("gex").checked } }); toast("Rate saved"); reload(); }
+    catch (e) { toast(e.message); }
+  };
+  const cv = document.getElementById("gcv");
+  if (cv) {
+    goldCard(cv, g, d.store.name);
+    document.getElementById("gdl").onclick = () => { const a = document.createElement("a"); a.download = `gold-rate-${g.date}.png`; a.href = cv.toDataURL("image/png"); a.click(); };
+  }
+}
+
+function ffNearme(el, d, { cid, reload }) {
+  const n = d.nearme, last = n.last, names = (last && last.names) || {};
+  const colour = (r) => (r == null ? "#b8321e" : r <= 3 ? "#2e6b4f" : r <= 10 ? "#a8741c" : "#d9822b");
+  el.innerHTML = `
+    <section class="panel"><h2>Where Google shows the store, pincode by pincode</h2>
+      <p class="muted">For each pincode around the store, KYU asks Google Places for the search below, centred on that pincode, and notes where ${esc(d.store.name)} and each competitor come in the top 20.
+      This is Google's own ranking for that search and area, the closest official stand-in for a customer typing “jewellery shop near me”. It is not a screenshot of the Maps app. Re-checked weekly once run.</p>
+      <div class="ff-row"><select id="nmq">${n.queries.map((q) => `<option ${last && last.query === q ? "selected" : ""}>${esc(q)}</option>`).join("")}</select>
+        <button class="btn sm" id="nmrun" ${n.api_ready ? "" : "disabled"}>Check ${n.cells.length} pincodes now</button>
+        <span class="muted">${n.api_ready ? "One search per pincode, ids only (Google's no-charge tier; estimate)." : "Needs GOOGLE_PLACES_API_KEY."}</span></div></section>
+    ${last ? `<section class="panel"><h2>“${esc(last.query)}” <small>checked ${fmtTime(last.at)} · ${esc(last.source)}</small></h2>
+      <div class="ff-legend"><span style="--c:#2e6b4f">Top 3</span><span style="--c:#a8741c">4–10</span><span style="--c:#d9822b">11–20</span><span style="--c:#b8321e">Not in the top 20</span></div>
+      <div id="nmmap" class="ff-map"></div>
+      <div class="table-scroll"><table><thead><tr><th>Pincode</th><th>Area</th><th>${esc(d.store.name)}</th><th>Ahead of you</th></tr></thead><tbody>
+      ${last.cells.map((c) => { const ahead = Object.entries(c.ranks).filter(([b, r]) => b !== cid && (c.rank == null || r < c.rank)).sort((a, b) => a[1] - b[1]);
+        return `<tr><td>${esc(c.pincode)}${c.own ? " <span class='sig'>store</span>" : ""}</td><td>${esc(c.locality)}</td><td><b style="color:${colour(c.rank)}">${c.rank ? "#" + c.rank : "Not in top 20"}</b></td>
+        <td>${ahead.map(([b, r]) => `${esc(names[b] || b)} #${r}`).join(", ") || "—"}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="muted">Other businesses that Google ranks but the audit does not track are counted in the positions, not named.</p></section>` : `<p class="muted">Not checked yet.</p>`}
+    ${n.history.length > 1 ? `<section class="panel"><h2>Over time</h2><table class="ff-mini"><thead><tr><th>Checked</th><th>Search</th><th>In the top 20</th><th>Average position</th></tr></thead><tbody>
+      ${n.history.slice(-8).reverse().map((h) => `<tr><td>${fmtTime(h.at)}</td><td>${esc(h.query)}</td><td>${h.found_in} of ${h.cells} pincodes</td><td>${h.avg_rank ?? "—"}</td></tr>`).join("")}</tbody></table></section>` : ""}`;
+  document.getElementById("nmrun").onclick = async (e) => {
+    e.target.disabled = true; e.target.textContent = "Checking…";
+    try { await api(`/brands/${encodeURIComponent(cid)}/nearme`, { method: "POST", body: { query: document.getElementById("nmq").value } }); toast("Rankings updated"); reload(); }
+    catch (err) { toast(err.message); e.target.disabled = false; }
+  };
+  if (last) loadLeaflet().then(() => {
+    const map = L.map("nmmap", { scrollWheelZoom: false });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(map);
+    const pts = last.cells.map((c) => {
+      const m = L.circleMarker([c.lat, c.lng], { radius: c.own ? 16 : 13, color: "#fff", weight: 2, fillColor: colour(c.rank), fillOpacity: 0.9 }).addTo(map);
+      m.bindTooltip(`${c.rank ? "#" + c.rank : "–"}`, { permanent: true, direction: "center", className: "ff-tip" });
+      m.bindPopup(`<b>${esc(c.pincode)}</b> ${esc(c.locality)}<br>${esc(d.store.name)}: ${c.rank ? "#" + c.rank : "not in the top 20"}`);
+      return [c.lat, c.lng];
+    });
+    map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
+  }).catch(() => {});
+}
+
+function ffReviews(el, d, { cid, reload }) {
+  const r = d.reviews, L2 = r.latest;
+  const stars = (n) => "★".repeat(Math.round(n || 0)) + "☆".repeat(5 - Math.round(n || 0));
+  el.innerHTML = `
+    <section class="panel"><h2>Reviews against nearby jewellers <small>from the audit's Google Places checks</small></h2>
+      ${r.board.length ? `<div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Rating</th><th>Reviews</th><th>New in ~80 days</th><th>Checked</th></tr></thead><tbody>
+      ${r.board.map((b) => `<tr class="${b.own ? "ff-own" : ""}"><td>${esc(b.name)}</td><td>${b.rating ?? "—"}</td><td>${fmt(b.reviews)}</td><td>${b.growth == null ? "—" : (b.growth >= 0 ? "+" : "") + fmt(b.growth)}</td><td>${esc(b.checked || "")}</td></tr>`).join("")}</tbody></table></div>
+      <p class="muted">More recent reviews lift a store in local search. Ask every buyer at billing, and share the store's Google review link on the receipt.</p>` : `<p class="muted">Run an audit refresh to fill this in.</p>`}</section>
+    <section class="panel"><div class="ff-row"><h2>Latest reviews and reply drafts</h2><span class="spacer"></span>
+      <button class="btn sm" id="rvrun" ${r.api_ready ? "" : "disabled"}>Read the latest from Google</button></div>
+      ${L2 ? `<p class="muted">${L2.rating ?? "—"}★ from ${fmt(L2.count)} reviews · read ${fmtTime(L2.at)} · ${esc(L2.source)}${L2.maps ? ` · <a target="_blank" rel="noopener" href="${esc(L2.maps)}">Open on Google Maps ↗</a>` : ""}</p>
+      ${L2.reviews.map((v, i) => `<article class="ff-rv"><div><p class="ff-stars">${stars(v.rating)}</p><p><b>${v.author_uri ? `<a target="_blank" rel="noopener" href="${esc(v.author_uri)}">${esc(v.author)}</a>` : esc(v.author)}</b> · ${esc(v.when)}</p><p>${esc(v.text) || "<span class='muted'>No text</span>"}</p></div>
+        <div><textarea rows="4" id="rd${i}">${esc(v.draft)}</textarea><button class="btn sm" data-copy="${i}">Copy reply</button>${v.review_uri ? ` <a class="btn sm quiet" target="_blank" rel="noopener" href="${esc(v.review_uri)}">Reply on Google ↗</a>` : ""}</div></article>`).join("") || "<p class='muted'>Google returned no reviews.</p>"}
+      <p class="muted">Reviews and names from Google. Google shares up to 5 reviews it picks; replies are posted by the store from its own Google Business Profile.</p>` : `<p class="muted">Not read yet.</p>`}</section>`;
+  document.getElementById("rvrun").onclick = async (e) => {
+    e.target.disabled = true;
+    try { await api(`/brands/${encodeURIComponent(cid)}/reviews/refresh`, { method: "POST" }); toast("Reviews read"); reload(); } catch (err) { toast(err.message); e.target.disabled = false; }
+  };
+  el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = () => copyText(document.getElementById("rd" + b.dataset.copy).value)));
+}
+
+function ffReminders(el, d) {
+  el.innerHTML = `<section class="panel"><h2>Messages to send <small>${d.reminders.length} due</small></h2>
+    <p class="muted">Visit reminders, follow-ups before a wedding, and anniversaries, only for customers who agreed to be contacted or whom the store booked itself. Each opens WhatsApp with a draft: read it, change it if needed, and send it yourself.</p>
+    ${d.reminders.map((r, i) => `<article class="ff-rm"><div><span class="sig">${esc(r.kind)}</span> <b>${esc(r.name)}</b> · ${dayLabel(r.due)}<textarea rows="3" id="rm${i}">${esc(r.text)}</textarea></div>
+      <div class="ff-act"><a class="btn sm" target="_blank" rel="noopener" href="${waLink(r.phone, r.text)}" data-wa="${i}">Open in WhatsApp</a><button class="btn sm quiet" data-copy="${i}">Copy</button></div></article>`).join("") || `<p class="muted">Nothing due in the next few weeks.</p>`}</section>`;
+  el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = () => copyText(document.getElementById("rm" + b.dataset.copy).value)));
+  el.querySelectorAll("[data-wa]").forEach((a) => (a.onclick = () => { const r = d.reminders[+a.dataset.wa]; a.href = waLink(r.phone, document.getElementById("rm" + a.dataset.wa).value); }));
+}
+
+function ffCalendar(el, d) {
+  el.innerHTML = `<section class="panel"><h2>What to plan, and when to start</h2>
+    <p class="muted">Festival and wedding-season dates from the audit's season calendar${d.calendar.some((c) => c.kind === "festival" && !c.verified) ? " (dates marked “check” are not yet confirmed against an almanac)" : ""}, plus the store's own events. Campaigns start a few weeks ahead so invitations and posts land before people decide where to shop.</p>
+    <div class="ff-cal">${d.calendar.map((c) => `<article class="${c.start_now ? "now" : ""} ${c.kind}"><div class="ff-when"><b>${dayLabel(c.date)}</b>${c.end_date ? `<span>to ${dayLabel(c.end_date)}</span>` : ""}</div>
+      <div><h3>${esc(c.name)} <small>${esc(c.level || "")}${c.kind === "festival" && !c.verified ? " · check" : ""}</small></h3>
+      <p>${c.start_now ? "<b>Start now</b>" : `Start the campaign by <b>${dayLabel(c.campaign_start)}</b>`}</p>
+      <ul>${c.themes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></article>`).join("") || `<p class="muted">No dates ahead.</p>`}</div></section>`;
+}
+
 async function route() {
   const [path, qs] = location.hash.replace(/^#/, "").split("?");
   const params = new URLSearchParams(qs || "");
@@ -1663,16 +1944,17 @@ async function route() {
   document.getElementById("navleads").hidden = !can("leads");
   document.getElementById("navshoots").hidden = !can("shoots");
   document.getElementById("navproposal").hidden = !can("proposal");
+  document.getElementById("navfootfall").hidden = !can("footfall");
   const na = document.getElementById("navaudit"); na.hidden = !(mine && can("audit")); if (mine) na.href = `#/audit/${encodeURIComponent(state.me.client_id)}`;
   document.getElementById("navlogin").hidden = !!state.me.user || !state.me.auth_enabled;
   document.getElementById("navlogout").hidden = !(state.me.user && state.me.auth_enabled);
-  const section = ["methodology", "leads", "shoots", "proposal"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
+  const section = ["methodology", "leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
   const own = (id) => state.me.admin || decodeURIComponent(id || "") === state.me.client_id;
   const preview = parts[1] === "preview";
   const ok = parts[0] === "admin" ? state.me.admin
     : ["audit", "pitch"].includes(parts[0]) && !preview ? can("audit") && own(parts[1])
-    : ["leads", "shoots", "proposal"].includes(parts[0]) ? can(parts[0]) : true;
+    : ["leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? can(parts[0]) : true;
   if (!ok) { if (state.me.user) { toast("Not available on this login"); location.hash = "#/"; } else location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
   if (parts[0] === "proposal") return viewProposal(parts[1] || "");
   if (parts[0] === "admin" && parts[1] === "users") return viewUsers();
@@ -1683,6 +1965,7 @@ async function route() {
   if (parts[0] === "pitch" && parts[1]) return viewPitch(decodeURIComponent(parts[1]));
   if (parts[0] === "share" && parts[1]) return viewPitch(null, { token: parts[1] });
   if (parts[0] === "login") return viewLogin(params);
+  if (parts[0] === "footfall") return viewFootfall(parts[1] ? decodeURIComponent(parts[1]) : "", parts[2] || "");
   if (parts[0] === "leads") return viewLeads(parts[1] ? decodeURIComponent(parts[1]) : "");
   if (parts[0] === "shoots") return viewShoots(parts[1] ? decodeURIComponent(parts[1]) : "", parts[2] || "");
   if (parts[0] === "admin" && parts[1] === "new") return viewNewBrand(params);
