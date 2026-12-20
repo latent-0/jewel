@@ -602,3 +602,4 @@ body.cs-lock { overflow: hidden; }
 .ff-cal article.now{border-left:4px solid var(--accent)}.ff-cal article.store{background:#fbf6ea}
 .ff-cal h3{margin:0;font:500 19px Newsreader,Georgia,serif}.ff-cal h3 small{font:12px 'IBM Plex Sans';color:var(--ink-3)}.ff-cal ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
 @media(max-width:860px){.ff-kpis{grid-template-columns:repeat(2,1fr)}.ff-grid3{grid-template-columns:1fr}.ff-bk,.ff-ev{grid-template-columns:1fr}.ff-card,.ff-rv,.ff-rm{grid-template-columns:1fr}.ff-links>div{grid-template-columns:1fr auto}.ff-links span{grid-column:1/-1}}
+.ff-qr{grid-template-columns:300px 1fr}

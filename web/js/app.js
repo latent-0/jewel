@@ -1228,6 +1228,41 @@ function loadLeaflet() {
   loadLeaflet._p = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; s.onload = ok; s.onerror = () => bad(new Error("The map library did not load")); document.head.appendChild(s); });
   return loadLeaflet._p;
 }
+function loadQR() {
+  if (window.qrcode) return Promise.resolve();
+  if (loadQR._p) return loadQR._p;
+  loadQR._p = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"; s.onload = ok; s.onerror = () => { loadQR._p = null; bad(new Error("The QR library did not load")); }; document.head.appendChild(s); });
+  return loadQR._p;
+}
+// A printable counter card (A5 at 300 dpi) with a QR code to the booking page or the old gold estimator.
+const QR_KINDS = {
+  book: { kicker: "PRIVATE VIEWING", title: ["Book a", "private visit"], line: "Scan to choose a day and time.", sub: "A quiet room, the full collection and time to try every piece." },
+  exchange: { kicker: "OLD GOLD EXCHANGE", title: ["What is your", "old gold worth?"], line: "Scan for an estimate from today's rate.", sub: "Then bring it in for an exact valuation, tested in front of you." },
+};
+function qrCard(canvas, url, store, address, kind) {
+  const k = QR_KINDS[kind], W = 1748, H = 2480, c = canvas.getContext("2d");
+  canvas.width = W; canvas.height = H;
+  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#4a1220"); bg.addColorStop(1, "#22090e");
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "#c9a063"; c.lineWidth = 5; c.strokeRect(80, 80, W - 160, H - 160); c.lineWidth = 2; c.strokeRect(104, 104, W - 208, H - 208);
+  c.textAlign = "center";
+  c.fillStyle = "#e3c38f"; c.font = "500 54px Georgia"; c.fillText(store.toUpperCase(), W / 2, 300);
+  c.fillStyle = "#c9a063"; c.fillRect(W / 2 - 60, 345, 120, 3);
+  c.font = "600 38px Georgia"; c.fillStyle = "#d9b77e"; c.fillText(k.kicker.split("").join(String.fromCharCode(8202)), W / 2, 455);
+  c.fillStyle = "#fff6e8"; c.font = "500 140px Georgia"; c.fillText(k.title[0], W / 2, 640);
+  c.font = "italic 140px Georgia"; c.fillStyle = "#f1d2a3"; c.fillText(k.title[1], W / 2, 800);
+  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(), box = 900, x0 = (W - box) / 2, y0 = 930, cell = box / (n + 8), pad = cell * 4;
+  c.fillStyle = "#fffaf1"; c.beginPath(); c.roundRect(x0, y0, box, box, 36); c.fill();
+  c.fillStyle = "#2a0b12";
+  for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) if (qr.isDark(r, q)) c.fillRect(Math.floor(x0 + pad + q * cell), Math.floor(y0 + pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+  c.fillStyle = "#fff6e8"; c.font = "500 62px Georgia"; c.fillText(k.line, W / 2, 2000);
+  c.fillStyle = "#d9c3a0"; c.font = "italic 46px Georgia"; c.fillText(k.sub, W / 2, 2085);
+  c.fillStyle = "#a8957a"; c.font = "34px Georgia";
+  c.fillText(url.replace(/^https?:\/\//, "").replace(/\?.*$/, ""), W / 2, 2210);
+  if (address) c.fillText(address.length > 80 ? address.slice(0, 78) + "…" : address, W / 2, 2265);
+}
+
 // Shrinks an uploaded picture in the browser so it is stored small (longest side 1000 px, JPEG).
 function shrinkImage(file) {
   return new Promise((ok, bad) => {
@@ -1746,6 +1781,12 @@ function ffBookings(el, d, { cid, base, reload }) {
       <div class="ff-links">${FF_CHANNELS.map(([k, l]) => `<div><span>${l}</span><code>${esc(base)}?src=${k}</code><button class="btn sm quiet" data-copy="${esc(base)}?src=${k}">Copy</button></div>`).join("")}
         <div><span>Old gold estimator</span><code>${esc(location.origin)}/exchange/${esc(cid)}?src=instagram</code><button class="btn sm quiet" data-copy="${esc(location.origin)}/exchange/${esc(cid)}?src=instagram">Copy</button></div></div>
       <p class="muted">Wedding leads have their own booking link on each lead card: a booking from it marks the lead “visit booked”.</p></section>
+    <section class="panel"><h2>Counter card with a QR code <small>A5, print-ready</small></h2>
+      <div class="ff-card ff-qr"><canvas id="qrcv"></canvas><div>
+        <p>Stand it at the counter, the entrance and the trial room, or slip it into packaging. Scans are counted as <b>In-store QR / counter</b> in the channel table, so you can see how many visits it brings back.</p>
+        <p><label class="ff-ck"><input type="radio" name="qrk" value="book" checked> Booking page</label><label class="ff-ck"><input type="radio" name="qrk" value="exchange"> Old gold estimator</label></p>
+        <button class="btn sm" id="qrdl">Download PNG</button> <button class="btn sm quiet" id="qrpr">Print</button>
+        <p class="muted" id="qrurl"></p></div></div></section>
     ${d.by_source.length ? `<section class="panel"><h2>Which channels bring visits</h2><div class="table-scroll"><table><thead><tr><th>Channel</th><th>Booked</th><th>Visited</th><th>Purchased</th><th>Sales</th></tr></thead><tbody>
       ${d.by_source.map((r) => `<tr><td>${esc(r.label)}</td><td>${r.booked}</td><td>${r.visited}</td><td>${r.purchased}</td><td>${inr(r.value)}</td></tr>`).join("")}</tbody></table></div></section>` : ""}
     <section class="panel"><h2>Log a visit or phone booking</h2><div class="ff-grid3">
@@ -1777,6 +1818,17 @@ function ffBookings(el, d, { cid, base, reload }) {
       if (st !== "confirmed") await api(`/bookings/${r.id}`, { method: "PUT", body: { status: st, purchase_value: st === "purchased" ? v("nbval") : null } });
       toast("Added"); reload();
     } catch (e) { toast(e.message); }
+  };
+  const qcv = document.getElementById("qrcv"), addr = d.store.address && d.store.city && d.store.address.includes(d.store.city) ? d.store.address : [d.store.address, d.store.city].filter(Boolean).join(" · ");
+  const qrUrl = () => { const k = el.querySelector("[name=qrk]:checked").value; return [k, k === "book" ? `${base}?src=counter` : `${location.origin}/exchange/${encodeURIComponent(cid)}?src=counter`]; };
+  const drawQR = () => loadQR().then(() => { const [k, u] = qrUrl(); qrCard(qcv, u, d.store.name, addr, k); document.getElementById("qrurl").textContent = u; }).catch((e) => toast(e.message));
+  el.querySelectorAll("[name=qrk]").forEach((r) => (r.onchange = drawQR));
+  drawQR();
+  document.getElementById("qrdl").onclick = () => { const a = document.createElement("a"); a.download = `${cid}-${qrUrl()[0]}-qr-card.png`; a.href = qcv.toDataURL("image/png"); a.click(); };
+  document.getElementById("qrpr").onclick = () => {
+    const w = window.open("", "_blank"); if (!w) return toast("Allow pop-ups to print");
+    w.document.write(`<title>${esc(d.store.name)} QR card</title><style>@page{size:A5;margin:0}html,body{margin:0}img{width:100vw;height:100vh;object-fit:contain;display:block}</style><img src="${qcv.toDataURL("image/png")}" onload="setTimeout(()=>print(),200)">`);
+    w.document.close();
   };
   bindBookingCards(el, d, reload);
 }
