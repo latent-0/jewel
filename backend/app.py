@@ -590,7 +590,20 @@ def audit(bid: str, request: Request):
         data = config.ROOT / "backend" / "data"
         payload["exhibition_communities"] = json.loads((data / "madanji_exhibitions.json").read_text(encoding="utf-8"))
         payload["bridal_references"] = json.loads((data / "madanji_bridal.json").read_text(encoding="utf-8"))
+    payload["searchcheck"] = bid in SEARCHCHECK
     return payload
+
+
+# Full website, Google and AI-answer check (SEO, AEO, GEO), one file per client and date.
+SEARCHCHECK = {"dhanalakshmi-swarna-mahal": "searchcheck_dsm_2026-12-21.json"}
+
+
+@app.get("/api/brands/{bid}/searchcheck")
+def searchcheck(bid: str, request: Request):
+    allow(request, "audit", bid)
+    if bid not in SEARCHCHECK:
+        raise HTTPException(404, "No search check for this jeweller yet")
+    return json.loads((config.ROOT / "backend" / "data" / SEARCHCHECK[bid]).read_text(encoding="utf-8"))
 
 
 # ---------------- competitor set ----------------

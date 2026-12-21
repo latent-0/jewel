@@ -342,6 +342,9 @@ def init() -> None:
             _seed_aeo_manual("dhanalakshmi-swarna-mahal", "aeo_google_ai_mode_dsm_2026-12-10.json",
                              "aeo_manual_dsm_v2", "DSM AI panel")
             _seed_dsm_pagespeed()
+            _seed_instagram_api("instagram_api_dsm_2026-12-21.json", "ig_api_dsm_2026_12_21")
+            _seed_aeo_manual("dhanalakshmi-swarna-mahal", "aeo_google_ai_mode_dsm_2026-12-21.json",
+                             "aeo_manual_dsm_v3", "DSM AI panel")
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -581,6 +584,54 @@ def _seed_instagram_manual(fname: str = IG_MANUAL_FILE, flag: str = "ig_manual_v
     set_setting(flag, now())
 
 
+def _seed_instagram_api(fname: str, flag: str) -> None:
+    """Load an Instagram Graph API (business discovery) capture and score it the way the live collector does. Posts first
+    read by hand keep their shoot-type tags: their shortcode IDs are renamed to the API's media IDs."""
+    import os
+    import re as _re
+    if q1("SELECT 1 FROM settings WHERE key=?", (flag,)):
+        return
+    path = os.path.join(os.path.dirname(__file__), "data", fname)
+    if not os.path.exists(path):
+        return
+    doc = json.load(open(path, encoding="utf-8"))
+    from datetime import datetime as _dt
+    from .collectors import compute_post_metrics, aggregate_content
+    at = doc["captured_at"]
+    taken = _dt.fromisoformat(at)
+    src = f"Instagram Graph API (Business Discovery), {at[:10]}"
+    for handle, a in doc["accounts"].items():
+        rows = q("SELECT id FROM brands WHERE lower(replace(handle,'@',''))=?", (handle.lower(),))
+        if not rows:
+            continue
+        # one brand per handle owns the posts (post IDs are unique); prefer the one that already has posts
+        bid = max(rows, key=lambda r: (q1("SELECT COUNT(*) n FROM posts WHERE brand_id=?", (r["id"],)) or {"n": 0})["n"])["id"]
+        for p in a["posts"]:
+            sc = _re.search(r"/(?:p|reel|tv)/([^/?#]+)", p.get("permalink") or "")
+            if sc and sc.group(1) != p["id"] and q1("SELECT 1 FROM posts WHERE external_id=?", (sc.group(1),)) \
+                    and not q1("SELECT 1 FROM posts WHERE external_id=?", (p["id"],)):
+                x("UPDATE posts SET external_id=? WHERE external_id=?", (p["id"], sc.group(1)))
+                x("UPDATE post_analysis SET post_id=? WHERE post_id=?", (p["id"], sc.group(1)))
+            x("""INSERT INTO posts(external_id,brand_id,posted_at,media_type,product_type,permalink,like_count,comment_count,caption,fetched_at)
+                 VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(external_id) DO UPDATE SET like_count=excluded.like_count,
+                 comment_count=excluded.comment_count, caption=excluded.caption, fetched_at=excluded.fetched_at""",
+              (p["id"], bid, p["timestamp"].replace("+0000", "+00:00"), p.get("media_type"), p.get("media_product_type"),
+               p.get("permalink"), p.get("like_count"), p.get("comments_count"), p.get("caption"), at))
+        snapshot(bid, "followers", a["followers"], src, captured_at=at)
+        snapshot(bid, "totalPosts", a["media_count"], src, captured_at=at)
+        compute_post_metrics(bid, a["followers"], None, src)
+        # 100 posts may not reach back 3 or 6 months for brands that post daily: drop the counts that window cannot support
+        oldest = min(_dt.fromisoformat(p["timestamp"].replace("+0000", "+00:00")) for p in a["posts"])
+        span = (taken - oldest).days
+        short = (["posts3m"] if span < 91 else []) + (["posts6m", "activity", "festivePosts"] if span < 182 else [])
+        for k in short:
+            last = q1("SELECT MAX(id) mid FROM metric_snapshots WHERE brand_id=? AND key=? AND source=?", (bid, k, src))
+            if last and last["mid"]:
+                x("DELETE FROM metric_snapshots WHERE id=?", (last["mid"],))
+        aggregate_content(bid, None)
+    set_setting(flag, now())
+
+
 AEO_MANUAL_FILE = "aeo_google_ai_mode_2026-12-09.json"
 # Other names the local set goes by in AI answers and on Instagram (checked against each shop's own pages).
 AREA_ALIASES = {"v-anand-jewels-rt-street": ["V ANANDJewels", "V Ananda Jewellers", "Gewerchand Jasraj"],
@@ -606,8 +657,9 @@ def _seed_aeo_manual(client_id: str = "pkb", filename: str = AEO_MANUAL_FILE,
     captured_at = max(a.get("captured_at", doc["captured_at"]) for a in doc["answers"])
     # Recalculate the manual panel with the latest prompts and competitor set.
     x("DELETE FROM aeo_results WHERE client_id=? AND run_index>=100", (client_id,))
+    how = doc.get("how", "read by hand")
     x("""DELETE FROM metric_snapshots WHERE key IN ('aeoShare','aeoMentionRate','aeoPosition')
-         AND source LIKE ?""", (f"{source_name}:%read by hand%",))
+         AND source LIKE ?""", (f"{source_name}:%",))
     aliases = AREA_ALIASES if client_id == "pkb" else {}
     for bid, names in aliases.items():
         row = q1("SELECT aliases FROM brands WHERE id=?", (bid,))
@@ -629,10 +681,10 @@ def _seed_aeo_manual(client_id: str = "pkb", filename: str = AEO_MANUAL_FILE,
             pos[m["brand_id"]].append(m["position"])
         x("""INSERT INTO aeo_results(run_id,client_id,prompt,engine,run_index,answer,mentions,cited,created_at,city,cost_usd,cached)
              VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
-          (None, client_id, a["prompt"], doc["engine"] + " (read by hand)", 100, a["answer"], json.dumps(mentions), "[]",
+          (None, client_id, a["prompt"], f"{doc['engine']} ({how})", 100, a["answer"], json.dumps(mentions), "[]",
            a.get("captured_at", doc["captured_at"]), doc["city"], 0, 0))
     total, n = sum(count.values()), len(doc["answers"])
-    src = f"{source_name}: {n} Bengaluru and locality answers from {doc['engine']}, read by hand ({captured_at[:10]})"
+    src = f"{source_name}: {n} Bengaluru and locality answers from {doc['engine']}, {how} ({captured_at[:10]})"
     for b in brands:
         snapshot(b["id"], "aeoShare", round(count[b["id"]] / total * 100, 1) if total else 0.0, src, captured_at=captured_at)
         snapshot(b["id"], "aeoMentionRate", round(count[b["id"]] / n * 100, 1), src, captured_at=captured_at)

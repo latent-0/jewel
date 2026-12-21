@@ -1,0 +1,1007 @@
+{
+ "client_name": "Dhanalakshmi Swarna Mahal",
+ "client_id": "dhanalakshmi-swarna-mahal",
+ "site": "https://dsmjewels.in/",
+ "checked_at": "2026-12-21",
+ "scores": {
+  "SEO": 50,
+  "AEO": 25,
+  "GEO": 50
+ },
+ "method": [
+  "Website: 21 pages crawled from the sitemap (25 URLs), robots.txt, llms.txt, structured data, links.",
+  "Speed: Google PageSpeed Insights API, mobile and desktop, homepage and the Gold page.",
+  "Google: 12 searches located in Bengaluru through SerpApi (organic results, map pack, AI Overview), plus a site: search.",
+  "AI answers: 12 questions in Google AI Mode, located in Bengaluru, through SerpApi.",
+  "Entity: Wikidata search; name, address and phone compared across Google, Instagram and directories."
+ ],
+ "checks": [
+  {
+   "group": "SEO · technical",
+   "name": "HTTPS and one canonical host",
+   "status": "pass",
+   "detail": "http:// and www. both redirect to https://dsmjewels.in/; every page has a canonical tag.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Sitemap",
+   "status": "pass",
+   "detail": "Shopify sitemap index with 25 URLs: 16 pages, 4 products, 2 collections, 1 blog.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Broken links",
+   "status": "pass",
+   "detail": "30 internal and 3 external links checked; none broken.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Page speed (mobile)",
+   "status": "pass",
+   "detail": "Performance 97, SEO 100, accessibility 97. LCP 2.6 s, CLS 0, TBT 0 ms.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Page speed (desktop)",
+   "status": "pass",
+   "detail": "Performance 100, SEO 100. LCP 0.5 s.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Real-user speed data (Chrome UX Report)",
+   "status": "warn",
+   "detail": "Google has no field data for the site: too few Chrome visitors to report. Speed is fine in the lab; traffic is the gap.",
+   "fix": "Send traffic to the site: link it from the Google profile, Instagram bio and WhatsApp catalogue.",
+   "impact": "low"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Pages in Google's index",
+   "status": "warn",
+   "detail": "A site: search shows about 10 pages indexed, all info pages; no product or collection pages.",
+   "fix": "Publish real collections and products so there is something to index.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Homepage title",
+   "status": "fail",
+   "detail": "The title reads 'Dhanalaskhmi Swarna Mahal - Fine Hand Crafted Jewellery – Dhanalakshmi Swarna Mahal': the store name is misspelt and repeated, and it is 84 characters, so Google cuts it.",
+   "fix": "Change it to 'Dhanalakshmi Swarna Mahal | Gold & Diamond Jewellers, New Thippasandra, Bengaluru' (Shopify: Online Store › Preferences).",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Placeholder products live",
+   "status": "fail",
+   "detail": "5 Shopify sample pages ('Example product', 'Default example products') are public and in the sitemap.",
+   "fix": "Delete the sample products and the 'Default example products' collection in Shopify admin.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Thin category pages",
+   "status": "fail",
+   "detail": "7 category pages (/pages/gold, /pages/diamond, /pages/platinum, /pages/silver, /pages/gems, /pages/scheme, /pages/rate) have about 108 words each and share the same heading, 'PARAMPARA Celebrating 28 Years of Trust.'",
+   "fix": "Give each page its own H1 (e.g. 'Gold jewellery in New Thippasandra'), 250+ words on what is sold, purity, making charges and a few photos.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Meta descriptions",
+   "status": "warn",
+   "detail": "11 pages have none: /products/asset-pack-47854813186-example-product-1, /products/asset-pack-47854813186-example-product-2, /products/asset-pack-47854813186-example-product-3, /products/asset-pack-47854813186-example-product-4, /pages/gold, /pages/diamond, /pages/platinum, /pages/silver…. Several others share one generic 320-character description.",
+   "fix": "Write a unique 140–155 character description for each page.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Headings",
+   "status": "warn",
+   "detail": "The homepage has 2 H1 tags and the first is empty; 12 pages share one H1.",
+   "fix": "One descriptive H1 per page.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Image alt text",
+   "status": "warn",
+   "detail": "22 of 54 images on the pages checked have no alt text (6 of 7 on the homepage).",
+   "fix": "Describe each jewellery photo: piece, metal, style.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Phone and WhatsApp links",
+   "status": "fail",
+   "detail": "No page has a tap-to-call or WhatsApp link, and the address is not on the homepage.",
+   "fix": "Add the store address, hours, a tel: link and a wa.me link to the header or footer.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Blog / guides",
+   "status": "fail",
+   "detail": "The only blog is an empty 'News' page.",
+   "fix": "Publish guides people search for: gold rate today, making charges explained, bridal sets for Bengaluru weddings, old gold exchange.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Social preview image",
+   "status": "warn",
+   "detail": "The homepage and info pages have no og:image, so WhatsApp and Facebook shares show no picture.",
+   "fix": "Set a social sharing image in Shopify (Online Store › Preferences).",
+   "impact": "low"
+  },
+  {
+   "group": "SEO · local",
+   "name": "Google Business Profile",
+   "status": "pass",
+   "detail": "4.8 stars from about 990 reviews; complete profile. It is the strongest asset: it wins the map pack for its own area.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · local",
+   "name": "Map pack beyond New Thippasandra",
+   "status": "fail",
+   "detail": "DSM is #1 in the map pack for 3 neighbourhood searches (New Thippasandra, HAL 3rd Stage) but absent for Indiranagar, CV Raman Nagar, Ulsoor, HSR Layout, 'east Bangalore', bridal and temple jewellery searches.",
+   "fix": "Add bridal, temple and antique jewellery as products and services on the Google profile, post weekly, and ask reviewers to mention what they bought.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · local",
+   "name": "Own website in organic results",
+   "status": "warn",
+   "detail": "The website ranks #3 and #7 for New Thippasandra searches, below Justdial and LocalSaathi pages about DSM, and does not appear for any wider search.",
+   "fix": "Fix titles and category pages above; add a 'Visit us' page with the address, map and directions from Indiranagar, HAL and CV Raman Nagar.",
+   "impact": "high"
+  },
+  {
+   "group": "AEO",
+   "name": "Named in Google AI Mode",
+   "status": "warn",
+   "detail": "Named in 5 of 12 answers, but only 3 of 10 unbranded questions (New Thippasandra, Indiranagar, CV Raman Nagar). Not named for bridal, wedding, temple, making charges, saving schemes, Ulsoor or HSR.",
+   "fix": "Create pages and Google profile content for each of those topics; AI answers pick them up from there.",
+   "impact": "high"
+  },
+  {
+   "group": "AEO",
+   "name": "Google AI Overviews",
+   "status": "warn",
+   "detail": "An AI Overview appeared for 9 of 12 searches; it names DSM in 3 (the New Thippasandra and HAL searches).",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "AEO",
+   "name": "Sources AI answers use",
+   "status": "fail",
+   "detail": "No AI Mode answer cites dsmjewels.in. They cite Justdial, the Google listing and Instagram instead.",
+   "fix": "Put the facts AI answers quote (since 1998, address, hours, specialities, making-charge policy, exchange policy) on the website in plain text and an FAQ.",
+   "impact": "high"
+  },
+  {
+   "group": "AEO",
+   "name": "FAQ content and FAQPage schema",
+   "status": "fail",
+   "detail": "No FAQ page and no FAQPage markup.",
+   "fix": "Add an FAQ page: hallmarking, making charges, old gold exchange, saving scheme, custom orders, parking; mark it up as FAQPage.",
+   "impact": "medium"
+  },
+  {
+   "group": "GEO",
+   "name": "AI crawlers allowed",
+   "status": "pass",
+   "detail": "robots.txt does not block GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot or Applebot-Extended.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "GEO",
+   "name": "llms.txt",
+   "status": "warn",
+   "detail": "llms.txt exists, but it is Shopify's generic shopping-agent instructions; it says nothing about the store, its address, history or specialities.",
+   "fix": "Replace it with a short store summary: who you are, since 1998, address, hours, what you are known for, key pages.",
+   "impact": "medium"
+  },
+  {
+   "group": "GEO",
+   "name": "Business schema",
+   "status": "fail",
+   "detail": "Only a basic Organization block (name, logo, URL). No JewelryStore / LocalBusiness with address, geo, phone, opening hours or rating; 7 of 9 sameAs entries are empty.",
+   "fix": "Add JewelryStore JSON-LD with the full address, geo, phone, hours, priceRange, foundingDate 1998 and sameAs links to Instagram, Facebook and the Google profile.",
+   "impact": "high"
+  },
+  {
+   "group": "GEO",
+   "name": "Name, address and phone agree everywhere",
+   "status": "warn",
+   "detail": "Google lists 348 New Thippasandra Main Rd; Instagram says BEML Main Road; one directory places 'D S M Jewels' on MG Road. The website shows no address or phone at all. AI Mode also reports a lower Justdial rating (about 3.9).",
+   "fix": "Use one address line everywhere (Google, website, Instagram bio, Justdial, Facebook) and claim the Justdial listing to answer reviews.",
+   "impact": "high"
+  },
+  {
+   "group": "GEO",
+   "name": "Knowledge sources (Wikidata)",
+   "status": "warn",
+   "detail": "No Wikidata entry for the store.",
+   "fix": "Create a Wikidata item (jewellery store, founded 1998, Bengaluru, official website, Instagram) so AI models have a clean entity record.",
+   "impact": "low"
+  },
+  {
+   "group": "GEO",
+   "name": "Third-party mentions",
+   "status": "warn",
+   "detail": "Mentions come from directories (Justdial, LocalSaathi). No press, blog or wedding-site features were found in the results checked.",
+   "fix": "Get listed on WedMeGood/ShaadiSaga and featured by local wedding planners and Bengaluru city blogs.",
+   "impact": "medium"
+  }
+ ],
+ "ranks": [
+  {
+   "q": "jewellers in new thippasandra",
+   "own_site": 3,
+   "local_pack": 1,
+   "local_top": [
+    "Dhanalakshmi Swarna Mahal",
+    "Chemmanur Jewellers",
+    "Sri Dhanalakshmi Jewellers"
+   ],
+   "other_pages": [
+    {
+     "pos": 1,
+     "source": "Justdial"
+    },
+    {
+     "pos": 4,
+     "source": "localsaathi.in"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_dsm": true,
+   "top_result": "Justdial"
+  },
+  {
+   "q": "jewellery shop new thippasandra bangalore",
+   "own_site": 7,
+   "local_pack": 1,
+   "local_top": [
+    "Dhanalakshmi Swarna Mahal",
+    "Chemmanur Jewellers",
+    "BC Jewel Palace"
+   ],
+   "other_pages": [
+    {
+     "pos": 1,
+     "source": "Justdial"
+    },
+    {
+     "pos": 3,
+     "source": "localsaathi.in"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_dsm": true,
+   "top_result": "Justdial"
+  },
+  {
+   "q": "gold jewellers HAL 3rd stage",
+   "own_site": null,
+   "local_pack": 1,
+   "local_top": [
+    "Dhanalakshmi Swarna Mahal",
+    "Chemmanur Jewellers",
+    "Sri Dhanalakshmi Jewellers"
+   ],
+   "other_pages": [
+    {
+     "pos": 3,
+     "source": "localsaathi.in"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_dsm": true,
+   "top_result": "Justdial"
+  },
+  {
+   "q": "jewellers in indiranagar bangalore",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "CaratLane Jewellery Indiranagar, Bangalore",
+    "Kanika Jewels - Gold & Diamond Jewellery",
+    "Srishti Fine Jewelry - Jewellery shop Indiranagar"
+   ],
+   "other_pages": [],
+   "ai_overview": true,
+   "ai_overview_names_dsm": false,
+   "top_result": "Kalyan Jewellers"
+  },
+  {
+   "q": "jewellers in cv raman nagar",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [],
+   "other_pages": [],
+   "ai_overview": true,
+   "ai_overview_names_dsm": false,
+   "top_result": "Justdial"
+  },
+  {
+   "q": "best jewellers in east bangalore",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Sri Ganapathi Jewellers",
+    "Bhima Jewellers - Bangalore | Dickenson Road 1",
+    "C. Krishniah Chetty Group of Jewellers - Bengaluru | Commercial Street"
+   ],
+   "other_pages": [],
+   "ai_overview": true,
+   "ai_overview_names_dsm": false,
+   "top_result": "WeddingWire.in"
+  },
+  {
+   "q": "gold jewellery shop ulsoor",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Sulthan Diamonds & Gold",
+    "Moti Jewel Palace",
+    "Kalyan Jewellers - Dickenson Rd, Ulsoor"
+   ],
+   "other_pages": [],
+   "ai_overview": false,
+   "ai_overview_names_dsm": false,
+   "top_result": "Kalyan Jewellers"
+  },
+  {
+   "q": "jewellers in hsr layout",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Joyalukkas Jewellery - HSR Layout",
+    "Malabar Gold and Diamonds - HSR Layout - Bangalore",
+    "Rajesh Jewellery Mart"
+   ],
+   "other_pages": [],
+   "ai_overview": true,
+   "ai_overview_names_dsm": false,
+   "top_result": "Bhima Gold"
+  },
+  {
+   "q": "bridal gold jewellery shop bangalore",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Mahila Pasand Bridal Jewellery",
+    "Mahila Pasand @ Hanumanthnagar - Best Bridal Rental Jewellery Showroom in Bangalore",
+    "Lotus Bridal Studio"
+   ],
+   "other_pages": [],
+   "ai_overview": true,
+   "ai_overview_names_dsm": false,
+   "top_result": "CKC Jewellers"
+  },
+  {
+   "q": "antique temple jewellery bangalore",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Laxmi Antique",
+    "JAYALAKSHMI & CO : Antique Jewels &Gems",
+    "Anmol Jewellers (Wholesale)"
+   ],
+   "other_pages": [],
+   "ai_overview": false,
+   "ai_overview_names_dsm": false,
+   "top_result": "Kushals Fashion Jewellery"
+  },
+  {
+   "q": "dhanalakshmi swarna mahal",
+   "own_site": 2,
+   "local_pack": null,
+   "local_top": [],
+   "other_pages": [
+    {
+     "pos": 1,
+     "source": "Instagram"
+    },
+    {
+     "pos": 3,
+     "source": "Justdial"
+    },
+    {
+     "pos": 4,
+     "source": "Pinterest"
+    }
+   ],
+   "ai_overview": false,
+   "ai_overview_names_dsm": false,
+   "top_result": "Instagram · dsmjewels"
+  },
+  {
+   "q": "dsm jewels bangalore",
+   "own_site": 4,
+   "local_pack": 1,
+   "local_top": [
+    "Dhanalakshmi Swarna Mahal",
+    "DSM Gold Buyers",
+    "Dhanlakshmi Jewellers"
+   ],
+   "other_pages": [
+    {
+     "pos": 1,
+     "source": "Instagram"
+    },
+    {
+     "pos": 2,
+     "source": "Facebook"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_dsm": false,
+   "top_result": "Instagram · dsmjewels"
+  }
+ ],
+ "ai_mode": [
+  {
+   "q": "best jewellers in New Thippasandra Bengaluru",
+   "branded": false,
+   "named": true,
+   "position": 1,
+   "of": 8,
+   "summary": "Recommendations in order: Dhanalakshmi Swarna Mahal; BC Jewel Palace; Chemmanur Jewellers; Suraj Jewels; Prem Jewellers; Kanika Jewels; CaratLane; Mia by Tanishq. Dhanalakshmi Swarna Mahal is listed first under 'right in New Thippasandra' with its 4.8 rating and hours.",
+   "sources": [
+    "google.com",
+    "justdial.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "best gold jewellery shop near Indiranagar Bengaluru",
+   "branded": false,
+   "named": true,
+   "position": 5,
+   "of": 9,
+   "summary": "Recommendations in order: Kanika Jewels; CaratLane; Mia by Tanishq; BlueStone; Dhanalakshmi Swarna Mahal; Joyalukkas; Malabar Gold and Diamonds; Bhima Jewellers; Tanishq. Dhanalakshmi Swarna Mahal is described as a handy nearby neighbourhood option for traditional gold and silver.",
+   "sources": [
+    "google.com",
+    "stores.tanishq.co.in"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "where to buy bridal gold jewellery in east Bengaluru",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 7,
+   "summary": "Recommendations in order: Tanishq; GRT Jewellers; Joyalukkas; Malabar Gold and Diamonds; Bhima Jewellers; PMJ Jewels; Kanika Jewels.",
+   "sources": [
+    "google.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "trusted family jewellers in Bengaluru for wedding jewellery",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 4,
+   "summary": "Recommendations in order: Sri Ganapathi Jewellers; House of Menghraj; Pavithra Jewels; Apranje Jewellers.",
+   "sources": [
+    "google.com",
+    "reddit.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "best place for antique and temple jewellery in Bengaluru",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 8,
+   "summary": "Recommendations in order: Laxmi Antique; Jayalakshmi & Co; Anmol Jewellers; Shinys Jewellery; Arnav Jewellers and Designers; Abaran Timeless Jewellery; Kushals Fashion Jewellery; Sanjay Jewellers.",
+   "sources": [
+    "google.com",
+    "instagram.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "jewellers near HAL Bengaluru with good making charges",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 4,
+   "summary": "Recommendations in order: Regal Jewellers; Parakkat Jewels; BlueStone; then generic advice to compare local neighbourhood jewellers.",
+   "sources": [
+    "bluestone.com",
+    "justdial.com",
+    "regaljewellers.net"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "best jewellers in Ulsoor Bengaluru",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 4,
+   "summary": "Recommendations in order: Joyalukkas; Bhima Jewellers; Sulthan Diamonds & Gold; P.C. Chandra Jewellers; Malabar Gold and Diamonds; RR Gold Palace; Sri Manohar Jewellers; Maansi Jewellery; Mitesh Jewels.",
+   "sources": [
+    "google.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "best jewellers in HSR Layout Bengaluru",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 5,
+   "summary": "Recommendations in order: CaratLane; Mia by Tanishq; Onya HSR; De Silver Studio; Rasa Silver Jewels.",
+   "sources": [
+    "bhimagold.com",
+    "google.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "Is Dhanalakshmi Swarna Mahal Bengaluru good",
+   "branded": true,
+   "named": true,
+   "position": null,
+   "of": null,
+   "summary": "Google AI Mode calls Dhanalakshmi Swarna Mahal a well-regarded, long-standing neighbourhood jeweller with a 4.8 rating from about 990 Google reviews, and notes that Justdial shows a lower average (about 3.9). Its sources are the Instagram profile and the Google listing, not the store's website.",
+   "sources": [
+    "google.com",
+    "instagram.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "Dhanalakshmi Swarna Mahal vs Chemmanur Jewellers New Thippasandra",
+   "branded": true,
+   "named": true,
+   "position": null,
+   "of": null,
+   "summary": "Google AI Mode compares the two side by side: Dhanalakshmi Swarna Mahal as the long-running local store since 1998 with strong ratings, Chemmanur Jewellers as the larger Kerala chain. Its sources are Justdial and the Google listings.",
+   "sources": [
+    "google.com",
+    "justdial.com",
+    "localsaathi.in"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "where to buy diamond jewellery in CV Raman Nagar Bengaluru",
+   "branded": false,
+   "named": true,
+   "position": null,
+   "of": null,
+   "summary": "Recommends browsing local neighbourhood jewellers, naming Dhanalakshmi Swarna Mahal on BEML Main Road as an example, then the major chains on nearby corridors.",
+   "sources": [
+    "justdial.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "gold saving scheme jewellers in Bengaluru east",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 2,
+   "summary": "Recommendations in order: Joyalukkas; Tanishq. No local jeweller's scheme is named.",
+   "sources": [
+    "joyalukkas.in",
+    "stores.tanishq.co.in"
+   ],
+   "cites_own_site": false
+  }
+ ],
+ "speed": {
+  "mobile": {
+   "cats": {
+    "performance": 97,
+    "accessibility": 97,
+    "best-practices": 100,
+    "seo": 100
+   },
+   "lab": {
+    "first-contentful-paint": "1.1 s",
+    "largest-contentful-paint": "2.6 s",
+    "total-blocking-time": "0 ms",
+    "cumulative-layout-shift": "0",
+    "speed-index": "1.4 s"
+   },
+   "field_url": {},
+   "field_origin": {},
+   "weak": [
+    "Render-blocking requests",
+    "LCP request discovery",
+    "Largest Contentful Paint",
+    "Network dependency tree",
+    "Reduce unused JavaScript",
+    "Background and foreground colors do not have a sufficient contrast ratio.",
+    "Improve image delivery"
+   ]
+  },
+  "desktop": {
+   "cats": {
+    "performance": 100,
+    "accessibility": 93,
+    "best-practices": 100,
+    "seo": 100
+   },
+   "lab": {
+    "first-contentful-paint": "0.3 s",
+    "largest-contentful-paint": "0.5 s",
+    "total-blocking-time": "0 ms",
+    "cumulative-layout-shift": "0",
+    "speed-index": "0.3 s"
+   },
+   "field_url": {},
+   "field_origin": {},
+   "weak": [
+    "Render-blocking requests",
+    "Improve image delivery",
+    "Touch targets do not have sufficient size or spacing.",
+    "Reduce unused JavaScript",
+    "Network dependency tree",
+    "LCP request discovery",
+    "Background and foreground colors do not have a sufficient contrast ratio."
+   ]
+  }
+ },
+ "pages": [
+  {
+   "url": "https://dsmjewels.in/",
+   "status": 200,
+   "title": "Dhanalaskhmi Swarna Mahal - Fine Hand Crafted Jewellery\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 84,
+   "meta_desc_len": 187,
+   "h1": [
+    "",
+    "Crafting Generational Bonds"
+   ],
+   "words": 177,
+   "imgs": 7,
+   "imgs_no_alt": 6,
+   "schema": [
+    "Organization",
+    "SearchAction",
+    "WebSite"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/products/asset-pack-47854813186-example-product-1",
+   "status": 200,
+   "title": "Example product\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 44,
+   "meta_desc_len": 0,
+   "h1": [
+    "Example product"
+   ],
+   "words": 171,
+   "imgs": 4,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Brand",
+    "Offer",
+    "Organization",
+    "Product"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/products/asset-pack-47854813186-example-product-2",
+   "status": 200,
+   "title": "Example product\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 44,
+   "meta_desc_len": 0,
+   "h1": [
+    "Example product"
+   ],
+   "words": 171,
+   "imgs": 4,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Brand",
+    "Offer",
+    "Organization",
+    "Product"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/products/asset-pack-47854813186-example-product-3",
+   "status": 200,
+   "title": "Example product\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 44,
+   "meta_desc_len": 0,
+   "h1": [
+    "Example product"
+   ],
+   "words": 171,
+   "imgs": 4,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Brand",
+    "Offer",
+    "Organization",
+    "Product"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/products/asset-pack-47854813186-example-product-4",
+   "status": 200,
+   "title": "Example product\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 44,
+   "meta_desc_len": 0,
+   "h1": [
+    "Example product"
+   ],
+   "words": 171,
+   "imgs": 4,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Brand",
+    "Offer",
+    "Organization",
+    "Product"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/gold",
+   "status": 200,
+   "title": "Gold\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 33,
+   "meta_desc_len": 0,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 108,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/diamond",
+   "status": 200,
+   "title": "Diamond\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 36,
+   "meta_desc_len": 0,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 108,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/platinum",
+   "status": 200,
+   "title": "Platinum\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 37,
+   "meta_desc_len": 0,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 108,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/silver",
+   "status": 200,
+   "title": "Silver\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 35,
+   "meta_desc_len": 0,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 108,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/gems",
+   "status": 200,
+   "title": "Gems\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 33,
+   "meta_desc_len": 0,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 108,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/scheme",
+   "status": 200,
+   "title": "Scheme\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 35,
+   "meta_desc_len": 320,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 108,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/rate",
+   "status": 200,
+   "title": "Rate\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 33,
+   "meta_desc_len": 149,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 108,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/terms-and-conditions-of-use",
+   "status": 200,
+   "title": "Terms and conditions of use\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 56,
+   "meta_desc_len": 320,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 112,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/privacy-policy",
+   "status": 200,
+   "title": "Privacy Policy\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 43,
+   "meta_desc_len": 320,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 109,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/refund-policy",
+   "status": 200,
+   "title": "Refund Policy\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 42,
+   "meta_desc_len": 320,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 109,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/delivery-and-shipping-policy",
+   "status": 200,
+   "title": "Delivery and Shipping Policy\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 57,
+   "meta_desc_len": 320,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 111,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/pages/cancellation-return-policy",
+   "status": 200,
+   "title": "Cancellation & Return Policy\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 57,
+   "meta_desc_len": 320,
+   "h1": [
+    "PARAMPARA Celebrating 28 Years of Trust."
+   ],
+   "words": 111,
+   "imgs": 2,
+   "imgs_no_alt": 1,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/collections/antique-pendants",
+   "status": 200,
+   "title": "Antique Pendants\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 45,
+   "meta_desc_len": 42,
+   "h1": [
+    "Collection: Antique Pendants"
+   ],
+   "words": 189,
+   "imgs": 1,
+   "imgs_no_alt": 0,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/collections/asset-pack-47854813186-example-products",
+   "status": 200,
+   "title": "Default example products\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 53,
+   "meta_desc_len": 0,
+   "h1": [
+    "Collection: Default example products"
+   ],
+   "words": 331,
+   "imgs": 5,
+   "imgs_no_alt": 0,
+   "schema": [
+    "Organization"
+   ]
+  },
+  {
+   "url": "https://dsmjewels.in/blogs/news",
+   "status": 200,
+   "title": "News\n – Dhanalakshmi Swarna Mahal",
+   "title_len": 33,
+   "meta_desc_len": 0,
+   "h1": [
+    "News"
+   ],
+   "words": 95,
+   "imgs": 1,
+   "imgs_no_alt": 0,
+   "schema": [
+    "Organization"
+   ]
+  }
+ ]
+}

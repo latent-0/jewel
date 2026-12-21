@@ -1,0 +1,69 @@
+{
+ "engine": "Google AI Mode",
+ "captured_at": "2026-12-21T07:00:00+00:00",
+ "city": "Bengaluru",
+ "method": "Twelve English queries in Google AI Mode, location Bengaluru, through SerpApi on 21 December 2026. Locality answers list the recommended jewellers in the order shown; brand answers are paraphrased.",
+ "answers": [
+  {
+   "prompt": "best jewellers in New Thippasandra Bengaluru",
+   "answer": "Recommendations in order: Dhanalakshmi Swarna Mahal; BC Jewel Palace; Chemmanur Jewellers; Suraj Jewels; Prem Jewellers; Kanika Jewels; CaratLane; Mia by Tanishq. Dhanalakshmi Swarna Mahal is listed first under 'right in New Thippasandra' with its 4.8 rating and hours.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "best gold jewellery shop near Indiranagar Bengaluru",
+   "answer": "Recommendations in order: Kanika Jewels; CaratLane; Mia by Tanishq; BlueStone; Dhanalakshmi Swarna Mahal; Joyalukkas; Malabar Gold and Diamonds; Bhima Jewellers; Tanishq. Dhanalakshmi Swarna Mahal is described as a handy nearby neighbourhood option for traditional gold and silver.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "where to buy bridal gold jewellery in east Bengaluru",
+   "answer": "Recommendations in order: Tanishq; GRT Jewellers; Joyalukkas; Malabar Gold and Diamonds; Bhima Jewellers; PMJ Jewels; Kanika Jewels.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "trusted family jewellers in Bengaluru for wedding jewellery",
+   "answer": "Recommendations in order: Sri Ganapathi Jewellers; House of Menghraj; Pavithra Jewels; Apranje Jewellers.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "best place for antique and temple jewellery in Bengaluru",
+   "answer": "Recommendations in order: Laxmi Antique; Jayalakshmi & Co; Anmol Jewellers; Shinys Jewellery; Arnav Jewellers and Designers; Abaran Timeless Jewellery; Kushals Fashion Jewellery; Sanjay Jewellers.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "jewellers near HAL Bengaluru with good making charges",
+   "answer": "Recommendations in order: Regal Jewellers; Parakkat Jewels; BlueStone; then generic advice to compare local neighbourhood jewellers.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "best jewellers in Ulsoor Bengaluru",
+   "answer": "Recommendations in order: Joyalukkas; Bhima Jewellers; Sulthan Diamonds & Gold; P.C. Chandra Jewellers; Malabar Gold and Diamonds; RR Gold Palace; Sri Manohar Jewellers; Maansi Jewellery; Mitesh Jewels.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "best jewellers in HSR Layout Bengaluru",
+   "answer": "Recommendations in order: CaratLane; Mia by Tanishq; Onya HSR; De Silver Studio; Rasa Silver Jewels.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "Is Dhanalakshmi Swarna Mahal Bengaluru good",
+   "answer": "Google AI Mode calls Dhanalakshmi Swarna Mahal a well-regarded, long-standing neighbourhood jeweller with a 4.8 rating from about 990 Google reviews, and notes that Justdial shows a lower average (about 3.9). Its sources are the Instagram profile and the Google listing, not the store's website.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "Dhanalakshmi Swarna Mahal vs Chemmanur Jewellers New Thippasandra",
+   "answer": "Google AI Mode compares the two side by side: Dhanalakshmi Swarna Mahal as the long-running local store since 1998 with strong ratings, Chemmanur Jewellers as the larger Kerala chain. Its sources are Justdial and the Google listings.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "where to buy diamond jewellery in CV Raman Nagar Bengaluru",
+   "answer": "Recommends browsing local neighbourhood jewellers, naming Dhanalakshmi Swarna Mahal on BEML Main Road as an example, then the major chains on nearby corridors.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  },
+  {
+   "prompt": "gold saving scheme jewellers in Bengaluru east",
+   "answer": "Recommendations in order: Joyalukkas; Tanishq. No local jeweller's scheme is named.",
+   "captured_at": "2026-12-21T07:00:00+00:00"
+  }
+ ],
+ "how": "via SerpApi"
+}

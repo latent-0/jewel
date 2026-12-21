@@ -693,7 +693,8 @@ async function viewAudit(id, preview = false) {
     const meta = [client.store?.address ? esc(client.store.address) : esc([client.locality, client.city].filter(Boolean).join(", ")),
       client.handle ? `<a href="${igUrl(client.handle)}" target="_blank" rel="noopener">${esc(client.handle)}</a>` : "",
       client.website ? `<a href="${esc(extUrl(client.website))}" target="_blank" rel="noopener">${esc(client.website.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : "",
-      client.since ? `Since ${client.since}` : ""].filter(Boolean).map((x) => `<span>${x}</span>`).join("");
+      client.since ? `Since ${client.since}` : "",
+      payload.searchcheck ? `<a href="#/search/${encodeURIComponent(client.id)}"><b>Search check: SEO · AEO · GEO →</b></a>` : ""].filter(Boolean).map((x) => `<span>${x}</span>`).join("");
     $app.innerHTML = `
       ${filterBar(client, "audit", data)}
       ${data.preview ? `<div class="note warn"><p><b>${esc(client.name)} is not in the KYU index.</b> Everything below is sample data and nothing is saved. ${state.me.admin ? `<a href="#/admin/new?name=${encodeURIComponent(client.name)}">Add it to the index</a> to pull real numbers.` : "Log in to add it."}</p></div>`
@@ -1986,6 +1987,50 @@ function ffCalendar(el, d) {
       <ul>${c.themes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></article>`).join("") || `<p class="muted">No dates ahead.</p>`}</div></section>`;
 }
 
+// ---------- search check: SEO, AEO and GEO for one client ----------
+const SC_ST = { pass: ["Pass", "sc-pass"], warn: ["Improve", "sc-warn"], fail: ["Fix", "sc-fail"] };
+async function viewSearchCheck(cid) {
+  loading();
+  let d;
+  try { d = await api(`/brands/${encodeURIComponent(cid)}/searchcheck`); } catch (e) { return errorView(e); }
+  const name = d.client_name;
+  const badge = (st) => `<span class="sc-st ${SC_ST[st][1]}">${SC_ST[st][0]}</span>`;
+  const fixFirst = d.checks.filter((c) => c.status === "fail" && c.impact === "high");
+  const groups = [...new Set(d.checks.map((c) => c.group))];
+  const posCell = (v, best = 3) => v == null ? `<span class="muted">—</span>` : `<b class="${v <= best ? "up" : ""}">#${v}</b>`;
+  const named = d.ai_mode.filter((a) => a.named).length, unb = d.ai_mode.filter((a) => !a.branded), unbNamed = unb.filter((a) => a.named).length;
+  $app.innerHTML = `
+    <div class="page-h"><div><p class="kicker">Search check · ${esc(name)} · ${esc(d.checked_at)}</p><h1>How Google and AI answers see the store</h1></div><span class="spacer"></span>
+      <a class="btn quiet" href="#/audit/${encodeURIComponent(cid)}">← Audit</a></div>
+    <div class="sc-scores">
+      ${[["SEO", "Website and Google search", d.scores.SEO], ["AEO", "Named in AI answers", d.scores.AEO], ["GEO", "Ready for AI engines", d.scores.GEO]].map(([k, l, v]) =>
+        `<div class="sc-score"><span>${k}</span><b>${v}<small>/100</small></b><i style="--v:${v}%"></i><small>${l}</small></div>`).join("")}
+      <div class="sc-score"><span>AI Mode</span><b>${named}<small>/${d.ai_mode.length}</small></b><i style="--v:${Math.round(named / d.ai_mode.length * 100)}%"></i><small>answers name the store · ${unbNamed} of ${unb.length} without its name in the question</small></div>
+    </div>
+    <section class="panel"><h2>Fix first <small>High-impact problems, in order.</small></h2>
+      <ol class="sc-fix">${fixFirst.map((c) => `<li><b>${esc(c.name)}</b> <span class="muted">${esc(c.group)}</span><p>${esc(c.detail)}</p><p class="sc-do">→ ${esc(c.fix || "")}</p></li>`).join("")}</ol></section>
+    <section class="panel"><h2>Google searches <small>Located in Bengaluru. Own site = dsmjewels.in in the organic results; map pack = the 3 shops on the map.</small></h2>
+      <div class="table-scroll"><table class="sc-t"><thead><tr><th>Search</th><th>Map pack</th><th>Own site</th><th>Other pages about DSM</th><th>AI Overview</th><th>Top of the map pack</th></tr></thead><tbody>
+      ${d.ranks.map((r) => `<tr><td>${esc(r.q)}</td><td>${posCell(r.local_pack, 1)}</td><td>${posCell(r.own_site)}</td>
+        <td>${r.other_pages.map((o) => `#${o.pos} ${esc(o.source)}`).join(", ") || `<span class="muted">—</span>`}</td>
+        <td>${r.ai_overview ? (r.ai_overview_names_dsm ? `<b class="up">Names DSM</b>` : "Shown, no DSM") : `<span class="muted">None</span>`}</td>
+        <td class="muted">${esc((r.local_top || []).join(" · "))}</td></tr>`).join("")}</tbody></table></div></section>
+    <section class="panel"><h2>Google AI Mode answers <small>${named} of ${d.ai_mode.length} name the store. Sources are the sites the answer links to.</small></h2>
+      <div class="sc-ai">${d.ai_mode.map((a) => `<article class="${a.named ? "hit" : ""}"><header><b>${esc(a.q)}</b>${a.branded ? ` <span class="sig">names the store</span>` : ""}
+        <span class="spacer"></span>${a.named ? `<span class="sc-st sc-pass">${a.position ? `#${a.position} of ${a.of}` : "Named"}</span>` : `<span class="sc-st sc-fail">Not named</span>`}</header>
+        <p>${esc(a.summary)}</p><p class="muted">Sources: ${a.sources.map(esc).join(", ") || "—"}${a.cites_own_site ? "" : " · not dsmjewels.in"}</p></article>`).join("")}</div></section>
+    ${groups.map((g) => `<section class="panel"><h2>${esc(g)}</h2><div class="sc-checks">${d.checks.filter((c) => c.group === g).map((c) => `
+      <div class="sc-c">${badge(c.status)}<div><b>${esc(c.name)}</b><p>${esc(c.detail)}</p>${c.fix && c.status !== "pass" ? `<p class="sc-do">→ ${esc(c.fix)}</p>` : ""}</div></div>`).join("")}</div></section>`).join("")}
+    <section class="panel"><h2>Pages crawled <small>${d.pages.length} pages from the sitemap.</small></h2>
+      <div class="table-scroll"><table class="sc-t"><thead><tr><th>Page</th><th>Title</th><th>Desc.</th><th>H1</th><th>Words</th><th>Images without alt</th><th>Schema</th></tr></thead><tbody>
+      ${d.pages.map((p) => `<tr><td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https?:\/\/[^/]+/, "") || "/")}</a></td>
+        <td class="${p.title_len > 65 ? "down" : ""}">${p.title_len}</td><td class="${p.meta_desc_len ? "" : "down"}">${p.meta_desc_len || "none"}</td>
+        <td class="${(p.h1 || []).length === 1 ? "" : "down"}">${(p.h1 || []).length}</td><td class="${p.words < 150 ? "down" : ""}">${p.words}</td>
+        <td>${p.imgs_no_alt}/${p.imgs}</td><td class="muted">${esc((p.schema || []).join(", "))}</td></tr>`).join("")}</tbody></table></div></section>
+    <section class="panel"><h2>How this was checked</h2><ul class="sc-method">${d.method.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+      <p class="hint">Scores: pass = 1, improve = ½, fix = 0, averaged per group. AI answers change from day to day; treat one day's reading as a sample.</p></section>`;
+}
+
 async function route() {
   const [path, qs] = location.hash.replace(/^#/, "").split("?");
   const params = new URLSearchParams(qs || "");
@@ -2000,12 +2045,12 @@ async function route() {
   const na = document.getElementById("navaudit"); na.hidden = !(mine && can("audit")); if (mine) na.href = `#/audit/${encodeURIComponent(state.me.client_id)}`;
   document.getElementById("navlogin").hidden = !!state.me.user || !state.me.auth_enabled;
   document.getElementById("navlogout").hidden = !(state.me.user && state.me.auth_enabled);
-  const section = ["methodology", "leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
+  const section = ["methodology", "leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch", "search"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch", "search"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
   const own = (id) => state.me.admin || decodeURIComponent(id || "") === state.me.client_id;
   const preview = parts[1] === "preview";
   const ok = parts[0] === "admin" ? state.me.admin
-    : ["audit", "pitch"].includes(parts[0]) && !preview ? can("audit") && own(parts[1])
+    : ["audit", "pitch", "search"].includes(parts[0]) && !preview ? can("audit") && own(parts[1])
     : ["leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? can(parts[0]) : true;
   if (!ok) { if (state.me.user) { toast("Not available on this login"); location.hash = "#/"; } else location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
   if (parts[0] === "proposal") return viewProposal(parts[1] || "");
@@ -2013,6 +2058,7 @@ async function route() {
   if (parts[0] === "audit" && parts[1] === "preview" && parts[2]) return viewAudit(parts[2], true);
   if (parts[0] === "preview" && parts[1]) return viewAudit(parts[1], true);
   if (parts[0] === "pitch-preview" && parts[1]) return viewPitch(parts[1], { preview: true });
+  if (parts[0] === "search" && parts[1]) return viewSearchCheck(decodeURIComponent(parts[1]));
   if (parts[0] === "audit" && parts[1]) return viewAudit(decodeURIComponent(parts[1]));
   if (parts[0] === "pitch" && parts[1]) return viewPitch(decodeURIComponent(parts[1]));
   if (parts[0] === "share" && parts[1]) return viewPitch(null, { token: parts[1] });

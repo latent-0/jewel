@@ -603,3 +603,23 @@ body.cs-lock { overflow: hidden; }
 .ff-cal h3{margin:0;font:500 19px Newsreader,Georgia,serif}.ff-cal h3 small{font:12px 'IBM Plex Sans';color:var(--ink-3)}.ff-cal ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
 @media(max-width:860px){.ff-kpis{grid-template-columns:repeat(2,1fr)}.ff-grid3{grid-template-columns:1fr}.ff-bk,.ff-ev{grid-template-columns:1fr}.ff-card,.ff-rv,.ff-rm{grid-template-columns:1fr}.ff-links>div{grid-template-columns:1fr auto}.ff-links span{grid-column:1/-1}}
 .ff-qr{grid-template-columns:300px 1fr}
+
+/* search check */
+.sc-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 22px}
+.sc-score{background:var(--card);border:1px solid var(--rule);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.sc-score>span{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.sc-score b{font:400 38px/1.05 var(--serif)}.sc-score b small{font-size:15px;color:var(--ink-3)}
+.sc-score i{display:block;height:4px;background:var(--paper-2);position:relative}.sc-score i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--accent)}
+.sc-score>small{color:var(--ink-2);font-size:12px}
+.sc-st{display:inline-block;font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 6px 3px;border:1px solid;white-space:nowrap}
+.sc-pass{color:var(--ahead)}.sc-warn{color:var(--ochre)}.sc-fail{color:var(--paper);background:var(--accent);border-color:var(--accent)}
+.sc-fix{margin:0;padding-left:20px}.sc-fix li{margin:0 0 12px}.sc-fix p{margin:2px 0}
+.sc-do{color:var(--ahead)}
+.sc-checks{display:flex;flex-direction:column}.sc-c{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.sc-c:first-child{border-top:0}.sc-c p{margin:2px 0}.sc-c .sc-st{justify-self:start;align-self:start}
+.sc-t td,.sc-t th{font-size:13px;vertical-align:top}.sc-t .up{color:var(--ahead)}.sc-t .down{color:var(--accent)}
+.sc-ai{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sc-ai article{border:1px solid var(--rule);padding:12px 14px;background:var(--card)}.sc-ai article.hit{border-color:rgba(46,107,79,.45)}
+.sc-ai header{display:flex;gap:8px;align-items:flex-start}.sc-ai p{margin:6px 0 0;font-size:13px}
+.sc-method{margin:0;padding-left:18px}
+@media (max-width:760px){.sc-scores{grid-template-columns:1fr 1fr}.sc-ai{grid-template-columns:1fr}}
