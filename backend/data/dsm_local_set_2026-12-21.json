@@ -1,0 +1,974 @@
+{
+"captured_at": "2026-12-21T09:30:00+00:00",
+"add": [
+{
+"id": "kanika-jewels-indiranagar",
+"name": "Kanika Jewels",
+"handle": "@kanika_jewels_indiranagar",
+"website": "http://www.kanikajewels.com/",
+"place_id": "ChIJq4dOjakWrjsRGSY-noId6w4",
+"address": "3049, 80 Feet Rd, 8th cross, HAL 2nd Stage, Indiranagar, Bengaluru, Karnataka 560008, India",
+"lat": 12.971589600000001,
+"lng": 77.6470542,
+"aliases": [
+"Kanika"
+],
+"distance_km": 0.6
+},
+{
+"id": "prem-jewellers-new-thippasandra",
+"name": "Prem Jewellers",
+"handle": null,
+"website": null,
+"place_id": "ChIJ8WI05qoWrjsRpVbzToF5_K8",
+"address": "1891, New Thippasandra Main Rd, HAL 3rd Stage, Puttappa layout, New Thippasandra, Bengaluru, Karnataka 560075, India",
+"lat": 12.972135999999999,
+"lng": 77.65199,
+"aliases": [],
+"distance_km": 0.06
+},
+{
+"id": "caratlane-indiranagar",
+"name": "CaratLane (Indiranagar)",
+"handle": "@caratlane",
+"website": "https://www.caratlane.com/",
+"place_id": "ChIJkSOa2jcVrjsRC59jkisEWp0",
+"address": "No. 757, 110, 100 Feet Rd, HAL 2nd Stage, Appareddipalya, Indiranagar, Bengaluru, Karnataka 560008, India",
+"lat": 12.972103899999999,
+"lng": 77.6409896,
+"aliases": [
+"CaratLane"
+],
+"distance_km": 1.25
+},
+{
+"id": "bluestone-indiranagar",
+"name": "BlueStone (Indiranagar)",
+"handle": "@bluestone_jewellery",
+"website": "https://www.bluestone.com/",
+"place_id": "ChIJN_129FkXrjsRjUGaPtWNu6E",
+"address": "381, HAL 2nd Stage, Indiranagar, Bengaluru, Karnataka 560008, India",
+"lat": 12.9708841,
+"lng": 77.641442,
+"aliases": [
+"BlueStone"
+],
+"distance_km": 1.21
+},
+{
+"id": "srishti-fine-jewelry-indiranagar",
+"name": "Srishti Fine Jewelry",
+"handle": "@srishtifinejewelry",
+"website": "https://www.srishtijewels.in/",
+"place_id": "ChIJP-BHzKcWrjsRIe-JahAQ4io",
+"address": "375, 9th Main, Cross, 100 Feet Rd, HAL 2nd Stage, Indiranagar, Bengaluru, Karnataka 560038, India",
+"lat": 12.971924699999999,
+"lng": 77.64140479999999,
+"aliases": [
+"Srishti Fine Jewelry",
+"Srishti Jewels"
+],
+"distance_km": 1.21
+},
+{
+"id": "creations-jewellery-indiranagar",
+"name": "Creations Jewellery",
+"handle": null,
+"website": null,
+"place_id": "ChIJ6a5ocRoUrjsR3-T79_YDtTQ",
+"address": "408, 7th Cross Rd, near Shanti Sagar Hotel, Domlur I Stage, 1st Stage, Domlur, Bengaluru, Karnataka 560071, India",
+"lat": 12.958912,
+"lng": 77.63853399999999,
+"aliases": [],
+"distance_km": 2.13
+}
+],
+"drop": [
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"joyalukkas-jewellery-marathahalli-bangalore",
+"regal-jewellers-hsr-layout",
+"sri-ganesh-diamonds-jewellery-hsr",
+"laxmi-diamonds-malleshwaram"
+],
+"tags": {
+"kanika_jewels_indiranagar": [
+{
+"id": "DfeF8HXomeQ",
+"shoot_type": "festive",
+"synthetic": false,
+"palette": [
+"#b54f24",
+"#4d0a10"
+]
+},
+{
+"id": "DfbhE5py-aa",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#551c15",
+"#d8aa79"
+]
+},
+{
+"id": "DfYs0ZMSVMt",
+"shoot_type": "festive",
+"synthetic": true,
+"palette": [
+"#fcf9f1",
+"#7c4625"
+]
+},
+{
+"id": "DethTLXEriV",
+"shoot_type": "festive",
+"synthetic": true,
+"palette": [
+"#fdfdec",
+"#d0b9ac"
+]
+},
+{
+"id": "DeJPRrXEkde",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#140e0a",
+"#977d62"
+]
+},
+{
+"id": "DeB-tvBS8tB",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#0e0f0d",
+"#5a5a54"
+]
+},
+{
+"id": "Dd--Kc2SVNG",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#b19261",
+"#4c3926"
+]
+},
+{
+"id": "Dd6F19QyOOa",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#060202",
+"#654f3d"
+]
+},
+{
+"id": "DdyMF2Lkkm8",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#1b0d10",
+"#d6b7aa"
+]
+},
+{
+"id": "Ddv7c2dEtYt",
+"shoot_type": "ugc",
+"synthetic": false,
+"palette": [
+"#c9cbc5",
+"#856f5d"
+]
+},
+{
+"id": "DdqkvLzyLk4",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#e7d5b4",
+"#b0905f"
+]
+},
+{
+"id": "DdjUJHfyrQX",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#ab875e",
+"#6d4621"
+]
+}
+],
+"caratlane": [
+{
+"id": "DhIs-G3oDRF",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#1e0306",
+"#674134"
+]
+},
+{
+"id": "DhIX2MuRNvC",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#cc8b6e",
+"#613c2f"
+]
+},
+{
+"id": "DhFyJo1uoLb",
+"shoot_type": "festive",
+"synthetic": true,
+"palette": [
+"#1c253c",
+"#8b858b"
+]
+},
+{
+"id": "DhC9FMiokTH",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#f6d9d2",
+"#ca9f9b"
+]
+},
+{
+"id": "DhCovA3oOIM",
+"shoot_type": "festive",
+"synthetic": true,
+"palette": [
+"#583e3b",
+"#af968f"
+]
+},
+{
+"id": "Dg_3EqnIqln",
+"shoot_type": "festive",
+"synthetic": false,
+"palette": [
+"#2a190d",
+"#846046"
+]
+},
+{
+"id": "Dg_9udnu_Ct",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#4c151c",
+"#773e41"
+]
+},
+{
+"id": "Dg7gt6AO8JV",
+"shoot_type": "ugc",
+"synthetic": false,
+"palette": [
+"#6b5a5d",
+"#cfbab9"
+]
+},
+{
+"id": "Dg2Zy-WI-bF",
+"shoot_type": "studio",
+"synthetic": true,
+"palette": [
+"#4f0c1b",
+"#9e5c69"
+]
+},
+{
+"id": "Dg2AK6gIKgP",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#b18e60",
+"#3a2918"
+]
+},
+{
+"id": "Dgy_8TpCI-A",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#d9d9e2",
+"#817e88"
+]
+},
+{
+"id": "Dgy_7pXI6hR",
+"shoot_type": "studio",
+"synthetic": true,
+"palette": [
+"#211e24",
+"#938683"
+]
+}
+],
+"bluestone_jewellery": [
+{
+"id": "DhLHrKyz2wQ",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#e5d2bb",
+"#594236"
+]
+},
+{
+"id": "DhIa4pUGIK1",
+"shoot_type": "studio",
+"synthetic": true,
+"palette": [
+"#dcabb3",
+"#86595c"
+]
+},
+{
+"id": "DhCgBVFoWWT",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#b6aea4",
+"#433f3b"
+]
+},
+{
+"id": "DhApD6gBk1p",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#9b938a",
+"#3d3129"
+]
+},
+{
+"id": "Dg-Fcm6GCFO",
+"shoot_type": "studio",
+"synthetic": true,
+"palette": [
+"#dccec2",
+"#7c594e"
+]
+},
+{
+"id": "Dg4-wiJGDxc",
+"shoot_type": "studio",
+"synthetic": true,
+"palette": [
+"#cbd5dd",
+"#c98f84"
+]
+},
+{
+"id": "Dgz1DkNhUws",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#14151a",
+"#9bc3c1"
+]
+},
+{
+"id": "DgzgSglyd4q",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#8594a2",
+"#362d30"
+]
+},
+{
+"id": "DgutARNGA7e",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#05224e",
+"#4e6491"
+]
+},
+{
+"id": "DgurPxwSP0S",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#46382a",
+"#9a927f"
+]
+},
+{
+"id": "DgsHnYTgDZm",
+"shoot_type": "studio",
+"synthetic": true,
+"palette": [
+"#b5afa9",
+"#686666"
+]
+},
+{
+"id": "DgkYAMCmJNT",
+"shoot_type": "studio",
+"synthetic": true,
+"palette": [
+"#edb9b6",
+"#a76065"
+]
+}
+]
+},
+"snapshots": [
+[
+"kanika-jewels-indiranagar",
+"gbpComplete",
+100,
+"Google Places API (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"gbpMapsUrl",
+"https://maps.google.com/?cid=1074985382895822361&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+"Google Places API (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"gbpPhone",
+"070197 17071",
+"Google Places API (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"gbpPhotos",
+10,
+"Google Places API (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"gbpRating",
+4.8,
+"Google Places API (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"gbpReviews",
+657,
+"Google Places API (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"napConsistent",
+true,
+"Website vs Google Business Profile phone (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"pagespeed",
+35,
+"PageSpeed Insights API (mobile) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"schema",
+true,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteFaq",
+false,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteH1",
+true,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteHealth",
+75,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteHttps",
+true,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteMetaDescription",
+true,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"sitePhones",
+[
+"7019717071"
+],
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteSchemaLocal",
+true,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteSchemaProduct",
+false,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteSitemap",
+true,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"kanika-jewels-indiranagar",
+"siteTitle",
+true,
+"Website fetch (http://www.kanikajewels.com/) (21 Dec 2026)"
+],
+[
+"prem-jewellers-new-thippasandra",
+"gbpComplete",
+88,
+"Google Places API (21 Dec 2026)"
+],
+[
+"prem-jewellers-new-thippasandra",
+"gbpMapsUrl",
+"https://maps.google.com/?cid=12681144247050786469&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+"Google Places API (21 Dec 2026)"
+],
+[
+"prem-jewellers-new-thippasandra",
+"gbpPhone",
+"098803 61280",
+"Google Places API (21 Dec 2026)"
+],
+[
+"prem-jewellers-new-thippasandra",
+"gbpPhotos",
+10,
+"Google Places API (21 Dec 2026)"
+],
+[
+"prem-jewellers-new-thippasandra",
+"gbpRating",
+4.2,
+"Google Places API (21 Dec 2026)"
+],
+[
+"prem-jewellers-new-thippasandra",
+"gbpReviews",
+25,
+"Google Places API (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"gbpComplete",
+100,
+"Google Places API (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"gbpMapsUrl",
+"https://maps.google.com/?cid=11338379597044752139&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+"Google Places API (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"gbpPhone",
+"080 6920 0782",
+"Google Places API (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"gbpPhotos",
+10,
+"Google Places API (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"gbpRating",
+4.8,
+"Google Places API (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"gbpReviews",
+3419,
+"Google Places API (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"pagespeed",
+62,
+"PageSpeed Insights API (mobile) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"schema",
+true,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteFaq",
+false,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteH1",
+true,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteHealth",
+62,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteHttps",
+true,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteMetaDescription",
+true,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"sitePhones",
+[],
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteSchemaLocal",
+true,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteSchemaProduct",
+false,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteSitemap",
+false,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"siteTitle",
+true,
+"Website fetch (https://www.caratlane.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"gbpComplete",
+100,
+"Google Places API (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"gbpMapsUrl",
+"https://maps.google.com/?cid=11654064407769137549&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+"Google Places API (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"gbpPhone",
+"093219 08114",
+"Google Places API (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"gbpPhotos",
+10,
+"Google Places API (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"gbpRating",
+4.8,
+"Google Places API (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"gbpReviews",
+1049,
+"Google Places API (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"pagespeed",
+35,
+"PageSpeed Insights API (mobile) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"schema",
+true,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteFaq",
+false,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteH1",
+true,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteHealth",
+75,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteHttps",
+true,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteMetaDescription",
+true,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"sitePhones",
+[],
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteSchemaLocal",
+true,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteSchemaProduct",
+false,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteSitemap",
+true,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"siteTitle",
+true,
+"Website fetch (https://www.bluestone.com/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"gbpComplete",
+100,
+"Google Places API (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"gbpMapsUrl",
+"https://maps.google.com/?cid=3090049957022527265&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+"Google Places API (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"gbpPhone",
+"089518 32452",
+"Google Places API (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"gbpPhotos",
+10,
+"Google Places API (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"gbpRating",
+4.5,
+"Google Places API (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"gbpReviews",
+217,
+"Google Places API (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"pagespeed",
+86,
+"PageSpeed Insights API (mobile) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"schema",
+true,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteFaq",
+false,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteH1",
+true,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteHealth",
+62,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteHttps",
+true,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteMetaDescription",
+false,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"sitePhones",
+[],
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteSchemaLocal",
+true,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteSchemaProduct",
+false,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteSitemap",
+true,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"siteTitle",
+true,
+"Website fetch (https://www.srishtijewels.in/) (21 Dec 2026)"
+],
+[
+"creations-jewellery-indiranagar",
+"gbpComplete",
+88,
+"Google Places API (21 Dec 2026)"
+],
+[
+"creations-jewellery-indiranagar",
+"gbpMapsUrl",
+"https://maps.google.com/?cid=3797946220014200031&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+"Google Places API (21 Dec 2026)"
+],
+[
+"creations-jewellery-indiranagar",
+"gbpPhone",
+"063649 52211",
+"Google Places API (21 Dec 2026)"
+],
+[
+"creations-jewellery-indiranagar",
+"gbpPhotos",
+10,
+"Google Places API (21 Dec 2026)"
+],
+[
+"creations-jewellery-indiranagar",
+"gbpRating",
+4.4,
+"Google Places API (21 Dec 2026)"
+],
+[
+"creations-jewellery-indiranagar",
+"gbpReviews",
+265,
+"Google Places API (21 Dec 2026)"
+],
+[
+"caratlane-indiranagar",
+"napConsistent",
+false,
+"Website vs Google Business Profile phone: the store's Google phone is not on the website homepage (21 Dec 2026)"
+],
+[
+"bluestone-indiranagar",
+"napConsistent",
+false,
+"Website vs Google Business Profile phone: the store's Google phone is not on the website homepage (21 Dec 2026)"
+],
+[
+"srishti-fine-jewelry-indiranagar",
+"napConsistent",
+false,
+"Website vs Google Business Profile phone: the store's Google phone is not on the website homepage (21 Dec 2026)"
+]
+],
+"absent": {
+"prem-jewellers-new-thippasandra": {
+"instagram": "No Instagram account found for this store: shops of the same name on Instagram are in other cities or areas",
+"website": "No website on its Google profile"
+},
+"creations-jewellery-indiranagar": {
+"instagram": "No Instagram account found for this store (searched Google and Instagram, 21 Dec 2026)",
+"website": "No website on its Google profile"
+},
+"caratlane-indiranagar": {
+"likes_hidden": "CaratLane hides like counts on Instagram, so engagement cannot be measured"
+},
+"bluestone-indiranagar": {
+"likes_hidden": "BlueStone hides like counts on Instagram, so engagement cannot be measured"
+}
+}
+}

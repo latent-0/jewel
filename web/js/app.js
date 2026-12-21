@@ -190,6 +190,7 @@ function naReason(b, key) {
   if ((k.startsWith("site") || k === "pagespeed" || k === "schema" || k === "napConsistent") && (a.website || !b.website)) return ["No website", a.website || "No website on file"];
   if ((k.startsWith("site") || k === "pagespeed" || k === "schema") && a.website_down) return ["Site down", a.website_down];
   if (k === "gbpPhone" && a.phone) return ["Not listed", a.phone];
+  if ((k === "engagement" || k === "topPosts") && a.likes_hidden) return ["Likes hidden", a.likes_hidden];
   if (k === "aeoPosition" && (b.m.aeoMentionRate === 0 || b.mRaw?.aeoMentionRate === 0)) return ["Not named", "Not named in any AI answer checked, so it has no position"];
   return null;
 }

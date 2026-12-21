@@ -348,6 +348,7 @@ def init() -> None:
             _seed_instagram_api("instagram_api_dsm_2026-12-21b.json", "ig_api_dsm_2026_12_21b")  # six months for daily posters
             _seed_gapfill("dsm_gapfill_2026-12-21.json", "gapfill_dsm_2026_12_21")
             _seed_gapfill("dsm_gapfill_2026-12-21b.json", "gapfill_dsm_2026_12_21b")  # Laxmi grid, Regal speed
+            _seed_dsm_local_set("dsm_local_set_2026-12-21.json", "dsm_local_set_2026_12_21")  # nearby rivals, not HSR
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -602,7 +603,7 @@ def _seed_instagram_api(fname: str, flag: str) -> None:
     from .collectors import compute_post_metrics, aggregate_content
     at = doc["captured_at"]
     taken = _dt.fromisoformat(at)
-    src = f"Instagram Graph API (Business Discovery), {at[:10]}"
+    src = f"{doc.get('source', 'Instagram Graph API (Business Discovery)')}, {at[:10]}"
     for handle, a in doc["accounts"].items():
         rows = q("SELECT id FROM brands WHERE lower(replace(handle,'@',''))=?", (handle.lower(),))
         if not rows:
@@ -681,6 +682,36 @@ def _seed_gapfill(fname: str, flag: str) -> None:
                 if k in m:
                     snapshot(sib["id"], k, m[k], f"{src[k]['src']} · shared account", captured_at=at)
     set_setting(flag, now())
+
+
+def _seed_dsm_local_set(fname: str, flag: str) -> None:
+    """DSM's rivals moved to the shops within about 3 km of New Thippasandra (21 Dec 2026): the chain stores in
+    HSR Layout, Marathahalli, Dickenson Road and Malleshwaram come off its set; six nearby jewellers go on."""
+    import os
+    client = "dhanalakshmi-swarna-mahal"
+    if q1("SELECT 1 FROM settings WHERE key=?", (flag,)) or not q1("SELECT id FROM brands WHERE id=?", (client,)):
+        return
+    path = os.path.join(os.path.dirname(__file__), "data", fname)
+    if not os.path.exists(path):
+        return
+    doc = json.load(open(path, encoding="utf-8"))
+    t = now()
+    for a in doc["add"]:
+        if not q1("SELECT id FROM brands WHERE id=?", (a["id"],)):
+            x("INSERT INTO brands(id,name,handle,website,gbp_place_id,is_client,aliases,notes,created_at) VALUES(?,?,?,?,?,0,?,?,?)",
+              (a["id"], a["name"], a["handle"], a["website"], a["place_id"], json.dumps(a["aliases"]),
+               "Nearby rival of Dhanalakshmi Swarna Mahal, picked from Google Places on 21 Dec 2026.", t))
+            x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode)
+                 VALUES(?,?,?,?,?,?,?,0,?)""", (a["id"], a["address"], None, "Bengaluru", "Karnataka", a["lat"], a["lng"], pincode_of(a["address"])))
+        x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+             ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=excluded.distance_km""",
+          (client, a["id"], a["distance_km"], "places"))
+    for bid in doc["drop"]:
+        x("UPDATE competitor_links SET active=0 WHERE client_id=? AND competitor_id=?", (client, bid))
+    _seed_instagram_api("instagram_dsm_local_2026-12-21.json", flag + "_ig")
+    _seed_gapfill(fname, flag + "_fill")
+    _seed_aeo_manual(client, "aeo_google_ai_mode_dsm_2026-12-21.json", "aeo_manual_dsm_v4", "DSM AI panel")
+    set_setting(flag, t)
 
 
 AEO_MANUAL_FILE = "aeo_google_ai_mode_2026-12-09.json"
