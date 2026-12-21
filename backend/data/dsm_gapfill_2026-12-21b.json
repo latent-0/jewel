@@ -1,0 +1,124 @@
+{
+"captured_at": "2026-12-21T08:10:00+00:00",
+"tags": {
+"laxmidiamondsbangalore": [
+{
+"id": "18160285270528623",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#673c3c",
+"#8b6264"
+]
+},
+{
+"id": "18443843929197932",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#1e1519",
+"#181215"
+]
+},
+{
+"id": "18028780364926766",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#1e0304",
+"#130103"
+]
+},
+{
+"id": "18124035671105646",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#4f5b83",
+"#b9c0b3"
+]
+},
+{
+"id": "18120023186152361",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#8a2922",
+"#801a14"
+]
+},
+{
+"id": "18132999400880738",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#3f0d09",
+"#46120e"
+]
+},
+{
+"id": "17960339349312558",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#af372b",
+"#a62c20"
+]
+},
+{
+"id": "17976023271201496",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#44090b",
+"#360607"
+]
+},
+{
+"id": "18010457126793854",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#4f140e",
+"#430f0a"
+]
+},
+{
+"id": "17927326575450945",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#725845",
+"#ab9a7c"
+]
+},
+{
+"id": "18048112031841732",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#35090c",
+"#240406"
+]
+},
+{
+"id": "18127305661903608",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#060603",
+"#020200"
+]
+}
+]
+},
+"snapshots": [
+[
+"regal-jewellers-hsr-layout",
+"pagespeed",
+60,
+"PageSpeed Insights API (mobile), contact page: the homepage failed to load in Lighthouse (FAILED_DOCUMENT_REQUEST, 21 Dec 2026)"
+]
+],
+"absent": {}
+}

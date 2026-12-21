@@ -347,6 +347,7 @@ def init() -> None:
                              "aeo_manual_dsm_v3", "DSM AI panel")
             _seed_instagram_api("instagram_api_dsm_2026-12-21b.json", "ig_api_dsm_2026_12_21b")  # six months for daily posters
             _seed_gapfill("dsm_gapfill_2026-12-21.json", "gapfill_dsm_2026_12_21")
+            _seed_gapfill("dsm_gapfill_2026-12-21b.json", "gapfill_dsm_2026_12_21b")  # Laxmi grid, Regal speed
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
