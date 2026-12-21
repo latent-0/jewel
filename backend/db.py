@@ -349,6 +349,8 @@ def init() -> None:
             _seed_gapfill("dsm_gapfill_2026-12-21.json", "gapfill_dsm_2026_12_21")
             _seed_gapfill("dsm_gapfill_2026-12-21b.json", "gapfill_dsm_2026_12_21b")  # Laxmi grid, Regal speed
             _seed_dsm_local_set("dsm_local_set_2026-12-21.json", "dsm_local_set_2026_12_21")  # nearby rivals, not HSR
+            _seed_instagram_api("instagram_dsm_local_2026-12-21b.json", "ig_dsm_local_srishti")  # Srishti, read after the swap
+            _seed_gapfill("dsm_local_set_2026-12-21b.json", "gapfill_dsm_local_srishti")
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
