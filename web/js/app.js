@@ -181,10 +181,26 @@ function metric(b, key) {
 const isIllus = (b, key) => b.illus.has(srcKey(key));
 
 // Value with traceability: real values show source + capture date; illustrative values say so; missing values show a dash.
+// A blank with a known reason: the store has no Instagram account or website, its site is down, or AI answers never name it.
+const IG_KEYS = new Set(["followers", "totalPosts", "posts3m", "posts6m", "posts", "postsPerWeek", "engagement", "formatMix", "reelShare", "ctaRate",
+  "captionNonEnglish", "contentMix", "proShare", "syntheticShare", "gridCohesion", "festivePosts", "activity", "topPosts", "followerGrowth90", "gridTiles"]);
+function naReason(b, key) {
+  const k = srcKey(key), a = (b.mRaw || b.m || {}).absent || {};
+  if (IG_KEYS.has(k) && (a.instagram || !b.handle)) return ["No account", a.instagram || "No Instagram account on file"];
+  if ((k.startsWith("site") || k === "pagespeed" || k === "schema" || k === "napConsistent") && (a.website || !b.website)) return ["No website", a.website || "No website on file"];
+  if ((k.startsWith("site") || k === "pagespeed" || k === "schema") && a.website_down) return ["Site down", a.website_down];
+  if (k === "gbpPhone" && a.phone) return ["Not listed", a.phone];
+  if (k === "aeoPosition" && (b.m.aeoMentionRate === 0 || b.mRaw?.aeoMentionRate === 0)) return ["Not named", "Not named in any AI answer checked, so it has no position"];
+  return null;
+}
+function naCell(b, key) {
+  const r = naReason(b, key);
+  return r ? `<span class="na-why" title="${esc(r[1])}">${r[0]}</span>` : `<span class="na" title="${esc(`Data unavailable · needs ${SOURCE_HINT[srcKey(key)] || "a connector"}`)}">—</span>`;
+}
 function val(b, key, text) {
   const k = srcKey(key);
   const v = key === "score" || key === "address" || key === "totalPosts" ? 0 : metric(b, key);
-  if (v == null) return `<span class="na" title="${esc(`Data unavailable · needs ${SOURCE_HINT[k] || "a connector"}`)}">—</span>`;
+  if (v == null || (key === "totalPosts" && b.m.totalPosts == null && naReason(b, key))) return naCell(b, key);
   if (key === "score") return `<span class="calc" title="Computed by the KYU scoring engine from the metrics in this view">${text}</span>`;
   if (b.illus.has(k)) return `<span data-src title="${esc(`Illustrative data · will come from ${SOURCE_HINT[k] || "the KYU pipeline"}`)}">${text}</span>`;
   const s = b.src[k];
@@ -522,8 +538,8 @@ function benchmarkTable(ctx) {
     const v = getV(b, k);
     switch (k) {
       case "name": return `${esc(v)}${b.is_sample ? ' <span class="dot-illus" title="Placeholder jeweller, not a real competitor">●</span>' : ""}`;
-      case "handle": return !v ? "—" : b.is_sample ? esc(v) : `<a href="${igUrl(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
-      case "distanceKm": return b === ctx.client ? "—" : v == null ? "?" : `${v} km`;
+      case "handle": return !v ? naCell(b, "followers") : b.is_sample ? esc(v) : `<a href="${igUrl(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
+      case "distanceKm": return b === ctx.client ? `<span class="na-why" title="Distances are measured from this store">Base</span>` : v == null ? "?" : `${v} km`;
       case "followers": return val(b, k, fmt(v));
       case "engagement": return val(b, k, v?.toFixed(2) + "%");
       case "aeoShare": return val(b, k, v?.toFixed(1) + "%");
@@ -547,7 +563,7 @@ function benchmarkTable(ctx) {
 function heatStrip(ctx) {
   const weeks = state.period === 3 ? 13 : 26;
   const row = (b) => {
-    if (!b.m.activity) return `<div class="name">${esc(ctx.label(b))}</div><div class="na-row">No post history yet</div><div></div>`;
+    if (!b.m.activity) return `<div class="name">${esc(ctx.label(b))}</div><div class="na-row">${naReason(b, "activity") ? esc(naReason(b, "activity")[1]) : "No post history yet"}</div><div></div>`;
     const acts = b.m.activity.slice(-weeks);
     const cells = acts.map((n, i) => {
       const gap = n === 0 && (acts[i - 1] === 0 || acts[i + 1] === 0);
@@ -563,7 +579,7 @@ function heatStrip(ctx) {
 
 function contentMix(ctx) {
   const bar = (b) => `<div class="name" style="${b === ctx.client ? "font-weight:600" : ""}">${esc(ctx.label(b))}</div>` +
-    (b.m.contentMix ? `<div class="stack">${Object.entries(b.m.contentMix).map(([k, v]) => `<span style="width:${v * 100}%;background:${CT_COLORS[k]}" title="${CT_LABEL[k]}: ${pct(v)}${b.illus.has("contentMix") ? " (illustrative)" : ""}"></span>`).join("")}</div>` : `<div class="na-row">Not analysed yet</div>`);
+    (b.m.contentMix ? `<div class="stack">${Object.entries(b.m.contentMix).map(([k, v]) => `<span style="width:${v * 100}%;background:${CT_COLORS[k]}" title="${CT_LABEL[k]}: ${pct(v)}${b.illus.has("contentMix") ? " (illustrative)" : ""}"></span>`).join("")}</div>` : `<div class="na-row">${naReason(b, "contentMix") ? esc(naReason(b, "contentMix")[1]) : "Not analysed yet"}</div>`);
   return `<div class="hbar">${ctx.set.map(bar).join("")}</div>
     <div class="legend">${Object.keys(CT_COLORS).map((k) => `<span><i class="sw" style="background:${CT_COLORS[k]}"></i>${CT_LABEL[k]}</span>`).join("")}</div>`;
 }
@@ -571,7 +587,7 @@ function contentMix(ctx) {
 function contentTable(ctx) {
   const rows = ctx.set.map((b) => `<tr class="${b === ctx.client ? "client" : ""}"><td>${esc(ctx.label(b))}</td>
     <td>${val(b, "proShare", pct(metric(b, "proShare")))}</td><td>${val(b, "syntheticShare", pct(b.m.syntheticShare))}</td>
-    <td>${val(b, "gridCohesion", b.m.gridCohesion)}</td><td>${b.m.formatMix ? val(b, "formatMix", `${pct(b.m.formatMix.reel)} / ${pct(b.m.formatMix.carousel)} / ${pct(b.m.formatMix.image)}`) : "—"}</td><td>${val(b, "ctaRate", pct(b.m.ctaRate))}</td></tr>`).join("");
+    <td>${val(b, "gridCohesion", b.m.gridCohesion)}</td><td>${b.m.formatMix ? val(b, "formatMix", `${pct(b.m.formatMix.reel)} / ${pct(b.m.formatMix.carousel)} / ${pct(b.m.formatMix.image)}`) : naCell(b, "formatMix")}</td><td>${val(b, "ctaRate", pct(b.m.ctaRate))}</td></tr>`).join("");
   return `<div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Pro shoots</th><th>Likely AI-made</th><th>Cohesion</th><th>Reel / carousel / image</th><th>With a call to action</th></tr></thead><tbody>${rows}</tbody></table></div>
   <p class="hint">“Likely AI-made” is a probability flag that admins can override per post. It never appears on client-facing pitch pages.</p>`;
 }
@@ -912,7 +928,7 @@ async function viewPitch(id, opts = {}) {
         </div>
         <h2 class="rp-h">Local positioning</h2>
         <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Instagram</th><th>Followers</th><th>Posts, ${state.period} mo</th><th>Eng.</th><th>Rating</th><th>AI share</th><th>Score</th></tr></thead><tbody>
-          ${[...ctx.set].sort((a, b) => (ctx.scores[b.id].score ?? -1) - (ctx.scores[a.id].score ?? -1)).map((b) => `<tr class="${b === client ? "client" : ""}"><td>${esc(ctx.label(b))}</td><td>${esc(ctx.handle(b) || "—")}</td><td>${val(b, "followers", fmt(b.m.followers))}</td><td>${val(b, "posts", metric(b, "posts"))}</td><td>${val(b, "engagement", b.m.engagement?.toFixed(2) + "%")}</td><td>${val(b, "gbpRating", b.m.gbpRating?.toFixed(1))}</td><td>${val(b, "aeoShare", b.m.aeoShare?.toFixed(1) + "%")}</td><td><b>${ctx.scores[b.id].score ?? "—"}</b></td></tr>`).join("")}
+          ${[...ctx.set].sort((a, b) => (ctx.scores[b.id].score ?? -1) - (ctx.scores[a.id].score ?? -1)).map((b) => `<tr class="${b === client ? "client" : ""}"><td>${esc(ctx.label(b))}</td><td>${ctx.handle(b) ? esc(ctx.handle(b)) : naCell(b, "followers")}</td><td>${val(b, "followers", fmt(b.m.followers))}</td><td>${val(b, "posts", metric(b, "posts"))}</td><td>${val(b, "engagement", b.m.engagement?.toFixed(2) + "%")}</td><td>${val(b, "gbpRating", b.m.gbpRating?.toFixed(1))}</td><td>${val(b, "aeoShare", b.m.aeoShare?.toFixed(1) + "%")}</td><td><b>${ctx.scores[b.id].score ?? "—"}</b></td></tr>`).join("")}
         </tbody></table></div>
         ${peaks.length ? `<h2 class="rp-h">The season ahead</h2>
         <div class="rp-season">${peaks.map((p) => `<div class="s-i"><span class="lvl lvl-${esc(p.level.split(" ")[0])}">${esc(p.level)} demand</span><h4>${esc(p.name)}</h4><p>${fmtDate(p.dateObj)}${p.verified ? "" : " (approx.)"} · start content ${p.daysToStart < 0 ? "now" : "by " + fmtDate(p.start)}</p>${p.themes.length ? `<p class="muted">${p.themes.map(esc).join(" · ")}</p>` : ""}</div>`).join("")}</div>` : ""}
@@ -1954,7 +1970,7 @@ function ffReviews(el, d, { cid, reload }) {
   el.innerHTML = `
     <section class="panel"><h2>Reviews against nearby jewellers <small>from the audit's Google Places checks</small></h2>
       ${r.board.length ? `<div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Rating</th><th>Reviews</th><th>New in ~80 days</th><th>Checked</th></tr></thead><tbody>
-      ${r.board.map((b) => `<tr class="${b.own ? "ff-own" : ""}"><td>${esc(b.name)}</td><td>${b.rating ?? "—"}</td><td>${fmt(b.reviews)}</td><td>${b.growth == null ? "—" : (b.growth >= 0 ? "+" : "") + fmt(b.growth)}</td><td>${esc(b.checked || "")}</td></tr>`).join("")}</tbody></table></div>
+      ${r.board.map((b) => `<tr class="${b.own ? "ff-own" : ""}"><td>${esc(b.name)}</td><td>${b.rating ?? "—"}</td><td>${fmt(b.reviews)}</td><td>${b.growth == null ? `<span class="na-why" title="Growth shows from the second weekly read">First read</span>` : (b.growth >= 0 ? "+" : "") + fmt(b.growth)}</td><td>${esc(b.checked || "")}</td></tr>`).join("")}</tbody></table></div>
       <p class="muted">More recent reviews lift a store in local search. Ask every buyer at billing, and share the store's Google review link on the receipt.</p>` : `<p class="muted">Run an audit refresh to fill this in.</p>`}</section>
     <section class="panel"><div class="ff-row"><h2>Latest reviews and reply drafts</h2><span class="spacer"></span>
       <button class="btn sm" id="rvrun" ${r.api_ready ? "" : "disabled"}>Read the latest from Google</button></div>
@@ -1997,7 +2013,7 @@ async function viewSearchCheck(cid) {
   const badge = (st) => `<span class="sc-st ${SC_ST[st][1]}">${SC_ST[st][0]}</span>`;
   const fixFirst = d.checks.filter((c) => c.status === "fail" && c.impact === "high");
   const groups = [...new Set(d.checks.map((c) => c.group))];
-  const posCell = (v, best = 3) => v == null ? `<span class="muted">—</span>` : `<b class="${v <= best ? "up" : ""}">#${v}</b>`;
+  const posCell = (v, best = 3, none = "Not in results") => v == null ? `<span class="na-why">${none}</span>` : `<b class="${v <= best ? "up" : ""}">#${v}</b>`;
   const named = d.ai_mode.filter((a) => a.named).length, unb = d.ai_mode.filter((a) => !a.branded), unbNamed = unb.filter((a) => a.named).length;
   $app.innerHTML = `
     <div class="page-h"><div><p class="kicker">Search check · ${esc(name)} · ${esc(d.checked_at)}</p><h1>How Google and AI answers see the store</h1></div><span class="spacer"></span>
@@ -2011,14 +2027,14 @@ async function viewSearchCheck(cid) {
       <ol class="sc-fix">${fixFirst.map((c) => `<li><b>${esc(c.name)}</b> <span class="muted">${esc(c.group)}</span><p>${esc(c.detail)}</p><p class="sc-do">→ ${esc(c.fix || "")}</p></li>`).join("")}</ol></section>
     <section class="panel"><h2>Google searches <small>Located in Bengaluru. Own site = dsmjewels.in in the organic results; map pack = the 3 shops on the map.</small></h2>
       <div class="table-scroll"><table class="sc-t"><thead><tr><th>Search</th><th>Map pack</th><th>Own site</th><th>Other pages about DSM</th><th>AI Overview</th><th>Top of the map pack</th></tr></thead><tbody>
-      ${d.ranks.map((r) => `<tr><td>${esc(r.q)}</td><td>${posCell(r.local_pack, 1)}</td><td>${posCell(r.own_site)}</td>
-        <td>${r.other_pages.map((o) => `#${o.pos} ${esc(o.source)}`).join(", ") || `<span class="muted">—</span>`}</td>
-        <td>${r.ai_overview ? (r.ai_overview_names_dsm ? `<b class="up">Names DSM</b>` : "Shown, no DSM") : `<span class="muted">None</span>`}</td>
-        <td class="muted">${esc((r.local_top || []).join(" · "))}</td></tr>`).join("")}</tbody></table></div></section>
+      ${d.ranks.map((r) => `<tr><td>${esc(r.q)}</td><td>${posCell(r.local_pack, 1, r.local_top && r.local_top.length ? "Not in top 3" : "No map pack")}</td><td>${posCell(r.own_site, 3, "Not on page 1–2")}</td>
+        <td>${r.other_pages.map((o) => `#${o.pos} ${esc(o.source)}`).join(", ") || `<span class="na-why">None</span>`}</td>
+        <td>${r.ai_overview ? (r.ai_overview_names_dsm ? `<b class="up">Names DSM</b>` : "Shown, no DSM") : `<span class="na-why">Not shown</span>`}</td>
+        <td class="muted">${esc((r.local_top || []).join(" · ")) || `<span class="na-why">No map pack</span>`}</td></tr>`).join("")}</tbody></table></div></section>
     <section class="panel"><h2>Google AI Mode answers <small>${named} of ${d.ai_mode.length} name the store. Sources are the sites the answer links to.</small></h2>
       <div class="sc-ai">${d.ai_mode.map((a) => `<article class="${a.named ? "hit" : ""}"><header><b>${esc(a.q)}</b>${a.branded ? ` <span class="sig">names the store</span>` : ""}
         <span class="spacer"></span>${a.named ? `<span class="sc-st sc-pass">${a.position ? `#${a.position} of ${a.of}` : "Named"}</span>` : `<span class="sc-st sc-fail">Not named</span>`}</header>
-        <p>${esc(a.summary)}</p><p class="muted">Sources: ${a.sources.map(esc).join(", ") || "—"}${a.cites_own_site ? "" : " · not dsmjewels.in"}</p></article>`).join("")}</div></section>
+        <p>${esc(a.summary)}</p><p class="muted">Sources: ${a.sources.map(esc).join(", ") || "none linked"}${a.cites_own_site ? "" : " · not dsmjewels.in"}</p></article>`).join("")}</div></section>
     ${groups.map((g) => `<section class="panel"><h2>${esc(g)}</h2><div class="sc-checks">${d.checks.filter((c) => c.group === g).map((c) => `
       <div class="sc-c">${badge(c.status)}<div><b>${esc(c.name)}</b><p>${esc(c.detail)}</p>${c.fix && c.status !== "pass" ? `<p class="sc-do">→ ${esc(c.fix)}</p>` : ""}</div></div>`).join("")}</div></section>`).join("")}
     <section class="panel"><h2>Pages crawled <small>${d.pages.length} pages from the sitemap.</small></h2>

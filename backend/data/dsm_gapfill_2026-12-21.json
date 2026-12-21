@@ -1,0 +1,1462 @@
+{
+"captured_at": "2026-12-21T07:40:00+00:00",
+"tags_method": "Latest 12 grid posts per account, shoot type and AI-made look judged by eye; colours measured from the images.",
+"tags": {
+"dsmjewels": [
+{
+"id": "18098677910190625",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#423740",
+"#322933"
+]
+},
+{
+"id": "17942103378184006",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#9c8675",
+"#947169"
+]
+},
+{
+"id": "18000829974111757",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#5e4440",
+"#664c48"
+]
+},
+{
+"id": "18453395584132568",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#1b2121",
+"#494737"
+]
+},
+{
+"id": "18163426435514628",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#5a3e38",
+"#4b2e28"
+]
+},
+{
+"id": "18038495345665197",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#62413a",
+"#3a1d1d"
+]
+},
+{
+"id": "18380171422213987",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#160f18",
+"#526571"
+]
+},
+{
+"id": "18139128259617127",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#8f5e45",
+"#2b140b"
+]
+},
+{
+"id": "18023852927917174",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#20161e",
+"#785b44"
+]
+},
+{
+"id": "18127461437310378",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#977663",
+"#883e39"
+]
+},
+{
+"id": "18117570244970546",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#270f06",
+"#c17746"
+]
+},
+{
+"id": "17946187599070570",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#2c170d",
+"#99573f"
+]
+}
+],
+"chemmanur_jewellers_ltd": [
+{
+"id": "18120707117114372",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#1e2636",
+"#161c2b"
+]
+},
+{
+"id": "17964349959011489",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#202635",
+"#1a1b2b"
+]
+},
+{
+"id": "18016651287003668",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#222938",
+"#171b29"
+]
+},
+{
+"id": "17996847978108232",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#1e2636",
+"#161c2c"
+]
+},
+{
+"id": "18485818567114800",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#1d2635",
+"#151c2a"
+]
+},
+{
+"id": "18122119883061541",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#1e2635",
+"#161c2a"
+]
+},
+{
+"id": "18135133354832181",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#42494c",
+"#e3dbce"
+]
+},
+{
+"id": "18119667785031347",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#42494e",
+"#ddd5c9"
+]
+},
+{
+"id": "18117560153172104",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#42484c",
+"#dfd5c4"
+]
+},
+{
+"id": "17879430990586486",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#54212c",
+"#350d15"
+]
+},
+{
+"id": "17954211918351360",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#4f1d29",
+"#360d16"
+]
+},
+{
+"id": "18108832427005536",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#320b13",
+"#491924"
+]
+}
+],
+"rrgoldpalace.official": [
+{
+"id": "18034705022744462",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#271b18",
+"#e5d9c3"
+]
+},
+{
+"id": "18110133082942906",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#d4b4a3",
+"#e9d6c8"
+]
+},
+{
+"id": "17957451315325840",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#ffffff",
+"#5b3b2b"
+]
+},
+{
+"id": "18346067953251815",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#e4c8a2",
+"#d1ab81"
+]
+},
+{
+"id": "18421348672082961",
+"shoot_type": "flatlay",
+"synthetic": true,
+"palette": [
+"#a07f5d",
+"#411813"
+]
+},
+{
+"id": "18122775268947203",
+"shoot_type": "festive",
+"synthetic": false,
+"palette": [
+"#fbf1e3",
+"#ad8d75"
+]
+},
+{
+"id": "18644608081031096",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#c3bfbe",
+"#49262d"
+]
+},
+{
+"id": "18035647586674180",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#8f8770",
+"#b2b198"
+]
+},
+{
+"id": "18121673566968830",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#f4ebda",
+"#dbc6a9"
+]
+},
+{
+"id": "18126391726808356",
+"shoot_type": "festive",
+"synthetic": true,
+"palette": [
+"#faf1e2",
+"#c7ad87"
+]
+},
+{
+"id": "18152983729545648",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#f5f2ee",
+"#c68c57"
+]
+},
+{
+"id": "18193238200394862",
+"shoot_type": "festive",
+"synthetic": false,
+"palette": [
+"#d2d0ca",
+"#c2bcaf"
+]
+}
+],
+"malabargoldanddiamonds": [
+{
+"id": "17931801015441748",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#13181c",
+"#71493f"
+]
+},
+{
+"id": "17894631573667351",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#783429",
+"#7e614b"
+]
+},
+{
+"id": "18080154455772708",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#d5baa1",
+"#c6967c"
+]
+},
+{
+"id": "18344408494257426",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#9d3b31",
+"#3c352f"
+]
+},
+{
+"id": "18645942115048383",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#8b8472",
+"#4b443f"
+]
+},
+{
+"id": "18509188795096551",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#bba686",
+"#cec1a8"
+]
+},
+{
+"id": "17978054532179494",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#523321",
+"#391f15"
+]
+},
+{
+"id": "18122671585802905",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#20120f",
+"#1b0c0a"
+]
+},
+{
+"id": "18360589204169251",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#2a1211",
+"#0d0404"
+]
+},
+{
+"id": "18118357289521576",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#111012",
+"#a5987b"
+]
+},
+{
+"id": "18119164262121993",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#692222",
+"#73483a"
+]
+},
+{
+"id": "18134375713890834",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#c79263",
+"#532a1d"
+]
+}
+],
+"joyalukkas": [
+{
+"id": "18143825845728047",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#9e5230",
+"#c8855c"
+]
+},
+{
+"id": "18045672812836311",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#48010a",
+"#3b0107"
+]
+},
+{
+"id": "18118850351522511",
+"shoot_type": "flatlay",
+"synthetic": true,
+"palette": [
+"#c1c7d6",
+"#d1d9e5"
+]
+},
+{
+"id": "17880413886585260",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#c8885e",
+"#2c2c1e"
+]
+},
+{
+"id": "18104966951552852",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#f6e7d6",
+"#010c05"
+]
+},
+{
+"id": "17969789880254046",
+"shoot_type": "festive",
+"synthetic": false,
+"palette": [
+"#840e11",
+"#86090b"
+]
+},
+{
+"id": "18110411972575630",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#150d0a",
+"#d0946e"
+]
+},
+{
+"id": "17925082620240922",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#c4cedb",
+"#b2bdca"
+]
+},
+{
+"id": "18142690960635028",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#fbead7",
+"#a9d6c7"
+]
+},
+{
+"id": "17933294598428058",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#86827f",
+"#7e6b61"
+]
+},
+{
+"id": "17996426634073531",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#0d260d",
+"#010b01"
+]
+},
+{
+"id": "18138936050503107",
+"shoot_type": "flatlay",
+"synthetic": true,
+"palette": [
+"#c9d0dc",
+"#e8ebf1"
+]
+}
+],
+"regaljewellers_in": [
+{
+"id": "18065432507555169",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#f0d2c5",
+"#b1b1bb"
+]
+},
+{
+"id": "17908389762673507",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#9ecbf5",
+"#c1b1b3"
+]
+},
+{
+"id": "18113963822573033",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#ecd0c2",
+"#f6f4f3"
+]
+},
+{
+"id": "18063805079803485",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#a3aebb",
+"#bdc6d4"
+]
+},
+{
+"id": "18033444287869551",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#a6cbf0",
+"#846c6a"
+]
+},
+{
+"id": "18027835610712403",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#1d1311",
+"#a07a59"
+]
+},
+{
+"id": "18135612302498951",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#0c0b0f",
+"#18151a"
+]
+},
+{
+"id": "18105335081542536",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#0f0e15",
+"#b29482"
+]
+},
+{
+"id": "17899758345619754",
+"shoot_type": "studio",
+"synthetic": false,
+"palette": [
+"#373722",
+"#bc9378"
+]
+},
+{
+"id": "18079961972777221",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#fdf8f4",
+"#aea98a"
+]
+},
+{
+"id": "18136849156824462",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#9abab9",
+"#89acaa"
+]
+},
+{
+"id": "18191361007412039",
+"shoot_type": "ugc",
+"synthetic": false,
+"palette": [
+"#ddccbb",
+"#85543e"
+]
+}
+],
+"sriganesh_hsr": [
+{
+"id": "18130552432659814",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#66676b",
+"#4d4a57"
+]
+},
+{
+"id": "18064947752756764",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#c9a67d",
+"#dcc8af"
+]
+},
+{
+"id": "18085337153220051",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#625d59",
+"#90908f"
+]
+},
+{
+"id": "18099441836624343",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#423223",
+"#a98f6b"
+]
+},
+{
+"id": "18428687188178506",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#cdcfcc",
+"#7d6e55"
+]
+},
+{
+"id": "18381032941226864",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#9b8a74",
+"#c7d4d5"
+]
+},
+{
+"id": "18178213423420482",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#6b5743",
+"#8c7a66"
+]
+},
+{
+"id": "17909918433265615",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#2f2b31",
+"#c19e3e"
+]
+},
+{
+"id": "17877637155620093",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#a8772e",
+"#b4863b"
+]
+},
+{
+"id": "17964561192128908",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#9e9583",
+"#6d6d63"
+]
+},
+{
+"id": "18184344394377340",
+"shoot_type": "flatlay",
+"synthetic": false,
+"palette": [
+"#616263",
+"#8a8b82"
+]
+},
+{
+"id": "17914947129165420",
+"shoot_type": "instore",
+"synthetic": false,
+"palette": [
+"#81766a",
+"#685b4e"
+]
+}
+]
+},
+"snapshots": [
+[
+"dhanalakshmi-swarna-mahal",
+"siteHttps",
+true,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"siteTitle",
+true,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"siteH1",
+true,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"siteMetaDescription",
+true,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"siteSchemaLocal",
+true,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"siteSchemaProduct",
+false,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"siteFaq",
+false,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"siteSitemap",
+true,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"schema",
+true,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"sitePhones",
+[],
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"siteHealth",
+75,
+"Website fetch (https://dsmjewels.in/)"
+],
+[
+"chemmanur-jewellers",
+"siteHttps",
+true,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"siteTitle",
+true,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"siteH1",
+false,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"siteMetaDescription",
+false,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"siteSchemaLocal",
+false,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"siteSchemaProduct",
+false,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"siteFaq",
+false,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"siteSitemap",
+false,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"schema",
+false,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"sitePhones",
+[],
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"chemmanur-jewellers",
+"siteHealth",
+25,
+"Website fetch (http://www.chemmanur.com/index.php?option=com_chemmanur&view=ourstores&task=ourstores&Itemid=19)"
+],
+[
+"rr-gold-palace",
+"siteHttps",
+true,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"siteTitle",
+true,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"siteH1",
+false,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"siteMetaDescription",
+true,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"siteSchemaLocal",
+true,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"siteSchemaProduct",
+false,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"siteFaq",
+false,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"siteSitemap",
+true,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"schema",
+true,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"sitePhones",
+[],
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"rr-gold-palace",
+"siteHealth",
+62,
+"Website fetch (http://rrgoldpalace.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteHttps",
+true,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteTitle",
+true,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteH1",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteMetaDescription",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteSchemaLocal",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteSchemaProduct",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteFaq",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteSitemap",
+true,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"schema",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"sitePhones",
+[],
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"siteHealth",
+38,
+"Website fetch (https://www.malabargoldanddiamonds.com/)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteHttps",
+true,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteTitle",
+true,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteH1",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteMetaDescription",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteSchemaLocal",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteSchemaProduct",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteFaq",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteSitemap",
+true,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"schema",
+false,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"sitePhones",
+[],
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"siteHealth",
+38,
+"Website fetch (https://www.malabargoldanddiamonds.com/stores/india/karnataka/bangalore/banglore-mg-road)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteHttps",
+true,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteTitle",
+true,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteH1",
+false,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteMetaDescription",
+true,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteSchemaLocal",
+true,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteSchemaProduct",
+false,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteFaq",
+false,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteSitemap",
+true,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"schema",
+true,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"sitePhones",
+[],
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"siteHealth",
+62,
+"Website fetch (https://www.joyalukkas.in/?utm_source=G_Maps&utm_medium=GBP&utm_campaign=Joyalukkas_Jewellery_Marathahalli_Bangalore&utm_content=JLKA12)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteHttps",
+true,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteTitle",
+true,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteH1",
+false,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteMetaDescription",
+true,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteSchemaLocal",
+true,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteSchemaProduct",
+false,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteFaq",
+false,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteSitemap",
+true,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"schema",
+true,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"sitePhones",
+[
+"6235069990",
+"7025939990",
+"7996909090",
+"8112909090"
+],
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"regal-jewellers-hsr-layout",
+"siteHealth",
+62,
+"Website fetch (https://www.regaljewellers.net/)"
+],
+[
+"sri-manohar-jewellers",
+"siteHttps",
+true,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"siteTitle",
+true,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"siteH1",
+true,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"siteMetaDescription",
+true,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"siteSchemaLocal",
+false,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"siteSchemaProduct",
+false,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"siteFaq",
+false,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"siteSitemap",
+false,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"schema",
+false,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"sitePhones",
+[
+"9844112769"
+],
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"sri-manohar-jewellers",
+"siteHealth",
+50,
+"Website fetch (https://www.srimanoharjewellers.com/about_us)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"napConsistent",
+false,
+"Google profile phone not found on the website (2 pages checked)"
+],
+[
+"chemmanur-jewellers",
+"napConsistent",
+false,
+"Google profile phone not found on the website (1 pages checked)"
+],
+[
+"rr-gold-palace",
+"napConsistent",
+false,
+"Google profile phone not found on the website (5 pages checked)"
+],
+[
+"malabar-gold-and-diamonds-dickenson-road-bangalore",
+"napConsistent",
+false,
+"Google profile phone not found on the website (6 pages checked)"
+],
+[
+"malabar-gold-and-diamonds-mg-road-bangalore",
+"napConsistent",
+false,
+"Google profile phone not found on the website (6 pages checked)"
+],
+[
+"joyalukkas-jewellery-marathahalli-bangalore",
+"napConsistent",
+false,
+"Google profile phone not found on the website (6 pages checked)"
+],
+[
+"regal-jewellers-hsr-layout",
+"napConsistent",
+true,
+"Google profile phone found on https://www.regaljewellers.net/pages/contact-us"
+],
+[
+"sri-manohar-jewellers",
+"napConsistent",
+false,
+"Google profile phone not found on the website (1 pages checked)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteHttps",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteTitle",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteH1",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteMetaDescription",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteSchemaLocal",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteSchemaProduct",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteFaq",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteSitemap",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"schema",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"siteHealth",
+0,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"sitePhones",
+[],
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"sri-ganesh-diamonds-jewellery-hsr",
+"napConsistent",
+false,
+"Website fetch failed: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"gbpReviewGrowth",
+66,
+"Google Maps reviews via SerpApi: reviews dated 22 Sep to 21 Dec 2026, counted newest first"
+],
+[
+"dhanalakshmi-swarna-mahal",
+"gbpReviews",
+993,
+"Google Maps via SerpApi (21 Dec 2026)"
+]
+],
+"absent": {
+"sri-dhanalakshmi-jewellers": {
+"instagram": "No Instagram account found for this store (searched Google and Instagram, 21 Dec 2026; two similar names are other shops)",
+"website": "No website (none on its Google profile or directory listings)"
+},
+"bc-jewel-palace": {
+"instagram": "No Instagram account found for this store (searched Google and Instagram, 21 Dec 2026)",
+"website": "No website (none on its Google profile or directory listings)",
+"phone": "No phone number on its Google profile"
+},
+"sri-manohar-jewellers": {
+"instagram": "No Instagram account found: its website links only Facebook (checked 21 Dec 2026)"
+},
+"sri-ganesh-diamonds-jewellery-hsr": {
+"website_down": "Website down: sriganeshhsr.com does not resolve (checked 21 Dec 2026)"
+}
+}
+}

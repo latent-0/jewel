@@ -515,8 +515,13 @@ def aggregate_content(brand_id: str, run_id) -> None:
     by_hand = all(r["model_version"] == "manual review" for r in rows)
     src = f"Tagged by hand from the last {len(rows)} grid posts" if by_hand else f"Vision model ({config.CLAUDE_MODEL}) on last {len(rows)} posts"
     db.snapshot(brand_id, "contentMix", {k: v / total for k, v in counts.items()}, src, run_id)
-    if not by_hand:  # AI-image likelihood is a model judgement; it is not guessed by eye
+    if not by_hand:
         db.snapshot(brand_id, "syntheticShare", round(sum(1 for r in rows if (r["synthetic_likelihood"] or 0) >= 0.6) / len(rows), 2), src, run_id)
+    else:  # judged by eye where a reviewer marked each post; labelled as such
+        judged = [r for r in rows if r["synthetic_likelihood"] is not None]
+        if len(judged) >= 6:
+            db.snapshot(brand_id, "syntheticShare", round(sum(1 for r in judged if r["synthetic_likelihood"] >= 0.6) / len(judged), 2),
+                        f"Judged by eye on the last {len(judged)} grid posts (rendered or AI-generated look)", run_id)
     db.snapshot(brand_id, "gridTiles", [{"post_id": r["post_id"], "shoot_type": r["manual_override"] or r["shoot_type"],
                                          "synthetic": (r["synthetic_likelihood"] or 0) >= 0.6} for r in rows[:12]], src, run_id)
     # Grid cohesion: how close the dominant colours of the latest 12 posts are to each other (0-100).

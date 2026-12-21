@@ -345,6 +345,8 @@ def init() -> None:
             _seed_instagram_api("instagram_api_dsm_2026-12-21.json", "ig_api_dsm_2026_12_21")
             _seed_aeo_manual("dhanalakshmi-swarna-mahal", "aeo_google_ai_mode_dsm_2026-12-21.json",
                              "aeo_manual_dsm_v3", "DSM AI panel")
+            _seed_instagram_api("instagram_api_dsm_2026-12-21b.json", "ig_api_dsm_2026_12_21b")  # six months for daily posters
+            _seed_gapfill("dsm_gapfill_2026-12-21.json", "gapfill_dsm_2026_12_21")
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -629,6 +631,54 @@ def _seed_instagram_api(fname: str, flag: str) -> None:
             if last and last["mid"]:
                 x("DELETE FROM metric_snapshots WHERE id=?", (last["mid"],))
         aggregate_content(bid, None)
+    set_setting(flag, now())
+
+
+def _seed_gapfill(fname: str, flag: str) -> None:
+    """Fill what the connectors could not: grid posts tagged by eye, website checks run by hand, and the stores with no
+    Instagram account or website recorded as such (shown as 'No account' rather than a blank)."""
+    import os
+    if q1("SELECT 1 FROM settings WHERE key=?", (flag,)):
+        return
+    path = os.path.join(os.path.dirname(__file__), "data", fname)
+    if not os.path.exists(path):
+        return
+    doc = json.load(open(path, encoding="utf-8"))
+    at = doc["captured_at"]
+    from .collectors import aggregate_content
+    touched = set()
+    for handle, tiles in doc["tags"].items():
+        for t in tiles:
+            post = q1("SELECT brand_id FROM posts WHERE external_id=?", (t["id"],))
+            if not post:
+                continue
+            touched.add(post["brand_id"])
+            x("""INSERT INTO post_analysis(post_id,shoot_type,synthetic_likelihood,palette,festive,has_product,model_version,manual_override,analysed_at)
+                 VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(post_id) DO UPDATE SET shoot_type=excluded.shoot_type,
+                 synthetic_likelihood=excluded.synthetic_likelihood, palette=excluded.palette, festive=excluded.festive,
+                 model_version=excluded.model_version, manual_override=excluded.manual_override, analysed_at=excluded.analysed_at""",
+              (t["id"], t["shoot_type"], 0.9 if t["synthetic"] else 0.0, json.dumps(t["palette"]), int(t["shoot_type"] == "festive"), 1,
+               "manual review", t["shoot_type"], at))
+    for bid in touched:
+        aggregate_content(bid, None)
+    for bid, key, value, source in doc["snapshots"]:
+        if q1("SELECT id FROM brands WHERE id=?", (bid,)):
+            snapshot(bid, key, value, source, captured_at=at)
+    for bid, why in doc["absent"].items():
+        if q1("SELECT id FROM brands WHERE id=?", (bid,)):
+            snapshot(bid, "absent", why, "Checked by hand", captured_at=at)
+    # Two stores of one chain share an Instagram account: give both the same Instagram figures.
+    ig_keys = ("followers", "totalPosts", "posts3m", "posts6m", "activity", "formatMix", "ctaRate", "captionNonEnglish",
+               "festivePosts", "engagement", "topPosts", "contentMix", "gridTiles", "gridCohesion", "syntheticShare")
+    for owner in touched:
+        h = (q1("SELECT handle FROM brands WHERE id=?", (owner,)) or {}).get("handle")
+        if not h:
+            continue
+        m, src = latest_metrics(owner)
+        for sib in q("SELECT id FROM brands WHERE handle=? AND id<>?", (h, owner)):
+            for k in ig_keys:
+                if k in m:
+                    snapshot(sib["id"], k, m[k], f"{src[k]['src']} · shared account", captured_at=at)
     set_setting(flag, now())
 
 
