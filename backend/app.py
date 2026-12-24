@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from pydantic import BaseModel
 
-from . import bookings, collectors, config, db, footfall, jobs, leads, shoots
+from . import approvals, bookings, collectors, config, db, footfall, jobs, leads, shoots
 
 app = FastAPI(title="KYU Audit for Jewellery Brands")
 
@@ -995,6 +995,50 @@ def post_look(bid: str, body: LookIn, request: Request):
         return {"id": shoots.add_look(bid, body.model_dump())}
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+# ---------------- client sign-off: Approved / Let's discuss on whatever the team posts ----------------
+class AnswerIn(BaseModel):
+    item: str
+    status: str
+    note: str = ""
+
+
+@app.get("/api/approvals", dependencies=[Depends(admin)])
+def all_approvals():
+    """Every client reply, newest first, for the team."""
+    out = []
+    for c in db.q("SELECT id, name FROM brands WHERE is_client=1 AND id IN (SELECT DISTINCT client_id FROM approvals)"):
+        out += [{**v, "item": k, "client_id": c["id"], "client_name": c["name"]}
+                for k, v in approvals.state(c["id"], approvals.FEATURE).items() if v["status"] != "waiting"]
+    return sorted(out, key=lambda r: r["at"], reverse=True)
+
+
+@app.get("/api/brands/{bid}/approvals")
+def get_approvals(bid: str, request: Request):
+    u = current(request)
+    if not u:
+        raise HTTPException(401, "Login required")
+    if u["role"] != "admin" and u["client_id"] != bid:
+        raise HTTPException(403, "Not available on this login")
+    return approvals.state(bid, [k for k, f in approvals.FEATURE.items() if u["role"] == "admin" or f in u["features"]])
+
+
+@app.put("/api/brands/{bid}/approvals")
+def put_approval(bid: str, body: AnswerIn, request: Request):
+    feature = approvals.FEATURE.get(body.item.partition(":")[0])
+    if not feature:
+        raise HTTPException(400, "Unknown item")
+    u = allow(request, feature, bid)
+    if u["role"] == "admin":
+        raise HTTPException(403, "Only the jeweller's own login can approve")
+    try:
+        approvals.answer(bid, body.item, body.status, body.note, u["username"])
+    except KeyError:
+        raise HTTPException(404, "That item is no longer posted")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return approvals.state(bid, (body.item.partition(":")[0],))[body.item]
 
 
 @app.put("/api/brands/{bid}/concepts")

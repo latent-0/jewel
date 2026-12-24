@@ -107,6 +107,10 @@ CREATE TABLE IF NOT EXISTS proposals (
   id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, title TEXT, html TEXT DEFAULT '', assets TEXT DEFAULT '[]',
   created_at TEXT, updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS approvals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, kind TEXT NOT NULL, item_id TEXT NOT NULL, title TEXT,
+  item_hash TEXT, status TEXT NOT NULL, note TEXT DEFAULT '', by_user TEXT, created_at TEXT
+);
 CREATE TABLE IF NOT EXISTS proposal_assets (
   proposal_id INTEGER NOT NULL, hash TEXT NOT NULL, mime TEXT, data TEXT, PRIMARY KEY (proposal_id, hash)
 );

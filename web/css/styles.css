@@ -624,3 +624,24 @@ body.cs-lock { overflow: hidden; }
 .sc-method{margin:0;padding-left:18px}
 @media (max-width:760px){.sc-scores{grid-template-columns:1fr 1fr}.sc-ai{grid-template-columns:1fr}}
 .na-why{font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px dotted var(--rule-2);cursor:help;white-space:nowrap}
+
+/* client sign-off */
+.look-w, .concept-w { display: flex; flex-direction: column; gap: 6px; scroll-snap-align: start; }
+.look-w .look, .concept-w .concept { width: 100%; }
+.concept-w .concept { flex: 1; }
+.appr-b { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule-2); border-radius: 10px; overflow: hidden; background: var(--card); }
+.appr-b button { border: 0; background: none; padding: 0 4px; min-height: 44px; font: 500 12px/1.2 var(--sans); color: var(--ink-2); cursor: pointer; }
+.appr-b button + button { border-left: 1px solid var(--rule-2); }
+.appr-b button:hover { background: var(--paper-2); }
+.appr-b button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.appr-b button.on[data-s="approved"] { background: var(--ahead); color: #fff; }
+.appr-b button.on[data-s="discuss"] { background: var(--ochre); color: #fff; }
+.appr-b button:disabled { opacity: .5; }
+.appr-i { margin: 5px 2px 0; font: 11.5px/1.35 var(--sans); color: var(--ink-3); }
+.appr.approved .appr-i { color: var(--ahead); }
+.appr.discuss .appr-i, .appr.changed .appr-i { color: #80560f; }
+.appr-n { margin: 3px 2px 0; font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.appr-f { display: grid; gap: 6px; margin-top: 6px; }
+.appr-f textarea { width: 100%; padding: 8px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--card); font: 16px/1.35 var(--sans); }
+.appr-prop { max-width: 340px; margin: 0 0 14px; }
+.ff-ev .appr { grid-column: 1 / -1; max-width: 340px; }

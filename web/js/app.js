@@ -111,6 +111,49 @@ async function api(path, opts = {}) {
 }
 function errorView(e) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p><b>That did not load.</b> ${esc(e.message)}</p></div>`; }
 
+// ---------- client sign-off: Approved / Let's discuss under everything the team posts ----------
+// The jeweller's login gets the buttons; the team sees the answer. `A` is the map from /brands/{id}/approvals.
+const slugOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+function apprBar(A, key) {
+  const a = A && A[key]; if (!a) return "";
+  const on = (s) => a.status === s && !a.changed;
+  const said = a.status === "approved" ? "Approved" : "Let's discuss";
+  const info = a.status === "waiting" ? (state.me.admin ? "Waiting for the client" : "") : a.changed ? `Changed since “${said}” on ${fmtTime(a.at)}` : `${state.me.admin ? said + " · " : ""}${fmtTime(a.at)}`;
+  return `<div class="appr ${a.changed ? "changed" : a.status}" data-appr="${esc(key)}">
+    ${state.me.admin ? "" : `<div class="appr-b"><button data-s="approved" class="${on("approved") ? "on" : ""}" aria-pressed="${on("approved")}" aria-label="Approve ${esc(a.title)}">${on("approved") ? "✓ Approved" : "Approve"}</button><button data-s="discuss" class="${on("discuss") ? "on" : ""}" aria-pressed="${on("discuss")}" aria-label="Let's discuss ${esc(a.title)}">Let's discuss</button></div>`}
+    ${info ? `<p class="appr-i">${esc(info)}</p>` : ""}${a.note ? `<p class="appr-n">“${esc(a.note)}”</p>` : ""}</div>`;
+}
+function wireAppr(root, cid, A) {
+  if (state.me.admin) return;
+  root.querySelectorAll("[data-appr]").forEach((el) => wireApprOne(el, cid, A));
+}
+function wireApprOne(el, cid, A) {
+  const key = el.dataset.appr;
+  const redraw = () => { const t = document.createElement("div"); t.innerHTML = apprBar(A, key); const n = t.firstElementChild; el.replaceWith(n); wireApprOne(n, cid, A); return n; };
+  const send = async (status, note = "") => {
+    el.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    try {
+      A[key] = await api(`/brands/${encodeURIComponent(cid)}/approvals`, { method: "PUT", body: { item: key, status, note } });
+      toast(status === "approved" ? "Approved. Your KYU team can see it." : status === "discuss" ? "Sent. Your KYU team will discuss it with you." : "Answer cleared");
+      redraw();
+    } catch (e) { toast(e.message); el.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+  };
+  el.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => {
+    const s = b.dataset.s;
+    if (s === "approved") return send(b.classList.contains("on") ? "waiting" : "approved");   // a second tap takes it back
+    if (el.querySelector(".appr-f")) return el.querySelector(".appr-f").remove();
+    const f = document.createElement("form"); f.className = "appr-f";
+    f.innerHTML = `<textarea rows="3" maxlength="1000" aria-label="What would you like to discuss?" placeholder="What would you like to change? (optional)">${esc(A[key].note || "")}</textarea><button class="btn sm">Send</button>`;
+    f.onsubmit = (e) => { e.preventDefault(); send("discuss", f.querySelector("textarea").value); };
+    el.appendChild(f); f.querySelector("textarea").focus();
+  }));
+}
+function apprCount(A, kinds) {
+  const v = Object.entries(A || {}).filter(([k]) => kinds.includes(k.split(":")[0])).map(([, a]) => a);
+  const n = (s) => v.filter((a) => a.status === s && !a.changed).length;
+  return v.length ? `${n("approved")} approved · ${n("discuss")} to discuss · ${v.length - n("approved") - n("discuss")} waiting` : "";
+}
+
 // ---------- data preparation ----------
 function normalize(b, fill) {
   const ill = illustrativeMetrics(b.name);
@@ -963,11 +1006,15 @@ async function viewLogin(params) {
 const SOURCE_NAMES = { website: "Website check", pagespeed: "PageSpeed Insights", places: "Google Places", instagram: "Instagram Graph API", serp: "SerpAPI local rank", aeo: "AI answers (Claude + web search)", vision: "Post tagging (Claude vision)", trends: "Google Trends" };
 async function viewAdmin() {
   loading();
-  let st, list;
-  try { [st, list] = await Promise.all([api("/status"), api("/brands")]); } catch (e) { return errorView(e); }
+  let st, list, ans;
+  try { [st, list, ans] = await Promise.all([api("/status"), api("/brands"), api("/approvals")]); } catch (e) { return errorView(e); }
   const conn = Object.entries(st.connectors);
   $app.innerHTML = `
     <div class="page-h"><div><p class="kicker">Admin</p><h1>The index</h1></div><span class="spacer"></span><a class="btn quiet" href="#/admin/users">Users and access</a><a class="btn quiet" href="#/proposal">Proposals</a><a class="btn quiet" href="#/admin/settings">Settings</a><a class="btn primary" href="#/admin/new">Add jeweller</a></div>
+    ${ans.length ? `<section class="panel"><h2>Client replies <small>${ans.filter((a) => a.status === "discuss").length} to discuss · ${ans.filter((a) => a.status === "approved" && !a.changed).length} approved</small></h2>
+      <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Item</th><th>Reply</th><th>Note</th><th>When</th></tr></thead><tbody>
+      ${ans.map((a) => { const [k, id] = a.item.split(":"); const href = k === "look" ? `#/shoots/${a.client_id}/${id}` : k === "concept" ? `#/shoots/${a.client_id}` : k === "proposal" ? `#/proposal/${id}` : `#/footfall/${a.client_id}/events`;
+        return `<tr><td>${esc(a.client_name)}</td><td><a href="${esc(href)}">${esc(a.title)}</a> <span class="muted">${esc(k)}</span></td><td>${a.status === "approved" ? "Approved" : "Let's discuss"}${a.changed ? ' <span class="muted">· changed since</span>' : ""}</td><td>${esc(a.note)}</td><td>${fmtTime(a.at)}</td></tr>`; }).join("")}</tbody></table></div></section>` : ""}
     <div class="grid-admin">
       <section class="panel"><h2>Jewellers <small>${list.length} in the index</small></h2>
         <div class="table-scroll"><table><thead><tr><th>Jeweller</th><th>Type</th><th>Locality</th><th>Rivals</th><th>Last refresh</th><th></th></tr></thead><tbody>
@@ -1300,7 +1347,8 @@ async function viewShoots(clientId, lookParam) {
   try { clients = (state.me.admin ? await api("/brands?clients_only=true") : [{ id: state.me.client_id, name: state.me.client_name }]).filter((c) => !c.is_sample); } catch (e) { return errorView(e); }
   const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
   if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
-  try { [P, Lk] = await Promise.all([api("/shoot/partners"), api(`/brands/${encodeURIComponent(cid)}/looks`)]); } catch (e) { return errorView(e); }
+  let A;
+  try { [P, Lk, A] = await Promise.all([api("/shoot/partners"), api(`/brands/${encodeURIComponent(cid)}/looks`), api(`/brands/${encodeURIComponent(cid)}/approvals`)]); } catch (e) { return errorView(e); }
   const client = clients.find((c) => c.id === cid) || { name: cid };
   const circ = Object.fromEntries(P.circles.map((c) => [c.id, c]));
   const byId = Object.fromEntries(P.partners.map((p) => [p.id, p]));
@@ -1329,10 +1377,10 @@ async function viewShoots(clientId, lookParam) {
   });
   const lookCard = (l) => {
     const tot = l.plan.reduce((s, it) => s + it.cost * it.qty, 0);
-    return `<button class="look ${look && look.id === l.id ? "on" : ""}" data-look="${l.id}">
+    return `<div class="look-w"><button class="look ${look && look.id === l.id ? "on" : ""}" data-look="${l.id}">
       ${l.image_url ? `<img src="${esc(l.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="look-ph" hidden>Image unavailable · open source</span>` : `<span class="look-ph">${l.repeatedImage ? "Photo shown on another look" : "No image"}</span>`}
       <span class="look-t">${esc(l.title || "Untitled look")}</span>
-      <span class="look-m">${esc(l.concept || "No concept yet")}${l.plan.length ? ` · ${l.plan.length} picked · ${inrK(tot)}` : ""}</span></button>`;
+      <span class="look-m">${esc(l.concept || "No concept yet")}${l.plan.length ? ` · ${l.plan.length} picked · ${inrK(tot)}` : ""}</span></button>${apprBar(A, "look:" + l.id)}</div>`;
   };
   const planPanel = () => {
     if (!look) return `<div class="plan-empty"><p class="kicker">Shoot cost</p><p>Pick a look above, or add one, then click people and places on the map to lock their cost in.</p>
@@ -1360,12 +1408,13 @@ async function viewShoots(clientId, lookParam) {
         <span class="pt-c">${inrK(p.cost_low)}–${inrK(p.cost_high)}</span>
         <button class="btn sm" data-add>${look && look.plan.some((it) => it.partner_id === p.id) ? "Added" : "Add"}</button></div>`).join("");
   $app.innerHTML = `
-    <div class="page-h"><div><p class="kicker">Admin · private, never in shared audits</p><h1>Shoot planner</h1></div><span class="spacer"></span>
+    <div class="page-h"><div><p class="kicker">${state.me.admin ? "Admin · private, never in shared audits" : "Private to " + esc(client.name) + " and KYU"}</p><h1>Shoot planner</h1></div><span class="spacer"></span>
       <select id="shootclient" class="btn quiet" ${clients.length < 2 ? "hidden" : ""}>${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
     <div class="note"><p><b>For ${esc(client.name)}.</b> Pick a look, then choose the place, the people and the influencer from the map. Each pick locks its cost, so the client sees the shoot's price as it is built: they choose, we execute.
       Places come from Google; Instagram-only people show their handle and followers as checked on 16 Dec 2026. Costs are planning estimates until the team types in a quote.</p></div>
     <section class="panel"><h2>Looks <small>${Lk.looks.length} for ${esc(client.name)}</small></h2>
-      ${Lk.concepts.length ? `<div class="concepts">${Lk.concepts.map((c) => `<button class="concept ${c.name === conceptF ? "on" : ""}" data-concept="${esc(c.name)}"><b>${esc(c.name)}</b><span>${esc(c.description)}</span><small>${Lk.looks.filter((l) => l.concept === c.name).length} looks</small></button>`).join("")}</div>` : `<p class="hint" style="margin:0 0 12px">No concepts yet for ${esc(client.name)}. Add the ones chosen from the mood board.</p>`}
+      ${Object.keys(A).length ? `<p class="hint" style="margin:0 0 12px">${state.me.admin ? "Client replies: " + apprCount(A, ["look", "concept"]) : "Tap Approve on what you like, or Let's discuss to tell us what to change."}</p>` : ""}
+      ${Lk.concepts.length ? `<div class="concepts">${Lk.concepts.map((c) => `<div class="concept-w"><button class="concept ${c.name === conceptF ? "on" : ""}" data-concept="${esc(c.name)}"><b>${esc(c.name)}</b><span>${esc(c.description)}</span><small>${Lk.looks.filter((l) => l.concept === c.name).length} looks</small></button>${apprBar(A, "concept:" + slugOf(c.name))}</div>`).join("")}</div>` : `<p class="hint" style="margin:0 0 12px">No concepts yet for ${esc(client.name)}. Add the ones chosen from the mood board.</p>`}
       <div class="looks">
         <div class="look add"><p class="kicker">Add a look</p>
           <label class="btn sm">Upload a picture<input type="file" id="lkfile" accept="image/*" hidden></label>
@@ -1391,6 +1440,7 @@ async function viewShoots(clientId, lookParam) {
     href: l.source_url, hrefLabel: /pinterest/.test(l.source_url || "") ? "Pinterest ↗" : "Source ↗", initial: (l.title || "L")[0] });
   $app.querySelectorAll("[data-look]").forEach((b) => (b.onclick = () => cardStack(looksShown.map(lookItem), looksShown.findIndex((l) => String(l.id) === b.dataset.look))));
   const ph = $app.querySelector(".plan-h img"); if (ph && look) ph.onclick = () => cardStack([lookItem(look)]);
+  wireAppr($app, cid, A);
   $app.querySelectorAll("[data-concept]").forEach((b) => (b.onclick = () => { state.conceptF = b.dataset.concept === conceptF ? "" : b.dataset.concept; viewShoots(cid, look && look.id); }));
   const all = document.getElementById("allconcepts"); if (all) all.onclick = (e) => { e.preventDefault(); state.conceptF = ""; viewShoots(cid, look && look.id); };
   document.getElementById("editconcepts").onclick = async (e) => {
@@ -1638,16 +1688,19 @@ async function viewProposal(pid) {
   const p = list.find((x) => String(x.id) === String(pid)) || list[0];
   const url = (h) => `/api/proposals/${p.id}/a/${h}`;
   const total = p.assets.reduce((a, x) => a + x.size, 0);
+  let A = {}; try { A = await api(`/brands/${encodeURIComponent(p.client_id)}/approvals`); } catch (e) { toast("Approvals did not load: " + e.message); }
   $app.innerHTML = `<div class="page-h prop-h"><div><p class="kicker">Proposal${state.me.admin && p.client_name ? " · " + esc(p.client_name) : ""}</p><h1>${esc(p.title || "Proposal")}</h1></div><span class="spacer"></span>
       ${list.length > 1 ? `<select id="propsel" class="btn quiet">${list.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(x.title)}${state.me.admin ? " · " + esc(x.client_name || "") : ""}</option>`).join("")}</select>` : ""}
       <a class="btn quiet" href="/api/proposals/${p.id}/view" target="_blank" rel="noopener">Open in a new tab ↗</a>
       ${p.client_id === "pkb" ? `<button class="btn quiet" id="proposal-html">Export HTML</button><button class="btn quiet" id="proposal-pdf">Export PDF</button>` : ""}
       <button class="btn quiet" id="proposal-share">Copy share link</button>
       <button class="btn primary" id="present" disabled>▶ Present</button></div>
+    <div class="appr-prop">${apprBar(A, "proposal:" + p.id)}</div>
     <p id="proposal-share-result" class="hint" hidden></p>
     <div class="prop-frame" id="pf"><div class="prop-load" id="pl"><p class="kicker">Preparing the proposal</p><div class="prop-bar"><span id="pb"></span></div><p class="muted" id="pt">0 of ${p.assets.length} images</p></div></div>
     <p class="hint">Present goes full screen: → or Space for the next section, ← to go back, Esc to leave.</p>`;
   const sel = document.getElementById("propsel"); if (sel) sel.onchange = () => (location.hash = `#/proposal/${sel.value}`);
+  wireAppr($app, p.client_id, A);
   bindProposalExports(p);
   const shareButton = document.getElementById("proposal-share");
   shareButton.onclick = async () => {
@@ -1727,7 +1780,7 @@ async function viewFootfall(clientId, tab) {
   if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
   tab = FF_TABS.some(([k]) => k === tab) ? tab : "bookings";
   let d;
-  try { d = await api(`/brands/${encodeURIComponent(cid)}/footfall`); } catch (e) { return errorView(e); }
+  try { d = await api(`/brands/${encodeURIComponent(cid)}/footfall`); d.appr = tab === "events" ? await api(`/brands/${encodeURIComponent(cid)}/approvals`) : {}; } catch (e) { return errorView(e); }
   const base = `${location.origin}/book/${encodeURIComponent(cid)}`;
   const go = (t) => (location.hash = `#/footfall/${encodeURIComponent(cid)}/${t}`);
   const reload = () => viewFootfall(cid, tab);
@@ -1866,7 +1919,7 @@ function ffEvents(el, d, { cid, reload }) {
       <div class="ff-when"><b>${dayLabel(e.date)}</b><span>${e.start_time}${e.end_time ? "–" + e.end_time : ""}</span></div>
       <div><h3>${esc(e.title)} <small>${esc(e.kind)} · ${e.public ? "open" : "invitation only"}</small></h3>
         <p>${e.rsvps} RSVPs · ${e.guests} of ${e.capacity} places · ${e.came} came · ${e.bought} bought${e.value ? " · " + inr(e.value) : ""}</p></div>
-      <div class="ff-act"><button class="btn sm quiet" data-link="${esc(link(e))}">Copy invite link</button><button class="btn sm" data-ev="${e.id}">Guest list</button><button class="btn sm quiet" data-off="${e.id}">Remove</button></div></article>`).join("") || `<p class="muted">No events yet.</p>`}</section>
+      <div class="ff-act"><button class="btn sm quiet" data-link="${esc(link(e))}">Copy invite link</button><button class="btn sm" data-ev="${e.id}">Guest list</button><button class="btn sm quiet" data-off="${e.id}">Remove</button></div>${apprBar(d.appr, "event:" + e.id)}</article>`).join("") || `<p class="muted">No events yet.</p>`}</section>
     ${sel ? `<section class="panel"><h2>Guest list · ${esc(sel.title)} <small>mark people as they arrive</small></h2><section class="ff-list">${d.bookings.filter((b) => b.event_id === sel.id).map((b) => bookingCard(b, d)).join("") || `<p class="muted">No RSVPs yet.</p>`}</section></section>` : ""}`;
   document.getElementById("evadd").onclick = async () => {
     const v = (id) => document.getElementById(id).value;
@@ -1875,6 +1928,7 @@ function ffEvents(el, d, { cid, reload }) {
   };
   el.querySelectorAll("[data-link]").forEach((b) => (b.onclick = () => copyText(b.dataset.link)));
   el.querySelectorAll("[data-ev]").forEach((b) => (b.onclick = () => { state.ffEvent = +b.dataset.ev; reload(); }));
+  wireAppr(el, cid, d.appr);
   el.querySelectorAll("[data-off]").forEach((b) => (b.onclick = async () => { if (!confirm("Remove this event? RSVPs stay in bookings.")) return; await api(`/events/${b.dataset.off}`, { method: "PUT", body: { active: false } }); toast("Removed"); reload(); }));
   bindBookingCards(el, d, reload);
 }
