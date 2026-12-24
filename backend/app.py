@@ -17,7 +17,7 @@ from pydantic import BaseModel
 
 from . import approvals, bookings, collectors, config, db, footfall, jobs, leads, shoots
 
-app = FastAPI(title="KYU Audit for Jewellery Brands")
+app = FastAPI(title="KYU Audit for Jewellery Brands", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.middleware("http")
@@ -265,7 +265,7 @@ def list_proposals(request: Request):
     rows = db.q("SELECT p.id, p.client_id, p.title, p.assets, p.updated_at, b.name AS client_name FROM proposals p LEFT JOIN brands b ON b.id=p.client_id ORDER BY p.updated_at DESC")
     if u["role"] != "admin":
         rows = [r for r in rows if r["client_id"] == u["client_id"]]
-    return [{**r, "assets": json.loads(r["assets"] or "[]")} for r in rows]
+    return [{**r, "assets": json.loads(r["assets"] or "[]"), "exportable": r["client_id"] == "pkb"} for r in rows]
 
 
 @app.post("/api/proposals", dependencies=[Depends(admin_or_operator)])
@@ -361,7 +361,10 @@ def _shared_proposal_id(token: str) -> int:
 
 @app.get("/api/proposal-share/{token}")
 def shared_proposal_page(token: str):
-    _shared_proposal_id(token)
+    from html import escape
+    pid = _shared_proposal_id(token)
+    p = db.q1("SELECT p.title, b.name FROM proposals p LEFT JOIN brands b ON b.id=p.client_id WHERE p.id=?", (pid,))
+    title = escape(p["title"] or p["name"] or "Proposal")
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>KYU proposal</title>
 <style>
@@ -369,8 +372,8 @@ def shared_proposal_page(token: str):
 header{{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:12px}}
 button{{font:inherit;color:inherit;background:transparent;border:1px solid #c9a984;border-radius:5px;padding:8px 12px;cursor:pointer}}
 iframe{{border:0;display:block;width:100%;flex:1;min-height:0}}iframe:fullscreen{{height:100%;width:100%}}
-</style></head><body><header><strong>PKB Bridal Couture · KYU</strong><button id="expand" type="button">Full screen</button></header>
-<iframe id="deck" src="/api/proposal-share/{token}/view" title="PKB proposal" allowfullscreen></iframe>
+</style></head><body><header><strong>{title} · KYU</strong><button id="expand" type="button">Full screen</button></header>
+<iframe id="deck" src="/api/proposal-share/{token}/view" title="{title}" allowfullscreen></iframe>
 <script>
 const deck=document.getElementById("deck"), expand=document.getElementById("expand");
 expand.onclick=async()=>{{try{{await deck.requestFullscreen();deck.focus()}}catch{{expand.textContent="Full screen unavailable"}}}};
@@ -410,12 +413,23 @@ def brand_payload(b: dict, distance_km=None) -> dict:
     return out
 
 
+def client_view(data: dict) -> dict:
+    """What leaves the team: no internal notes, run logs, costs or connector setup."""
+    for b in (data["client"], *data["competitors"]):
+        b.pop("notes", None)
+        b["src"] = {k: {**v, "src": re.sub(r"^.*?\bAI panel", "AI panel", v.get("src") or "")} for k, v in b["src"].items()}  # panels are named after the client they were read for
+    data.pop("connectors", None)
+    r = data.pop("last_run", None)
+    data["last_run"] = r and {k: r[k] for k in ("status", "started_at", "finished_at")}
+    return data
+
+
 def audit_payload(client_id: str) -> dict:
     b = db.q1("SELECT * FROM brands WHERE id=?", (client_id,))
     if not b:
         raise HTTPException(404, "Jeweller not found")
     links = db.q("""SELECT b.*, l.distance_km AS link_distance FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
-                    WHERE l.client_id=? AND l.active=1 ORDER BY l.distance_km""", (client_id,))
+                    WHERE l.client_id=? AND l.active=1 AND b.is_client=0 ORDER BY l.distance_km""", (client_id,))  # one client never sees another
     store = collectors.store_of(client_id)
     region = jobs.STATE_REGION.get(((store or {}).get("state") or "").lower(), "IN")
     trend = db.q("SELECT month, value, captured_at FROM trend_series WHERE region=? ORDER BY month", (region,))
@@ -444,8 +458,7 @@ def get_share(token: str):
         raise HTTPException(404, "Link not found")
     if datetime.fromisoformat(s["expires_at"]) < datetime.now(timezone.utc):
         raise HTTPException(410, "This link has expired")
-    data = audit_payload(s["brand_id"])
-    data.pop("connectors", None)
+    data = client_view(audit_payload(s["brand_id"]))
     data.pop("last_run", None)
     data["share"] = {"anon": bool(s["anon"]), "period": s["period"], "radius": s["radius"], "expires_at": s["expires_at"]}
     return data
@@ -584,8 +597,10 @@ def delete_brand(bid: str):
 
 @app.get("/api/audit/{bid}")
 def audit(bid: str, request: Request):
-    allow(request, "audit", bid)
+    u = allow(request, "audit", bid)
     payload = audit_payload(bid)
+    if u["role"] != "admin":
+        client_view(payload)
     if bid == "madanji-meghraj-mg-road":
         data = config.ROOT / "backend" / "data"
         payload["exhibition_communities"] = json.loads((data / "madanji_exhibitions.json").read_text(encoding="utf-8"))
@@ -738,10 +753,8 @@ def cron(request: Request, client: str = "", steps: str = "", force: bool = Fals
             "log": [f'{l["brand"] or "-"} | {l["step"]} | {l["status"]} | {l["detail"][:140]}' for l in log]}
 
 
-@app.get("/api/brands/{bid}/aeo")
-def aeo_status(bid: str, request: Request, fresh: bool = False):
-    if allow(request, "audit", bid)["role"] != "admin":
-        fresh = False
+@app.get("/api/brands/{bid}/aeo", dependencies=[Depends(admin)])   # shows spend across every client
+def aeo_status(bid: str, fresh: bool = False):
     if not db.q1("SELECT id FROM brands WHERE id=? AND is_client=1", (bid,)):
         raise HTTPException(404, "Client jeweller not found")
     return jobs.aeo_estimate(bid, fresh)

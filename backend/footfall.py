@@ -27,7 +27,7 @@ def _place_ids(cid: str) -> dict:
     """Map every known Google place id to the brand it belongs to: the client and its competitors."""
     ids = {}
     brands = db.q("""SELECT id, name, gbp_place_id FROM brands WHERE id=? OR id IN
-                     (SELECT competitor_id FROM competitor_links WHERE client_id=? AND active=1)""", (cid, cid))
+                     (SELECT l.competitor_id FROM competitor_links l JOIN brands r ON r.id=l.competitor_id WHERE l.client_id=? AND l.active=1 AND r.is_client=0)""", (cid, cid))
     names = {b["id"]: b["name"] for b in brands}
     for b in brands:
         if b["gbp_place_id"]:
@@ -41,7 +41,7 @@ def _place_ids(cid: str) -> dict:
 def cells(cid: str) -> list[dict]:
     """One search point per pincode: the middle of the tracked stores in it. The store's own pincode comes first."""
     rows = db.q("""SELECT s.pincode, s.locality, s.lat, s.lng, s.brand_id FROM stores s WHERE s.lat IS NOT NULL AND s.pincode!='' AND
-                   (s.brand_id=? OR s.brand_id IN (SELECT competitor_id FROM competitor_links WHERE client_id=? AND active=1))""", (cid, cid))
+                   (s.brand_id=? OR s.brand_id IN (SELECT l.competitor_id FROM competitor_links l JOIN brands r ON r.id=l.competitor_id WHERE l.client_id=? AND l.active=1 AND r.is_client=0))""", (cid, cid))
     by = {}
     for r in rows:
         c = by.setdefault(r["pincode"], {"pincode": r["pincode"], "locality": r["locality"] or "", "lats": [], "lngs": [], "own": False})
@@ -88,7 +88,13 @@ def run_nearme(cid: str, query: str) -> dict:
 
 
 def nearme(cid: str) -> dict:
-    return {"last": db.get_setting(f"nearme:{cid}"), "history": db.get_setting(f"nearme_hist:{cid}", []) or [],
+    last = db.get_setting(f"nearme:{cid}")
+    if last:   # rankings saved before a rival became a client still hold its name
+        others = {b["id"] for b in db.q("SELECT id FROM brands WHERE is_client=1 AND id<>?", (cid,))}
+        last["names"] = {k: v for k, v in (last.get("names") or {}).items() if k not in others}
+        for c in last.get("cells") or []:
+            c["ranks"] = {k: v for k, v in (c.get("ranks") or {}).items() if k not in others}
+    return {"last": last, "history": db.get_setting(f"nearme_hist:{cid}", []) or [],
             "cells": cells(cid), "queries": QUERIES, "api_ready": bool(config.GOOGLE_PLACES_API_KEY)}
 
 
@@ -134,7 +140,7 @@ def fetch_reviews(cid: str) -> dict:
 
 def reviews(cid: str) -> dict:
     brands = db.q("""SELECT id, name, is_client FROM brands WHERE id=? OR id IN
-                     (SELECT competitor_id FROM competitor_links WHERE client_id=? AND active=1)""", (cid, cid))
+                     (SELECT l.competitor_id FROM competitor_links l JOIN brands r ON r.id=l.competitor_id WHERE l.client_id=? AND l.active=1 AND r.is_client=0)""", (cid, cid))
     board = []
     for b in brands:
         m, src = db.latest_metrics(b["id"])

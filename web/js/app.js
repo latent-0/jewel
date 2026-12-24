@@ -508,7 +508,17 @@ const COVERS = [
   ["Search and AI answers", "Google profile, local rank, and which jewellers AI names first."],
   ["The season ahead", "Festival and wedding demand, with the date content has to start."],
 ];
+function viewClientHome() {
+  const cid = encodeURIComponent(state.me.client_id);
+  const cards = [can("audit") && [`#/audit/${cid}`, "Your audit", "Where the store stands on Google, AI answers and Instagram."], can("shoots") && ["#/shoots", "Shoot planner", "Looks and concepts to approve or discuss, with the cost of each shoot."],
+    can("proposal") && ["#/proposal", "Your proposal", "What KYU has put forward, ready to present."], can("leads") && ["#/leads", "Wedding leads", "Upcoming weddings to reach out to."],
+    can("footfall") && ["#/footfall", "Footfall tools", "Bookings, events, gold rate and reviews."]].filter(Boolean);
+  $app.innerHTML = `<div class="page-h"><div><p class="kicker">Private to you and KYU</p><h1>${esc(state.me.client_name || "Welcome")}</h1></div></div>
+    <div class="concepts">${cards.map(([h, t, d]) => `<a class="concept" style="text-decoration:none" href="${h}"><b>${t}</b><span>${d}</span></a>`).join("") || `<p class="hint">Nothing is switched on for this login yet. Please ask your KYU team.</p>`}</div>`;
+}
 async function viewHome() {
+  if (!state.me.user && !state.me.admin) return viewLogin(new URLSearchParams());
+  if (!state.me.admin) return viewClientHome();
   $app.innerHTML = `
   <section class="home">
     <div>
@@ -517,7 +527,7 @@ async function viewHome() {
       <p class="lede">Google, AI answers and Instagram, measured against the jewellers in the same locality and read as one question: is it bringing people to the counter?</p>
       <div class="search">
         <label for="q" class="sr">Search a jeweller</label>
-        <input id="q" autocomplete="off" spellcheck="false" placeholder="PKB Jewellers, or @pkbjewellers" />
+        <input id="q" autocomplete="off" spellcheck="false" placeholder="Jeweller name, or @handle" />
         <button id="go" class="btn primary">Search</button>
         <div class="suggest" id="sug" hidden></div>
       </div>
@@ -526,13 +536,7 @@ async function viewHome() {
   </section>`;
   const right = document.getElementById("homer");
   const coversHTML = `<p class="kicker">What an assay covers</p><ol class="covers">${COVERS.map(([t, d], i) => `<li><span class="n">${two(i + 1)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("")}</ol>`;
-  if (!state.me.admin && state.me.user) {
-    const links = [can("audit") && [`#/audit/${encodeURIComponent(state.me.client_id)}`, "Your audit"], can("leads") && ["#/leads", "Wedding leads"],
-      can("shoots") && ["#/shoots", "Shoot planner"], can("proposal") && ["#/proposal", "Your proposal"], can("footfall") && ["#/footfall", "Footfall tools"]].filter(Boolean);
-    right.innerHTML = coversHTML + `<p class="kicker" style="margin-top:18px">${esc(state.me.client_name || "")}</p>${links.map(([h, t]) => `<a class="btn" style="margin:0 8px 8px 0" href="${h}">${t}</a>`).join("")}`;
-  } else if (!state.me.admin) {
-    right.innerHTML = coversHTML + `<a class="btn" href="#/login">Log in</a>`;
-  } else {
+  {
     right.innerHTML = `<p class="kicker">In the index</p><div class="idx">Loading…</div>`;
     api("/brands?clients_only=true").then((list) => {
       right.querySelector(".idx").innerHTML = list.slice(0, 7).map((b) => `<a href="#/audit/${esc(b.id)}"><b>${esc(b.name)}</b><span class="go">Open →</span>
@@ -1032,7 +1036,7 @@ function brandForm(b = {}) {
   const s = b.store || {};
   const f = (id, label, v, ph = "", type = "text") => `<label class="field">${label}<input id="${id}" type="${type}" value="${esc(v ?? "")}" placeholder="${esc(ph)}"/></label>`;
   return `<form id="bf" class="grid2">
-    ${f("name", "Brand name *", b.name, "PKB Jewellers")}${f("full_name", "Full or legal name", b.full_name)}${f("handle", "Instagram handle or URL", b.handle, "@brand")}
+    ${f("name", "Brand name *", b.name, "Store name")}${f("full_name", "Full or legal name", b.full_name)}${f("handle", "Instagram handle or URL", b.handle, "@brand")}
     ${f("website", "Website", b.website, "https://")}${f("facebook", "Facebook page", b.facebook)}${f("gbp_place_id", "Google place id (found automatically)", b.gbp_place_id)}
     ${f("aliases", "Other names, comma separated", (b.aliases || []).join(", "), "Short names used in search and AI answers")}${f("categories", "Categories, comma separated", (b.categories || []).join(", "))}
     ${f("since", "Established (year)", b.since, "", "number")}
@@ -1219,7 +1223,7 @@ async function viewLeads(clientId) {
   let clients;
   try { clients = state.me.admin ? await api("/brands?clients_only=true") : [{ id: state.me.client_id, name: state.me.client_name }]; } catch (e) { return errorView(e); }
   clients = clients.filter((c) => !c.is_sample);
-  const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
+  const cid = clientId || (clients[0] || {}).id;
   if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
   let d;
   try { d = await api(`/brands/${encodeURIComponent(cid)}/leads`); } catch (e) { return errorView(e); }
@@ -1345,7 +1349,7 @@ async function viewShoots(clientId, lookParam) {
   loading();
   let clients, P, Lk;
   try { clients = (state.me.admin ? await api("/brands?clients_only=true") : [{ id: state.me.client_id, name: state.me.client_name }]).filter((c) => !c.is_sample); } catch (e) { return errorView(e); }
-  const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
+  const cid = clientId || (clients[0] || {}).id;
   if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
   let A;
   try { [P, Lk, A] = await Promise.all([api("/shoot/partners"), api(`/brands/${encodeURIComponent(cid)}/looks`), api(`/brands/${encodeURIComponent(cid)}/approvals`)]); } catch (e) { return errorView(e); }
@@ -1552,7 +1556,7 @@ async function viewUsers() {
       <td style="white-space:nowrap"><button class="btn sm quiet" data-pw>New password</button><button class="btn sm quiet" data-on>${u.active ? "Turn off" : "Turn on"}</button></td></tr>`).join("") || `<tr><td colspan="${F.length + 4}" class="muted">No client logins yet</td></tr>`}
     </tbody></table></div></section>
     <section class="panel"><h2>Add a login</h2><form id="uf" class="row" style="gap:10px;flex-wrap:wrap;align-items:end">
-      <label class="field">Username<input id="nu" required pattern="[a-z0-9_.\-]{3,40}" placeholder="e.g. pkb_jewellers" autocapitalize="none"></label>
+      <label class="field">Username<input id="nu" required pattern="[a-z0-9_.\-]{3,40}" placeholder="e.g. store_name" autocapitalize="none"></label>
       <label class="field">Jeweller<select id="nc">${d.clients.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></label>
       <label class="field">Password<input id="np" placeholder="blank = generate one"></label>
       <div>${F.map((f) => `<label style="margin-right:12px"><input type="checkbox" name="nf" value="${f.id}"> ${esc(f.label)}</label>`).join("")}</div>
@@ -1692,7 +1696,7 @@ async function viewProposal(pid) {
   $app.innerHTML = `<div class="page-h prop-h"><div><p class="kicker">Proposal${state.me.admin && p.client_name ? " · " + esc(p.client_name) : ""}</p><h1>${esc(p.title || "Proposal")}</h1></div><span class="spacer"></span>
       ${list.length > 1 ? `<select id="propsel" class="btn quiet">${list.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(x.title)}${state.me.admin ? " · " + esc(x.client_name || "") : ""}</option>`).join("")}</select>` : ""}
       <a class="btn quiet" href="/api/proposals/${p.id}/view" target="_blank" rel="noopener">Open in a new tab ↗</a>
-      ${p.client_id === "pkb" ? `<button class="btn quiet" id="proposal-html">Export HTML</button><button class="btn quiet" id="proposal-pdf">Export PDF</button>` : ""}
+      ${p.exportable ? `<button class="btn quiet" id="proposal-html">Export HTML</button><button class="btn quiet" id="proposal-pdf">Export PDF</button>` : ""}
       <button class="btn quiet" id="proposal-share">Copy share link</button>
       <button class="btn primary" id="present" disabled>▶ Present</button></div>
     <div class="appr-prop">${apprBar(A, "proposal:" + p.id)}</div>
@@ -1776,7 +1780,7 @@ async function viewFootfall(clientId, tab) {
   let clients;
   try { clients = state.me.admin ? await api("/brands?clients_only=true") : [{ id: state.me.client_id, name: state.me.client_name }]; } catch (e) { return errorView(e); }
   clients = clients.filter((c) => !c.is_sample);
-  const cid = clientId || (clients.find((c) => c.id === "pkb") || clients[0] || {}).id;
+  const cid = clientId || (clients[0] || {}).id;
   if (!cid) { $app.innerHTML = `<div class="note warn" style="margin-top:48px"><p>No client jeweller yet.</p></div>`; return; }
   tab = FF_TABS.some(([k]) => k === tab) ? tab : "bookings";
   let d;
@@ -2080,16 +2084,16 @@ async function viewSearchCheck(cid) {
     </div>
     <section class="panel"><h2>Fix first <small>High-impact problems, in order.</small></h2>
       <ol class="sc-fix">${fixFirst.map((c) => `<li><b>${esc(c.name)}</b> <span class="muted">${esc(c.group)}</span><p>${esc(c.detail)}</p><p class="sc-do">→ ${esc(c.fix || "")}</p></li>`).join("")}</ol></section>
-    <section class="panel"><h2>Google searches <small>Located in Bengaluru. Own site = dsmjewels.in in the organic results; map pack = the 3 shops on the map.</small></h2>
-      <div class="table-scroll"><table class="sc-t"><thead><tr><th>Search</th><th>Map pack</th><th>Own site</th><th>Other pages about DSM</th><th>AI Overview</th><th>Top of the map pack</th></tr></thead><tbody>
+    <section class="panel"><h2>Google searches <small>Located in Bengaluru. Own site = ${esc(extUrl(d.site).replace(/^https?:\/\/|\/$/g, ""))} in the organic results; map pack = the 3 shops on the map.</small></h2>
+      <div class="table-scroll"><table class="sc-t"><thead><tr><th>Search</th><th>Map pack</th><th>Own site</th><th>Other pages about the store</th><th>AI Overview</th><th>Top of the map pack</th></tr></thead><tbody>
       ${d.ranks.map((r) => `<tr><td>${esc(r.q)}</td><td>${posCell(r.local_pack, 1, r.local_top && r.local_top.length ? "Not in top 3" : "No map pack")}</td><td>${posCell(r.own_site, 3, "Not on page 1–2")}</td>
         <td>${r.other_pages.map((o) => `#${o.pos} ${esc(o.source)}`).join(", ") || `<span class="na-why">None</span>`}</td>
-        <td>${r.ai_overview ? (r.ai_overview_names_dsm ? `<b class="up">Names DSM</b>` : "Shown, no DSM") : `<span class="na-why">Not shown</span>`}</td>
+        <td>${r.ai_overview ? ((r.ai_overview_names_client ?? r[Object.keys(r).find((k) => k.startsWith("ai_overview_names_"))]) ? `<b class="up">Names the store</b>` : "Shown, store not named") : `<span class="na-why">Not shown</span>`}</td>
         <td class="muted">${esc((r.local_top || []).join(" · ")) || `<span class="na-why">No map pack</span>`}</td></tr>`).join("")}</tbody></table></div></section>
     <section class="panel"><h2>Google AI Mode answers <small>${named} of ${d.ai_mode.length} name the store. Sources are the sites the answer links to.</small></h2>
       <div class="sc-ai">${d.ai_mode.map((a) => `<article class="${a.named ? "hit" : ""}"><header><b>${esc(a.q)}</b>${a.branded ? ` <span class="sig">names the store</span>` : ""}
         <span class="spacer"></span>${a.named ? `<span class="sc-st sc-pass">${a.position ? `#${a.position} of ${a.of}` : "Named"}</span>` : `<span class="sc-st sc-fail">Not named</span>`}</header>
-        <p>${esc(a.summary)}</p><p class="muted">Sources: ${a.sources.map(esc).join(", ") || "none linked"}${a.cites_own_site ? "" : " · not dsmjewels.in"}</p></article>`).join("")}</div></section>
+        <p>${esc(a.summary)}</p><p class="muted">Sources: ${a.sources.map(esc).join(", ") || "none linked"}${a.cites_own_site ? "" : " · not the store's own site"}</p></article>`).join("")}</div></section>
     ${groups.map((g) => `<section class="panel"><h2>${esc(g)}</h2><div class="sc-checks">${d.checks.filter((c) => c.group === g).map((c) => `
       <div class="sc-c">${badge(c.status)}<div><b>${esc(c.name)}</b><p>${esc(c.detail)}</p>${c.fix && c.status !== "pass" ? `<p class="sc-do">→ ${esc(c.fix)}</p>` : ""}</div></div>`).join("")}</div></section>`).join("")}
     <section class="panel"><h2>Pages crawled <small>${d.pages.length} pages from the sitemap.</small></h2>
@@ -2113,6 +2117,8 @@ async function route() {
   document.getElementById("navshoots").hidden = !can("shoots");
   document.getElementById("navproposal").hidden = !can("proposal");
   document.getElementById("navfootfall").hidden = !can("footfall");
+  document.getElementById("navhome").textContent = state.me.admin ? "Search" : "Home";
+  document.getElementById("navhome").hidden = !state.me.user && !state.me.admin;
   const na = document.getElementById("navaudit"); na.hidden = !(mine && can("audit")); if (mine) na.href = `#/audit/${encodeURIComponent(state.me.client_id)}`;
   document.getElementById("navlogin").hidden = !!state.me.user || !state.me.auth_enabled;
   document.getElementById("navlogout").hidden = !(state.me.user && state.me.auth_enabled);
@@ -2121,8 +2127,10 @@ async function route() {
   const own = (id) => state.me.admin || decodeURIComponent(id || "") === state.me.client_id;
   const preview = parts[1] === "preview";
   const ok = parts[0] === "admin" ? state.me.admin
-    : ["audit", "pitch", "search"].includes(parts[0]) && !preview ? can("audit") && own(parts[1])
-    : ["leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? can(parts[0]) : true;
+    : preview || ["preview", "pitch-preview"].includes(parts[0]) ? state.me.admin   // made-up sample audits: team only
+    : ["audit", "pitch", "search"].includes(parts[0]) ? can("audit") && own(parts[1])
+    : ["leads", "shoots", "footfall"].includes(parts[0]) ? can(parts[0]) && (!parts[1] || own(parts[1]))
+    : parts[0] === "proposal" ? can("proposal") : true;
   if (!ok) { if (state.me.user) { toast("Not available on this login"); location.hash = "#/"; } else location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
   if (parts[0] === "proposal") return viewProposal(parts[1] || "");
   if (parts[0] === "admin" && parts[1] === "users") return viewUsers();
