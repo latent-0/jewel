@@ -18,8 +18,16 @@ function viewKit() {
       <img class="dk-page" loading="lazy" alt="Identity guide"></section>
     <section><small>03 / Artwork</small><h2>Logo library</h2>
       <div class="dk-grid">${logos.map((name,i)=>`<a href="${base}l${i+1}.png" download="DSM ${name}.png"><img loading="lazy" class="${[4,10,13].includes(i+1)?'dk-dark':''}" src="${base}l${i+1}.png" alt="">${name} ↓</a>`).join("")}</div></section>
-    <section><small>04 / Applications</small><h2>From boutique to box</h2>
-      <div class="dk-prints">${["Boutique","Packaging","Wrapping","Instagram"].map(x=>`<a href="${base}${x}.webp" target="_blank" rel="noopener"><img loading="lazy" src="${base}${x}.webp" alt="${x} concept"></a>`).join("")}</div></section>
+    <section><small>04 / Instagram</small><h2>The diamond edit</h2>
+      <div class="dk-social">
+        <a href="${base}DSM-Grid.png" target="_blank" rel="noopener"><img loading="lazy" src="${base}DSM-Grid.png" alt="DSM nine-post Instagram grid featuring rings, necklaces, earrings and a bracelet"></a>
+        <div><small>Individual photographs</small>
+          <div class="dk-shots">${["01","02","08","09"].map((id,i)=>`<a download href="${base}DSM-${id}.png"><img loading="lazy" src="${base}DSM-${id}.png" alt="${["Blue halo ring","Green necklace and studs","Blue floral ring","Pendant necklace"][i]}">Post ${id} ↓</a>`).join("")}</div>
+          <a class="dk-save" download href="${base}DSM-Grid.png">Download grid ↓</a>
+        </div>
+      </div></section>
+    <section><small>05 / Applications</small><h2>From boutique to box</h2>
+      <div class="dk-prints">${["Boutique","Packaging","Wrapping","Stationery"].map(x=>`<a href="${base}${x}.webp" target="_blank" rel="noopener"><img loading="lazy" src="${base}${x}.webp" alt="${x} concept"></a>`).join("")}</div></section>
     <a class="dk-save" href="${base}DSM-Merged-Kit.zip" download>Download full kit ↓</a></div>`;
   const player = $app.querySelector("video");
   const buttons = $app.querySelectorAll("[data-film]");

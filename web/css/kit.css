@@ -41,3 +41,9 @@
 .dk-grid a{font-size:12px}
 .dsm section{margin-top:38px}
 }
+.dk-social,.dk-shots{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(16px,4vw,54px);align-items:center}
+.dk-social img{width:100%;aspect-ratio:4/5;display:block;margin-bottom:6px}
+.dk-shots{grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 10px;font-size:14px}
+.dk-shots a{text-decoration:none}
+.dk-shots a:hover{text-decoration:underline}
+@media(max-width:700px){.dk-social{grid-template-columns:1fr}}
