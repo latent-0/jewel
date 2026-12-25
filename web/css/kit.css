@@ -1,0 +1,43 @@
+@font-face{font-family:DSMTitle;src:url(/api/brand-kit/Cinzel.ttf);font-display:swap}
+@font-face{font-family:DSMBody;src:url(/api/brand-kit/Lora.ttf);font-display:swap}
+.topbar:has(#navkit:not([hidden])) nav{flex-wrap:wrap;gap:12px 18px}
+.dsm{color:#083c3e;font:16px/1.55 DSMBody,serif;margin-top:32px}
+.dsm h1,.dsm h2{font:400 clamp(28px,4vw,48px)/1.15 DSMTitle,serif;letter-spacing:0;margin:12px 0 24px}
+.dsm p{font-size:14px;margin:12px 0;color:#60594e}
+.dsm small{display:block;font:11px/1.5 var(--mono);letter-spacing:.1em;color:#83602b;text-transform:uppercase}
+.dk-intro{display:grid;grid-template-columns:42% 58%;background:white;text-align:center;align-items:center}
+.dk-intro>div{padding:36px 12px}
+.dk-intro>div img{width:70%;max-height:90px;object-fit:contain}
+.dk-intro>img{width:100%;height:100%;object-fit:cover}
+.dk-save{display:inline-block;background:#083c3e;color:white;padding:15px 24px;text-decoration:none;margin:14px 0}
+.dk-save:hover{background:#755121}
+.dsm section{margin:64px 0 28px;border-top:1px solid #cdbd9e;padding-top:22px}
+.dk-studio{display:grid;grid-template-columns:1fr 285px;background:white}
+.dk-studio video{width:100%;height:100%;min-height:0;max-height:580px;object-fit:contain;background:#fff}
+.dk-list{padding:0 20px 20px;background:#eeeae1}
+.dk-list small{margin:20px 0 8px}
+.dsm button{background:none;border:none;padding:8px}
+.dk-list button{display:flex;align-items:center;gap:14px;width:100%;font-size:15px}
+.dk-list img{width:58px;height:36px;object-fit:contain}
+.dk-list span{margin-left:auto}
+.dk-list button[aria-pressed=true],.dk-list button:hover,.dk-pages button:hover{background:white}
+.dk-pages{display:flex;align-items:center;justify-content:center;gap:20px;background:#eeeae1;font:14px var(--mono)}
+.dk-pages button{font-size:24px;width:60px}
+.dk-page,.dk-prints img{display:block;width:100%}
+.dk-grid,.dk-prints{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 16px}
+.dk-grid a{font-size:14px;text-decoration:none}
+.dk-grid img{display:block;width:100%;aspect-ratio:1.8;object-fit:contain;background:white;margin-bottom:8px}
+.dk-grid .dk-dark{background:#073b3e}
+.dk-grid a:hover{text-decoration:underline}
+.dk-prints{grid-template-columns:repeat(2,1fr);gap:12px}
+.dk-prints img{height:100%;object-fit:cover}
+@media(max-width:800px){
+.dk-intro,.dk-studio,.dk-prints{grid-template-columns:1fr}
+.dk-studio video{height:60vw}
+.dk-grid,.dk-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dk-list small{grid-column:1/-1}
+.dk-list button{gap:5px;font-size:13px}
+.dk-list img{width:34px}
+.dk-grid a{font-size:12px}
+.dsm section{margin-top:38px}
+}

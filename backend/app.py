@@ -2,6 +2,7 @@
 
 Run:  python -m uvicorn backend.app:app --port 5173
 """
+import os
 import hashlib
 import json
 import re
@@ -10,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from pydantic import BaseModel
@@ -1250,6 +1251,51 @@ def post_reviews(cid: str, request: Request):
 @app.get("/event/{cid}/{eid}")
 def book_page(cid: str, eid: int | None = None):
     return FileResponse(WEB / "book.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api/brand-kit/{name}")
+async def brand_kit(request: Request, name: str):
+    user = current(request)
+    if not user or (user["role"] != "admin" and user.get("client_id") != "dhanalakshmi-swarna-mahal"):
+        raise HTTPException(403)
+    headers = {"Cache-Control": "private, no-store"}
+    if name != "DSM-Merged-Kit.zip":
+        path = config.ROOT / "backend" / "dsm" / name
+        if not re.fullmatch(r"[A-Za-z0-9-]+[.](png|webp|ttf|mp4)", name) or not path.is_file():
+            raise HTTPException(404)
+        return FileResponse(path, headers=headers)
+
+    token = os.getenv("BLOB_READ_WRITE_TOKEN")
+    if not token:
+        raise HTTPException(503, "Storage unavailable")
+    source = {"Authorization": "Bearer " + token}
+    if "range" in request.headers:
+        source["Range"] = request.headers["range"]
+    url = "https://qjdas21vwn946tmk.private.blob.vercel-storage.com/" + name
+    client = httpx.AsyncClient(timeout=60)
+    try:
+        res = await client.send(client.build_request("GET", url, headers=source), stream=True)
+        if res.status_code not in (200, 206):
+            await res.aclose()
+            raise HTTPException(416 if res.status_code == 416 else 502)
+    except Exception:
+        await client.aclose()
+        raise
+
+    async def chunks():
+        try:
+            async for chunk in res.aiter_bytes(256 * 1024):
+                yield chunk
+        finally:
+            await res.aclose()
+            await client.aclose()
+
+    headers["Content-Disposition"] = f'attachment; filename="{name}"'
+    for key in ("content-length", "content-range", "accept-ranges"):
+        if key in res.headers:
+            headers[key] = res.headers[key]
+    return StreamingResponse(chunks(), status_code=res.status_code, headers=headers, media_type="application/zip")
+
 
 # ---------------- web app ----------------
 @app.get("/")
