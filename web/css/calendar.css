@@ -28,3 +28,13 @@
 .shoot dialog div{gap:6px;font-size:13px}
 .shoot .shared>div{gap:8px}
 }
+.cal-badge,.activity b{display:inline-block;background:#075449;color:white;padding:4px 7px;margin-left:6px;border-radius:20px;font-size:11px}
+.discussion{background:#fff;padding:clamp(16px,3vw,30px);font-size:14px}
+.discussion-head,.activity footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.discussion textarea{width:100%;box-sizing:border-box;resize:vertical;display:block;padding:12px;margin-top:8px;background:#faf9f6;border:1px solid #b3bdb5;font-family:inherit;font-size:16px;line-height:1.45}
+.discussion .mark-read,.wa-share{background:none;color:#146254;text-decoration:underline;font-size:14px}
+.activity{max-height:390px;overflow:auto;overflow-wrap:anywhere}
+.activity article{border-top:1px solid #eae4da;padding:14px}
+.activity .fresh{background:#f2f8f5;border-left:3px solid #146254}
+.activity p{white-space:pre-wrap}
+.activity footer{color:#625948;font-size:12px}

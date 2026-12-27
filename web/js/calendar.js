@@ -17,6 +17,14 @@ function viewCalendar() {
       <button class="dk-save" type="button">Choose files</button><input type="file" multiple hidden>
     </div>
     <div role="status" class="queue"></div>
+    <div class="discussion">
+      <div class="discussion-head"><h3>Comments &amp; activity</h3><button class="mark-read" type="button" hidden></button></div>
+      <form><label for="shoot-note">Share feedback with DSM and KYU</label>
+        <textarea id="shoot-note" required maxlength="2000" rows="3" placeholder="Leave a comment about a model, look or file…"></textarea>
+        <div><button class="dk-save" type="submit">Post comment</button> <span role="status"></span></div>
+      </form>
+      <div class="activity" aria-label="Recent updates"></div>
+    </div>
     <div class="shared"></div>
     <section><small>01 / Casting</small><h2>Calendar models</h2>
     <div class="portraits">${shots.slice(0,3).map(tile).join("")}</div></section>
@@ -69,7 +77,7 @@ function viewCalendar() {
             row.textContent=f.name+" · "+Math.floor((await res.json()).received/f.size*100)+"%";
           }
           row.textContent=f.name+" · Uploaded";
-          await list();
+          await root.refreshActivity();
         }catch(e){row.textContent=f.name+" · "+e.message}
       });
     }
@@ -80,4 +88,96 @@ function viewCalendar() {
   drop.ondragleave=()=>drop.classList.remove("over");
   drop.ondrop=e=>{e.preventDefault();drop.ondragleave();enqueue(e.dataTransfer.files)};
   list();
+  initDiscussion(root,list);
+}
+
+let calendarTimer;
+function calendarBadge(count) {
+  const nav = document.getElementById("navcalendar");
+  nav.textContent = "Calendar shoot";
+  if (count) {
+    const badge = document.createElement("b");
+    badge.className = "cal-badge";
+    badge.textContent = count;
+    badge.setAttribute("aria-label", count+" unread client updates");
+    nav.append(badge);
+  }
+}
+
+function watchCalendar(enabled) {
+  clearInterval(calendarTimer);
+  calendarBadge(0);
+  if (!enabled) return;
+  const me = state.me;
+  async function checkActivity() {
+    if (document.hidden || state.me !== me) return;
+    const page = document.querySelector(".shoot");
+    if (page?.refreshActivity) return page.refreshActivity();
+    if (!me.admin) return;
+    try {
+      const result = await api("/calendar/activity?summary=true");
+      if (me === state.me && !document.querySelector(".shoot")) calendarBadge(result.unread);
+    } catch { /* Retry on the next visible interval. */ }
+  }
+  if (!location.hash.startsWith("#/calendar")) checkActivity();
+  calendarTimer = setInterval(checkActivity, 30000);
+}
+
+function initDiscussion(root, list) {
+  const form = root.querySelector(".discussion form");
+  const input = form.querySelector("textarea");
+  const status = form.querySelector("[role=status]");
+  const feed = root.querySelector(".activity");
+  const read = root.querySelector(".mark-read");
+  const admin = state.me.admin;
+  let latest = -1, unread = -1, seq = 0;
+  root.refreshActivity = async () => {
+    const ticket = ++seq;
+    try {
+      const data = await api("/calendar/activity");
+      if (!root.isConnected || ticket !== seq) return;
+      if (latest === data.latest && unread === data.unread) return;
+      if (latest >= 0 && data.items.some(x=>x.id>latest && x.kind==="upload")) list();
+      latest = data.latest;
+      unread = data.unread;
+      calendarBadge(unread);
+      read.hidden = !admin || !unread;
+      read.textContent = "Mark "+unread+" as read";
+      feed.innerHTML = data.items.map(item=>{
+        const fresh = admin && item.from_client && !item.seen;
+        const action = item.kind === "upload" ? "uploaded a file" : "left a comment";
+        const message = "Hi Gayathri, DSM just "+action+" on the calendar shoot dashboard. Please review it here: https://kyu-audit.vercel.app/#/calendar";
+        const share = admin && item.from_client ? `<a class="wa-share" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(message)}">Share via WhatsApp ↗</a>` : "";
+        const date = new Date(item.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+        return `<article class="${fresh?"fresh":""}"><strong>${esc(item.author)}</strong> ${action} ${fresh?"<b>New</b>":""}
+          <p>${esc(item.body)}</p><footer><time>${esc(date)}</time>${share}</footer></article>`;
+      }).join("") || "<p>No comments or new uploads yet.</p>";
+    } catch {
+      if (latest < 0) feed.textContent = "Could not load activity. Retrying shortly.";
+    }
+  };
+  form.onsubmit = async e=>{
+    e.preventDefault();
+    const text=input.value.trim();
+    if(!text) { input.focus(); return; }
+    const submit=form.querySelector("button");
+    submit.disabled=true;
+    input.readOnly=true;
+    status.textContent="Posting…";
+    try {
+      await api("/calendar/comments",{method:"POST",body:{text}});
+      input.value="";
+      status.textContent="Comment posted";
+      await root.refreshActivity();
+      feed.scrollTop=0;
+    } catch { status.textContent="Comment not posted. Please try again."; }
+    finally { submit.disabled=false;input.readOnly=false; }
+  };
+  read.onclick=async()=>{
+    try {
+      await api("/calendar/activity/seen/"+latest,{method:"POST"});
+      await root.refreshActivity();
+    } catch { status.textContent="Could not mark updates as read."; }
+  };
+  root.refreshActivity();
 }

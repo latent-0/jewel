@@ -86,6 +86,11 @@ CREATE TABLE IF NOT EXISTS looks (
   id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, title TEXT, concept TEXT DEFAULT '', image TEXT, source_url TEXT,
   tags TEXT DEFAULT '[]', notes TEXT DEFAULT '', plan TEXT DEFAULT '[]', days INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS calendar_activity (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, event_key TEXT UNIQUE NOT NULL,
+  author TEXT NOT NULL, from_client INTEGER NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL,
+  created_at TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS client_files (
   file_key TEXT PRIMARY KEY, client_id TEXT NOT NULL, owner TEXT NOT NULL, name TEXT NOT NULL,
   size INTEGER NOT NULL, received INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL

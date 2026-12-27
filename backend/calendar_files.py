@@ -18,6 +18,16 @@ IMAGES = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
 ALLOWED = set(IMAGES) | set("heic heif tif tiff bmp dng cr2 cr3 nef arw psd psb ai eps svg cdr pdf indd fig sketch zip pptx mp4 mov".split())
 
 
+class Comment(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+def record(who, kind, key, body):
+    db.x("""INSERT INTO calendar_activity(client_id,event_key,author,from_client,kind,body,created_at)
+            VALUES(?,?,?,?,?,?,?) ON CONFLICT(event_key) DO NOTHING""",
+         (CLIENT, key, who["username"], who["role"] == "client", kind, body, db.now()))
+
+
 class Incoming(BaseModel):
     name: str = Field(min_length=1, max_length=240)
     size: int = Field(gt=0, le=100 * 1024 * 1024)
@@ -36,7 +46,44 @@ def routes(current):
             raise HTTPException(401, "Sign in to access the shoot")
         if who["role"] != "admin" and who.get("client_id") != CLIENT:
             raise HTTPException(403, "This shoot belongs to another client")
-        return who["username"]
+        return who
+
+    @router.get("/activity")
+    def activity(request: Request, response: Response, summary: bool = False):
+        who = user(request)
+        response.headers.update(PRIVATE)
+        admin = who["role"] == "admin"
+        data = db.q1("""SELECT COALESCE(MAX(id),0) AS latest,
+                       COUNT(CASE WHEN from_client=1 AND seen=0 THEN 1 END) AS unread
+                       FROM calendar_activity WHERE client_id=?""", (CLIENT,))
+        if not admin:
+            data["unread"] = 0
+        if not summary:
+            data["items"] = db.q("""SELECT id,author,from_client,kind,body,created_at,seen
+                                    FROM calendar_activity WHERE client_id=? AND id<=?
+                                    ORDER BY id DESC""", (CLIENT, data["latest"]))
+            for item in data["items"]:
+                if not admin:
+                    item.pop("seen")
+                if not item["from_client"]:
+                    item["author"] = "KYU"
+        return data
+
+    @router.post("/comments")
+    def comment(request: Request, body: Comment):
+        who = user(request)
+        text = body.text.strip()
+        if not text or chr(0) in text:
+            raise HTTPException(400, "Please enter a comment")
+        record(who, "comment", secrets.token_hex(16), text)
+        return {"ok": True}
+
+    @router.post("/activity/seen/{through}")
+    def seen(request: Request, through: int):
+        if user(request)["role"] != "admin":
+            raise HTTPException(403)
+        db.x("UPDATE calendar_activity SET seen=1 WHERE client_id=? AND from_client=1 AND id<=?", (CLIENT, through))
+        return {"ok": True}
 
     @router.get("/reference/{name}")
     async def reference(request: Request, name: str):
@@ -54,7 +101,7 @@ def routes(current):
 
     @router.post("/files")
     def begin(request: Request, body: Incoming):
-        owner = user(request)
+        owner = user(request)["username"]
         name = body.name.strip()
         if (not re.fullmatch(r"[^/\\\x00-\x1f]+[.][a-zA-Z0-9]+", name)
                 or name.split(".")[-1].lower() not in ALLOWED):
@@ -66,13 +113,16 @@ def routes(current):
 
     @router.put("/files/{key}/{index}")
     async def upload(request: Request, key: str, index: int):
-        owner = user(request)
+        who = user(request)
+        owner = who["username"]
         row = db.q1("SELECT * FROM client_files WHERE client_id=? AND file_key=? AND owner=?", (CLIENT,key,owner))
         if not row:
             raise HTTPException(404)
         offset = index * CHUNK
         if offset < 0 or offset >= row["size"] or offset > row["received"]:
             raise HTTPException(409, "Unexpected file part")
+        if row["received"] == row["size"]:
+            record(who, "upload", key, row["name"])
         if offset < row["received"]:
             return {"received": row["received"]}
         size = min(CHUNK, row["size"] - offset)
@@ -83,6 +133,8 @@ def routes(current):
             raise HTTPException(400)
         await put_blob(part(key,index), data, access="private", content_type="application/octet-stream")
         db.x("UPDATE client_files SET received=? WHERE file_key=? AND received=?", (offset+size,key,offset))
+        if offset + size == row["size"]:
+            record(who, "upload", key, row["name"])
         return {"received": offset+size}
 
     @router.get("/files/{key}")

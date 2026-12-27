@@ -2125,6 +2125,7 @@ async function route() {
   const kitAccess = state.me.admin || mine === "dhanalakshmi-swarna-mahal";
   document.getElementById("navkit").hidden = !kitAccess;
   document.getElementById("navcalendar").hidden = !kitAccess;
+  watchCalendar(kitAccess);
   const section = ["calendar", "brand-kit", "methodology", "leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch", "search"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch", "search"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
   const own = (id) => state.me.admin || decodeURIComponent(id || "") === state.me.client_id;
