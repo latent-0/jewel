@@ -2124,16 +2124,18 @@ async function route() {
   document.getElementById("navlogout").hidden = !(state.me.user && state.me.auth_enabled);
   const kitAccess = state.me.admin || mine === "dhanalakshmi-swarna-mahal";
   document.getElementById("navkit").hidden = !kitAccess;
-  const section = ["brand-kit", "methodology", "leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch", "search"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch", "search"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
+  document.getElementById("navcalendar").hidden = !kitAccess;
+  const section = ["calendar", "brand-kit", "methodology", "leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch", "search"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch", "search"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
   const own = (id) => state.me.admin || decodeURIComponent(id || "") === state.me.client_id;
   const preview = parts[1] === "preview";
-  const ok = parts[0] === "brand-kit" ? kitAccess : parts[0] === "admin" ? state.me.admin
+  const ok = ["calendar","brand-kit"].includes(parts[0]) ? kitAccess : parts[0] === "admin" ? state.me.admin
     : preview || ["preview", "pitch-preview"].includes(parts[0]) ? state.me.admin   // made-up sample audits: team only
     : ["audit", "pitch", "search"].includes(parts[0]) ? can("audit") && own(parts[1])
     : ["leads", "shoots", "footfall"].includes(parts[0]) ? can(parts[0]) && (!parts[1] || own(parts[1]))
     : parts[0] === "proposal" ? can("proposal") : true;
   if (!ok) { if (state.me.user) { toast("Not available on this login"); location.hash = "#/"; } else location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
+  if (parts[0] === "calendar") return viewCalendar();
   if (parts[0] === "brand-kit") return viewKit();
   if (parts[0] === "proposal") return viewProposal(parts[1] || "");
   if (parts[0] === "admin" && parts[1] === "users") return viewUsers();

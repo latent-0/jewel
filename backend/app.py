@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from pydantic import BaseModel
 
-from . import approvals, bookings, collectors, config, db, footfall, jobs, leads, shoots
+from . import calendar_files, approvals, bookings, collectors, config, db, footfall, jobs, leads, shoots
 
 app = FastAPI(title="KYU Audit for Jewellery Brands", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -1296,6 +1296,8 @@ async def brand_kit(request: Request, name: str):
             headers[key] = res.headers[key]
     return StreamingResponse(chunks(), status_code=res.status_code, headers=headers, media_type="application/zip")
 
+
+app.include_router(calendar_files.routes(current))
 
 # ---------------- web app ----------------
 @app.get("/")

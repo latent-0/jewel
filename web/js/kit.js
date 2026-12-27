@@ -7,7 +7,7 @@ function viewKit() {
     <div class="dk-intro"><div><img src="${base}l2.png" alt="Dhanalakshmi Swarna Mahal">
       <h1>Brand kit</h1><p>Complete &amp; Signature editions</p>
       <a class="dk-save" href="${base}DSM-Merged-Kit.zip" download>Download both editions ↓</a>
-      <small>ZIP · 346 MB · Includes all 8 original films</small></div>
+      <small>ZIP · 346 MB · Includes all 8 original films</small><p><a href="#/calendar">Calendar shoot &amp; file uploads →</a></p></div>
       <img src="${base}Stationery.webp" alt="DSM stationery and gift packaging"></div>
     <section><small>01 / Motion</small><h2>Animated signatures</h2>
       <div class="dk-studio"><video controls playsinline muted poster="${base}Complete-Signature.webp" src="${base}Complete-Signature.mp4"></video>

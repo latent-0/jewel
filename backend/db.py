@@ -86,6 +86,10 @@ CREATE TABLE IF NOT EXISTS looks (
   id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, title TEXT, concept TEXT DEFAULT '', image TEXT, source_url TEXT,
   tags TEXT DEFAULT '[]', notes TEXT DEFAULT '', plan TEXT DEFAULT '[]', days INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS client_files (
+  file_key TEXT PRIMARY KEY, client_id TEXT NOT NULL, owner TEXT NOT NULL, name TEXT NOT NULL,
+  size INTEGER NOT NULL, received INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS users (
   username TEXT PRIMARY KEY, pw_hash TEXT NOT NULL, client_id TEXT, features TEXT DEFAULT '[]', active INTEGER DEFAULT 1,
   created_at TEXT, last_login TEXT

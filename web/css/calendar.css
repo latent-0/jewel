@@ -1,0 +1,29 @@
+.shoot .drop,.shoot .shared>div,.shoot dialog div{display:flex;align-items:center;gap:20px;justify-content:space-between}
+.shoot .drop{background:#fff;border:1px dashed #ad9166;padding:24px 30px}
+.shoot .drop.over{background:#eee7d6}
+.shoot h3{margin:12px 0;font:500 21px DSMBody,serif}
+.shoot button{border:0}
+.shoot .drop button{flex:none}
+.shoot .queue,.shoot .shared{overflow-wrap:anywhere;font-size:14px;margin:18px 0}
+.shoot .shared>div{padding:10px 0;border-bottom:1px solid #d4cbbd}
+.shoot .shared span{flex:1}
+.shoot .shared img{width:58px;height:58px;object-fit:cover}
+.portraits{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.moods{columns:4;column-gap:16px}
+.shoot [data-shot]{display:block;padding:0;width:100%;text-align:left;background:transparent;break-inside:avoid;margin-bottom:16px}
+.shoot [data-shot] img{display:block;width:100%;background:#e8dfd0}
+.shoot [data-shot] span{display:block;font-size:14px;padding:9px 0}
+.shoot [data-shot]:hover span{text-decoration:underline}
+.portraits img{aspect-ratio:4/5;object-fit:contain}
+.shoot dialog{border:none;background:#142727;color:white;padding:12px;max-width:95vw}
+.shoot dialog::backdrop{background:#061717ed}
+.shoot dialog img{display:block;width:100%;height:72vh;object-fit:contain}
+.shoot dialog button{background:transparent;color:white;font-size:24px;padding:8px}
+@media(max-width:760px){
+.shoot .drop{display:block;padding:16px}
+.portraits{grid-template-columns:1fr}
+.portraits img{aspect-ratio:auto;max-height:65vh}
+.moods{columns:2}
+.shoot dialog div{gap:6px;font-size:13px}
+.shoot .shared>div{gap:8px}
+}

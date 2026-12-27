@@ -1,0 +1,105 @@
+"""Private DSM shoot references and original client files."""
+import re
+import secrets
+from urllib.parse import quote
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import Response, StreamingResponse
+from pydantic import BaseModel, Field
+from vercel.blob import get_blob, put_blob
+
+from . import db
+
+CLIENT = "dhanalakshmi-swarna-mahal"
+CHUNK = 3 * 1024 * 1024
+PRIVATE = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+IMAGES = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
+          "gif": "image/gif", "webp": "image/webp", "avif": "image/avif"}
+ALLOWED = set(IMAGES) | set("heic heif tif tiff bmp dng cr2 cr3 nef arw psd psb ai eps svg cdr pdf indd fig sketch zip pptx mp4 mov".split())
+
+
+class Incoming(BaseModel):
+    name: str = Field(min_length=1, max_length=240)
+    size: int = Field(gt=0, le=100 * 1024 * 1024)
+
+
+def part(key, index):
+    return f"dsm/uploads/{key}/{index}"
+
+
+def routes(current):
+    router = APIRouter(prefix="/api/calendar")
+
+    def user(request):
+        who = current(request)
+        if not who:
+            raise HTTPException(401, "Sign in to access the shoot")
+        if who["role"] != "admin" and who.get("client_id") != CLIENT:
+            raise HTTPException(403, "This shoot belongs to another client")
+        return who["username"]
+
+    @router.get("/reference/{name}")
+    async def reference(request: Request, name: str):
+        user(request)
+        if not re.fullmatch(r"(model-[123]|look-([1-9]|1[0-5]))", name):
+            raise HTTPException(404)
+        photo = await get_blob(f"dsm/calendar-dec26/{name}.jpg", access="private")
+        return Response(photo.body, media_type="image/jpeg", headers=PRIVATE)
+
+    @router.get("/files")
+    def files(request: Request, response: Response):
+        user(request)
+        response.headers.update(PRIVATE)
+        return db.q("SELECT file_key,name,size,created_at FROM client_files WHERE client_id=? AND received=size ORDER BY created_at DESC", (CLIENT,))
+
+    @router.post("/files")
+    def begin(request: Request, body: Incoming):
+        owner = user(request)
+        name = body.name.strip()
+        if (not re.fullmatch(r"[^/\\\x00-\x1f]+[.][a-zA-Z0-9]+", name)
+                or name.split(".")[-1].lower() not in ALLOWED):
+            raise HTTPException(400, "Unsupported file. Use a ZIP for other design formats.")
+        key = secrets.token_hex(16)
+        db.x("INSERT INTO client_files(file_key,client_id,owner,name,size,created_at) VALUES(?,?,?,?,?,?)",
+             (key, CLIENT, owner, name, body.size, db.now()))
+        return {"key": key, "chunk": CHUNK}
+
+    @router.put("/files/{key}/{index}")
+    async def upload(request: Request, key: str, index: int):
+        owner = user(request)
+        row = db.q1("SELECT * FROM client_files WHERE client_id=? AND file_key=? AND owner=?", (CLIENT,key,owner))
+        if not row:
+            raise HTTPException(404)
+        offset = index * CHUNK
+        if offset < 0 or offset >= row["size"] or offset > row["received"]:
+            raise HTTPException(409, "Unexpected file part")
+        if offset < row["received"]:
+            return {"received": row["received"]}
+        size = min(CHUNK, row["size"] - offset)
+        if request.headers.get("content-length") != str(size):
+            raise HTTPException(400, "Incomplete file part")
+        data = await request.body()
+        if len(data) != size:
+            raise HTTPException(400)
+        await put_blob(part(key,index), data, access="private", content_type="application/octet-stream")
+        db.x("UPDATE client_files SET received=? WHERE file_key=? AND received=?", (offset+size,key,offset))
+        return {"received": offset+size}
+
+    @router.get("/files/{key}")
+    async def download(request: Request, key: str, preview: bool = False):
+        user(request)
+        row = db.q1("SELECT * FROM client_files WHERE client_id=? AND file_key=? AND received=size", (CLIENT,key))
+        if not row:
+            raise HTTPException(404)
+        mime = IMAGES.get(row["name"].split(".")[-1].lower()) if preview else None
+        disposition = "inline" if mime else "attachment"
+        headers = {**PRIVATE, "Content-Length": str(row["size"]), "Content-Security-Policy": "default-src 'none'; sandbox",
+                   "Content-Disposition": disposition + "; filename*=UTF-8''" + quote(row["name"], safe="")}
+
+        async def stream():
+            for i in range((row["size"] + CHUNK - 1) // CHUNK):
+                yield (await get_blob(part(key,i), access="private")).body
+
+        return StreamingResponse(stream(), headers=headers, media_type=mime or "application/octet-stream")
+
+    return router
