@@ -1,7 +1,12 @@
 function viewCalendar() {
   const base = "/api/calendar/";
-  const looks = ["Burgundy portrait","Pearl layering","Window light","Hair ornaments","Ear detail","Antique gold","Hands and rings","Ring close-up","Necklace crop","Bangle detail","Sari drape","Crimson set","Seated portrait","Warm interior","Bridal styling"];
-  const shots = [...[1,2,3].map(i=>["model-"+i,"Calendar shoot model "+i]), ...looks.map((title,i)=>["look-"+(i+1),title])];
+  const looks = [
+    [1,"Burgundy portrait"], [5,"Ear detail"], [9,"Necklace crop"], [16,"Amber light"],
+    [2,"Pearl layering"], [17,"Black turtleneck"], [18,"Off-the-shoulder portrait"], [19,"Sunlit profile"],
+    [3,"Window light"], [7,"Hands and rings"], [8,"Ring close-up"], [20,"Ivory neckline"],
+    [21,"Earring close-up"], [22,"Back necklace"], [23,"Stacked bracelets"]
+  ];
+  const shots = [...[1,2,3].map(i=>["model-"+i,"Calendar shoot model "+i]), ...looks.map(([id,title])=>["look-"+id,title])];
   const tile = ([file,title],i)=>`<button type="button" data-shot="${i}"><img alt="${title}" src="${base}reference/${file}"><span>${title}</span></button>`;
   $app.innerHTML = `<article class="dsm shoot">
     <small>Dhanalakshmi Swarna Mahal</small><h1>Calendar shoot</h1>
@@ -16,7 +21,7 @@ function viewCalendar() {
     <section><small>01 / Casting</small><h2>Calendar models</h2>
     <div class="portraits">${shots.slice(0,3).map(tile).join("")}</div></section>
     <section><small>02 / Creative direction</small><h2>Calendar shoot mood board</h2>
-    <p>15 references for styling, light and composition. <a href="https://www.pinterest.com/gayug18/dsm/" target="_blank" rel="noopener noreferrer">View Pinterest board ↗</a></p>
+    <p>Western styling for this month’s shoot. Pair clean necklines and tailored separates with soft side light and close-ups of the jewellery. <a href="https://www.pinterest.com/gayug18/dsm/" target="_blank" rel="noopener noreferrer">Source board ↗</a></p>
     <div class="moods">${shots.slice(3).map((s,i)=>tile(s,i+3)).join("")}</div></section>
     <dialog aria-label="Photo viewer"><img alt=""><div><button aria-label="Previous">←</button><span></span><button aria-label="Next">→</button><button aria-label="Close">×</button></div></dialog>
   </article>`;

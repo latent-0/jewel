@@ -41,7 +41,7 @@ def routes(current):
     @router.get("/reference/{name}")
     async def reference(request: Request, name: str):
         user(request)
-        if not re.fullmatch(r"(model-[123]|look-([1-9]|1[0-5]))", name):
+        if not re.fullmatch(r"(model-[123]|look-([1-9]|1[0-9]|2[0-3]))", name):
             raise HTTPException(404)
         photo = await get_blob(f"dsm/calendar-dec26/{name}.jpg", access="private")
         return Response(photo.body, media_type="image/jpeg", headers=PRIVATE)

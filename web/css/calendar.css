@@ -9,7 +9,8 @@
 .shoot .shared span{flex:1}
 .shoot .shared img{width:58px;height:58px;object-fit:cover}
 .portraits{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.moods{columns:4;column-gap:16px}
+.moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px;align-items:start}
+.shoot .moods img{aspect-ratio:4/5;object-fit:cover;object-position:center 35%}
 .shoot [data-shot]{display:block;padding:0;width:100%;text-align:left;background:transparent;break-inside:avoid;margin-bottom:16px}
 .shoot [data-shot] img{display:block;width:100%;background:#e8dfd0}
 .shoot [data-shot] span{display:block;font-size:14px;padding:9px 0}
@@ -23,7 +24,7 @@
 .shoot .drop{display:block;padding:16px}
 .portraits{grid-template-columns:1fr}
 .portraits img{aspect-ratio:auto;max-height:65vh}
-.moods{columns:2}
+.moods{grid-template-columns:repeat(2,minmax(0,1fr))}
 .shoot dialog div{gap:6px;font-size:13px}
 .shoot .shared>div{gap:8px}
 }
