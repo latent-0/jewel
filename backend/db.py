@@ -376,6 +376,9 @@ def init() -> None:
             _seed_instagram_api("instagram_dsm_local_2026-12-21b.json", "ig_dsm_local_srishti")  # Srishti, read after the swap
             _seed_gapfill("dsm_local_set_2026-12-21b.json", "gapfill_dsm_local_srishti")
         _seed_area_sets()  # Praveen Jewels Vijayanagar, and HSR Layout as a second area for DSM
+        _seed_instagram_manual(PRAVEEN_FILL_FILE, "praveen_fill_2026_12_29_ig")  # GIVA, Tanishq and Bhima grids
+        _seed_gapfill(PRAVEEN_FILL_FILE, "praveen_fill_2026_12_29")
+        shoots.seed()  # again: Praveen's board needs the client to exist
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -745,6 +748,7 @@ def _seed_dsm_local_set(fname: str, flag: str) -> None:
 
 PRAVEEN = "praveen-jewels-vijayanagar"
 AREA_SETS_FILE, AREA_IG_FILE = "area_sets_2026-12-28.json", "instagram_praveen_hsr_2026-12-28.json"
+PRAVEEN_FILL_FILE = "gapfill_praveen_2026-12-29.json"
 
 
 def areas_of(client_id: str) -> list[dict]:

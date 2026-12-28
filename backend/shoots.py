@@ -49,7 +49,16 @@ CONCEPTS[LAXMI] = [
     {"name": "Modern Heirloom: Light Editorial Diamonds",
      "description": "Clean, moody editorial portraits of lighter closed- and open-setting pieces for a younger buyer: everyday and reception wear."},
 ]
-PIN_FILE = {DSM: "pinterest_dsm_2026-12-16.json", LAXMI: "pinterest_laxmi_2026-12-17.json"}
+# Praveen Jewels: a board read from Pinterest search on 29 Dec 2026, around what its own feed and site sell.
+CONCEPTS[db.PRAVEEN] = [
+    {"name": "Temple Heritage Bride: Antique Gold",
+     "description": "South Indian brides in silk with layered antique and temple pieces, shot at stone temples or against dark, warm backdrops."},
+    {"name": "Everyday Gold: Light Pieces, Real Sarees",
+     "description": "One light necklace or a pair of jhumkis on a simple saree, in natural light: for buyers who want gold they can wear often."},
+    {"name": "Silver for the Home: Pooja & Gifting",
+     "description": "Silver thalis, lamps and bowls styled with flowers and lamps, for housewarmings, festivals and wedding gifts."},
+]
+PIN_FILE = {DSM: "pinterest_dsm_2026-12-16.json", LAXMI: "pinterest_laxmi_2026-12-17.json", db.PRAVEEN: "pinterest_praveen_2026-12-29.json"}
 
 
 def _path(name: str) -> str:

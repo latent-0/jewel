@@ -447,7 +447,7 @@ def audit_payload(client_id: str) -> dict:
         "footfall": footfall,
         "weights": db.get_setting("weights", {"seo": 33, "aeo": 33, "social": 34}),
         "aeo_prompts": db.q("SELECT grp, text FROM aeo_prompts WHERE active=1 ORDER BY id"),
-        "last_run": jobs.last_run(client_id),
+        "last_run": jobs.last_run(client_id) or jobs.last_run(client_id, "partial"),
         "connectors": config.connector_status(),
     }
 

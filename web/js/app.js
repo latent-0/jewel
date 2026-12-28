@@ -363,6 +363,9 @@ function recommendations(ctx) {
   const rg = c.m.gbpReviewGrowth, mRg = med("gbpReviewGrowth");
   if (lt(rg, mRg)) recs.push({ gap: (mRg - rg) / (mRg || 1), title: "Ask for Google reviews at the billing counter",
     body: "A QR card at billing doubles as a footfall signal (offer-code redemption).", why: `+${rg} reviews in 90 days vs median +${Math.round(mRg)}.` });
+  else if (mRg == null && rg != null && rg <= 10 && lt(c.m.gbpRating, med("gbpRating"))) recs.push({ gap: 0.6, title: "Restart Google reviews at the billing counter",
+    body: "Put a review QR card at billing and reply to every review, starting with the low ones.",
+    why: `${rg} new reviews in 90 days; rated ${c.m.gbpRating.toFixed(1)} vs local median ${med("gbpRating").toFixed(1)}.` });
   if (c.m.napConsistent === false) recs.push({ gap: 0.45, title: "Make the phone number match everywhere",
     body: "The website and Google profile list different numbers. Search and AI engines trust consistent name, address and phone.", why: "Website phone numbers don't include the Google Business Profile number." });
   return recs.sort((a, b) => b.gap - a.gap).map((r) => ({ ...r, illus: false }));
@@ -502,7 +505,7 @@ function filterBar(client, mode, data) {
     <label class="ctl"><span class="ctl-k">${centre && !data.locality ? `Radius from ${esc(centre)}` : "Radius"}</span><select id="radius" ${data.locality ? "disabled" : ""}>${[3, 5, 10, 15, 25].map((r) => `<option value="${r}" ${r === state.radius ? "selected" : ""}>${r} km</option>`).join("")}</select></label>
     <div class="ctl"><span class="ctl-k">Window</span><div class="seg" id="period"><button data-p="3" class="${state.period === 3 ? "on" : ""}">3 months</button><button data-p="6" class="${state.period === 6 ? "on" : ""}">6 months</button></div></div>
     <label class="ctl chk"><input type="checkbox" id="anon" ${state.anon ? "checked" : ""}/> Anonymise rivals</label>
-    ${data.share ? "" : `<label class="ctl chk" title="Fill metrics that have no live data yet with clearly labelled sample values"><input type="checkbox" id="fill" ${state.fill ? "checked" : ""}/> Fill gaps <span class="muted">${live} of ${METRIC_KEYS.length} live</span></label>`}
+    ${data.share || !(state.me.admin || data.preview) ? "" : `<label class="ctl chk" title="Fill metrics that have no live data yet with clearly labelled sample values"><input type="checkbox" id="fill" ${state.fill ? "checked" : ""}/> Fill gaps <span class="muted">${live} of ${METRIC_KEYS.length} live</span></label>`}
     <span class="spacer"></span>
     ${mode === "audit" ? `<button class="btn primary" id="pitchbtn">Pitch view</button>` : data.share || data.preview ? "" : `<button class="btn" id="backbtn">Full audit</button>`}
   </div>`;
@@ -628,8 +631,9 @@ function benchmarkTable(ctx) {
 
 function heatStrip(ctx) {
   const weeks = state.period === 3 ? 13 : 26;
+  const set = ctx.set.filter((b) => b.m.activity || naReason(b, "activity"));  // a jeweller nobody has read yet is left out, not shown empty
   const row = (b) => {
-    if (!b.m.activity) return `<div class="name">${esc(ctx.label(b))}</div><div class="na-row">${naReason(b, "activity") ? esc(naReason(b, "activity")[1]) : "No post history yet"}</div><div></div>`;
+    if (!b.m.activity) return `<div class="name">${esc(ctx.label(b))}</div><div class="na-row">${esc(naReason(b, "activity")[1])}</div><div></div>`;
     const acts = b.m.activity.slice(-weeks);
     const cells = acts.map((n, i) => {
       const gap = n === 0 && (acts[i - 1] === 0 || acts[i + 1] === 0);
@@ -639,14 +643,14 @@ function heatStrip(ctx) {
     let gaps = 0; for (let i = 0; i < acts.length; i++) if (acts[i] === 0 && acts[i + 1] === 0 && acts[i - 1] !== 0) gaps++;
     return `<div class="name" style="${b === ctx.client ? "font-weight:600" : ""}">${esc(ctx.label(b))}${b.illus.has("activity") ? ' <span class="dot-illus" title="Illustrative">●</span>' : ""}</div><div class="cells" style="grid-template-columns:repeat(${weeks},1fr)">${cells}</div><div class="g ${gaps ? "down" : "up"}">${gaps ? gaps + " gap" + (gaps > 1 ? "s" : "") : "steady"}</div>`;
   };
-  return `<div class="heat">${ctx.set.map(row).join("")}<div></div><div class="weeks"><span>${state.period} MONTHS AGO</span><span>THIS WEEK</span></div><div></div></div>
-  <div class="legend"><span><i class="sw" style="background:#e3ded2"></i>No posts</span><span><i class="sw" style="background:rgba(22,19,15,.45)"></i>1 to 3</span><span><i class="sw" style="background:#16130f"></i>6 or more</span><span><i class="sw" style="box-shadow:inset 0 -3px 0 #b8321e;background:#e3ded2"></i>Gap of 14+ days</span><span><span class="dot-illus">●</span> illustrative</span></div>`;
+  return `<div class="heat">${set.map(row).join("")}<div></div><div class="weeks"><span>${state.period} MONTHS AGO</span><span>THIS WEEK</span></div><div></div></div>
+  <div class="legend"><span><i class="sw" style="background:#e3ded2"></i>No posts</span><span><i class="sw" style="background:rgba(22,19,15,.45)"></i>1 to 3</span><span><i class="sw" style="background:#16130f"></i>6 or more</span><span><i class="sw" style="box-shadow:inset 0 -3px 0 #b8321e;background:#e3ded2"></i>Gap of 14+ days</span>${state.fill ? `<span><span class="dot-illus">●</span> illustrative</span>` : ""}</div>`;
 }
 
 function contentMix(ctx) {
   const bar = (b) => `<div class="name" style="${b === ctx.client ? "font-weight:600" : ""}">${esc(ctx.label(b))}</div>` +
-    (b.m.contentMix ? `<div class="stack">${Object.entries(b.m.contentMix).map(([k, v]) => `<span style="width:${v * 100}%;background:${CT_COLORS[k]}" title="${CT_LABEL[k]}: ${pct(v)}${b.illus.has("contentMix") ? " (illustrative)" : ""}"></span>`).join("")}</div>` : `<div class="na-row">${naReason(b, "contentMix") ? esc(naReason(b, "contentMix")[1]) : "Not analysed yet"}</div>`);
-  return `<div class="hbar">${ctx.set.map(bar).join("")}</div>
+    (b.m.contentMix ? `<div class="stack">${Object.entries(b.m.contentMix).map(([k, v]) => `<span style="width:${v * 100}%;background:${CT_COLORS[k]}" title="${CT_LABEL[k]}: ${pct(v)}${b.illus.has("contentMix") ? " (illustrative)" : ""}"></span>`).join("")}</div>` : `<div class="na-row">${esc(naReason(b, "contentMix")[1])}</div>`);
+  return `<div class="hbar">${ctx.set.filter((b) => b.m.contentMix || naReason(b, "contentMix")).map(bar).join("")}</div>
     <div class="legend">${Object.keys(CT_COLORS).map((k) => `<span><i class="sw" style="background:${CT_COLORS[k]}"></i>${CT_LABEL[k]}</span>`).join("")}</div>`;
 }
 
@@ -700,20 +704,22 @@ function peaksList(ctx, limit) {
 
 function funnel(ctx) {
   const c = ctx.client;
-  // Reach, engagement and intent need the jeweller's own Insights access; without gap-filling they show as not connected.
+  // Reach, engagement and intent need the jeweller's own Insights access; a stage without a real number is left out.
   const f = state.fill ? c.m.funnel : { reach: null, engaged: null, intent: null, visits: c.walkins ? c.walkins.count : null };
   const stages = [["Reach", f.reach, "Impressions and profile visits · Instagram Insights (client must connect)"], ["Engaged", f.engaged, "Likes, comments, saves, shares"],
     ["Intent", f.intent, "Calls, directions, website clicks · Google profile performance (client must grant access)"],
-    ["Store visits", f.visits, c.walkins ? `Walk-ins entered for the week of ${c.walkins.week_start}` : "Weekly walk-ins · enter below"]];
+    ["Store visits", f.visits, c.walkins ? `Walk-ins entered for the week of ${c.walkins.week_start}` : "Weekly walk-ins"]].filter(([, v]) => v != null);
+  const canEnter = state.me.admin && !ctx.data.share && !ctx.data.preview;
+  if (!stages.length && !canEnter) return "";
   const max = Math.log10(Math.max(10, ...[f.reach, f.engaged, f.intent, f.visits].filter((v) => v != null)));
   const monday = new Date(TODAY); monday.setDate(TODAY.getDate() - ((TODAY.getDay() + 6) % 7));
-  return `<div class="funnel">${stages.map(([l, v, s], i) => `<div class="stage ${i === 3 ? "last" : ""}"><div class="r1"><span>${l}</span><b>${v == null ? '<span class="muted">Not connected</span>' : fmt(v)}</b></div>${v == null ? "" : `<div class="bar" style="width:${Math.max(6, (Math.log10(Math.max(v, 1)) / max) * 100)}%"></div>`}<small>${s}</small></div>`).join("")}</div>
-  ${ctx.data.share || ctx.data.preview || !state.me.admin ? "" : `<div class="walkin no-print"><input id="wk" type="date" value="${monday.toISOString().slice(0, 10)}" aria-label="Week starting"/><input id="walkins" type="number" min="0" placeholder="Walk-ins that week"/><button class="btn sm" id="savewalk">Save</button></div>`}
-  <p class="hint">${state.fill ? "Reach and intent are illustrative until the jeweller connects Instagram Insights and Google Business Profile." : "Reach, engagement and intent appear once the jeweller connects Instagram Insights and Google Business Profile."} Store visits are real once entered.</p>`;
+  return `<div class="funnel">${stages.map(([l, v, s]) => `<div class="stage ${l === "Store visits" ? "last" : ""}"><div class="r1"><span>${l}</span><b>${fmt(v)}</b></div><div class="bar" style="width:${Math.max(6, (Math.log10(Math.max(v, 1)) / max) * 100)}%"></div><small>${s}</small></div>`).join("")}</div>
+  ${!canEnter ? "" : `<div class="walkin no-print"><input id="wk" type="date" value="${monday.toISOString().slice(0, 10)}" aria-label="Week starting"/><input id="walkins" type="number" min="0" placeholder="Walk-ins that week"/><button class="btn sm" id="savewalk">Save</button></div>`}
+  ${state.fill || canEnter ? `<p class="hint">${state.fill ? "Reach and intent are illustrative until the jeweller connects Instagram Insights and Google Business Profile." : "Enter the store's walk-ins for a week and they show here. Clients see this panel only once it has a number."}</p>` : ""}`;
 }
 
 function runBadge(run) {
-  if (!run) return `<span class="muted">Never refreshed</span>`;
+  if (!run) return state.me.admin ? `<span class="muted">Never refreshed</span>` : "";
   const cls = run.status === "done" ? "ok" : run.status === "running" ? "run" : "bad";
   return `<span>Last refresh ${fmtTime(run.started_at)} <span class="runstat ${cls}">${esc(run.status)}</span>${run.cost_usd ? ` <span class="muted">$${run.cost_usd.toFixed(2)}</span>` : ""}</span>`;
 }
@@ -780,7 +786,7 @@ async function viewAudit(id, preview = false) {
     $app.innerHTML = `
       ${filterBar(client, "audit", data)}
       ${data.preview ? `<div class="note warn"><p><b>${esc(client.name)} is not in the KYU index.</b> Everything below is sample data and nothing is saved. ${state.me.admin ? `<a href="#/admin/new?name=${encodeURIComponent(client.name)}">Add it to the index</a> to pull real numbers.` : "Log in to add it."}</p></div>`
-        : `<div class="note"><p>Hover any number for its source and capture date. Solid green underline: live data. Dotted ochre underline: ${state.fill ? "<b>illustrative</b>, filling a gap" : "illustrative"}. A dash: not available yet.</p>
+        : `<div class="note"><p>Hover any number for its source and capture date. Solid green underline: live data.${state.fill ? " Dotted ochre underline: <b>illustrative</b>, filling a gap." : ""}</p>
           ${samples ? `<p><b>${samples} of the competitors ${samples > 1 ? "are placeholders" : "is a placeholder"}.</b> ${state.me.admin ? `<a href="#/admin/brand/${esc(client.id)}">Confirm the real local set</a>.` : ""}</p>` : ""}
           ${notConfigured.length && state.me.admin ? `<p>Not connected yet: ${notConfigured.join(", ")}. <a href="#/admin">Data sources</a>.</p>` : ""}</div>`}
       <header class="mast">
@@ -848,10 +854,10 @@ async function viewAudit(id, preview = false) {
         </div>`)}
 
       ${sec("07", "Next moves", "Rule-based. Each move shows the numbers that triggered it.", `
-        <div class="cols wide-l">
+        <div class="${funnel(ctx) ? "cols wide-l" : ""}">
           ${blk("Recommended", `<ol class="moves">${recs.slice(0, 6).map((r, i) => `<li><span class="mv-n">${two(i + 1)}</span><div><h4>${esc(r.title)}</h4><p>${esc(r.body)}</p><p class="why">${esc(r.why)}</p></div></li>`).join("") || "<li><span></span><p>No gaps against the local median. Keep the cadence.</p></li>"}</ol>
             ${state.fill ? `<p class="hint">With gap-filling on, some triggers may come from illustrative numbers. Turn it off to see moves from live data only.</p>` : ""}`)}
-          ${blk(`From screen to store ${state.fill ? illusBadge : ""}`, funnel(ctx))}
+          ${funnel(ctx) ? blk(`From screen to store ${state.fill ? illusBadge : ""}`, funnel(ctx)) : ""}
         </div>`)}
       ${state.me.admin && !data.preview && client.is_client ? `<div class="note shootlink"><p><b>Shoot planner.</b> Locations, studios, influencers, photographers, stylists, hair, saree drapers and makeup artists on a map, with a cost calculator and ${esc(client.name)}'s looks.</p><a class="btn sm" href="#/shoots/${encodeURIComponent(client.id)}">Open the shoot planner →</a></div>` : ""}
       <p class="footer-note">KYU Audit for jewellery brands · Official APIs and public business information only · No scraping behind logins.</p>`;
@@ -998,7 +1004,7 @@ async function viewPitch(id, opts = {}) {
         </tbody></table></div>
         ${peaks.length ? `<h2 class="rp-h">The season ahead</h2>
         <div class="rp-season">${peaks.map((p) => `<div class="s-i"><span class="lvl lvl-${esc(p.level.split(" ")[0])}">${esc(p.level)} demand</span><h4>${esc(p.name)}</h4><p>${fmtDate(p.dateObj)}${p.verified ? "" : " (approx.)"} · start content ${p.daysToStart < 0 ? "now" : "by " + fmtDate(p.start)}</p>${p.themes.length ? `<p class="muted">${p.themes.map(esc).join(" · ")}</p>` : ""}</div>`).join("")}</div>` : ""}
-        <p class="footer-note">Prepared by KYU · ${fmtDate(TODAY)} · Sources: Instagram Graph API, Google Places, PageSpeed Insights, SerpAPI, AI answer panel, Google Trends, store entries. Illustrative values are labelled. Synthetic-content flags are left out of this view.</p>
+        <p class="footer-note">Prepared by KYU · ${fmtDate(TODAY)} · Sources: public Instagram profiles, Google Places, PageSpeed Insights, SerpAPI, AI answer panel, Google Trends, store entries. ${state.fill ? "Illustrative values are labelled. " : ""}Synthetic-content flags are left out of this view.</p>
       </article>`;
     if (!payload.share) bindFilters(render, client, data);
     document.getElementById("pdf").onclick = () => window.print();
@@ -1276,12 +1282,12 @@ async function viewLeads(clientId) {
       </div>
     </article>`;
   $app.innerHTML = `
-    <div class="page-h"><div><p class="kicker">Admin · private, never in shared audits</p><h1>Wedding leads</h1></div><span class="spacer"></span>
+    <div class="page-h"><div><p class="kicker">${state.me.admin ? "Admin · private, never in shared audits" : "Private to you and KYU"}</p><h1>Wedding leads</h1></div><span class="spacer"></span>
       ${clients.length > 1 ? `<select id="leadclient" class="btn quiet">${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` : ""}</div>
     <div class="note"><p><b>For ${esc(client.name)}.</b> Engagements, rokas, pre-wedding shoots and weddings in Bangalore posted publicly, kept only when a photographer, makeup artist, stylist or planner with ${compact(d.min_vendor_followers)}+ followers is involved.
       Instagram does not show wealth: check each couple before reaching out. Comment and DM by hand from ${esc(client.name)}'s own account, once per couple.</p>
-      <p>Last check: ${lr ? `${fmtTime(lr.at)} · ${lr.status === "skipped" ? "skipped: " + esc(lr.log[0] || "") : `${lr.added} new from ${lr.checked || 0} posts`}` : "not yet"}.
-      ${d.api_ready ? "Checks run every morning." : "Daily checks start once the Instagram connector is set; until then leads are added by hand."}</p></div>
+      ${d.api_ready || state.me.admin ? `<p>Last check: ${lr ? `${fmtTime(lr.at)} · ${lr.status === "skipped" ? "skipped: " + esc(lr.log[0] || "") : `${lr.added} new from ${lr.checked || 0} posts`}` : "not yet"}.
+      ${d.api_ready ? "Checks run every morning." : "Daily checks start once the Instagram connector is set; until then leads are added by hand."}</p>` : d.leads.length ? `<p>Last read by hand: ${fmtDate(new Date(d.leads.map((l) => l.created_at).sort().at(-1)))}.</p>` : ""}</div>
     <div class="lead-filters">${["open", ...d.statuses, "all"].map((f) => `<button class="btn sm ${f === filter ? "on" : ""}" data-f="${esc(f)}">${esc(f)} (${count(f)})</button>`).join("")}</div>
     <section class="leads">${shown.map(card).join("") || `<p class="muted" style="padding:24px 0">No leads here.</p>`}</section>
     <section class="panel"><h2>Vendor watch list <small>${d.vendors.filter((v) => v.followers >= d.min_vendor_followers).length} accounts with ${compact(d.min_vendor_followers)}+ followers · plus #${d.hashtags.join(", #")}</small></h2>
