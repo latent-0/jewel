@@ -52,7 +52,7 @@
    "group": "SEO · technical",
    "name": "Page speed (mobile)",
    "status": "warn",
-   "detail": "Lighthouse performance ranged from 51 to 80 out of 100 across six tests. The main content appears in 3 to 5 seconds, and the layout jumps while loading (0.17 to 1.0, target 0.1).",
+   "detail": "Lighthouse performance ranged from 48 to 80 out of 100 across seven tests. The main content appears in 3 to 5 seconds, and the layout jumps while loading (0.17 to 1.0, target 0.1).",
    "fix": "Reserve space for banners and compress homepage images.",
    "impact": "medium"
   },
