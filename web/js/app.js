@@ -965,7 +965,7 @@ async function viewPitch(id, opts = {}) {
     const ctx = context(data), client = ctx.client, s = ctx.scores[client.id];
     const gaps = biggestGaps(ctx), wins = recommendations(ctx).slice(0, 3), peaks = peaksFrom(data.season_events, 3);
     const n = ctx.set.length;
-    const illusCount = METRIC_KEYS.filter((k) => ctx.set.some((b) => b.illus.has(k))).length;
+    const illusCount = METRIC_KEYS.filter((k) => k !== "funnel" && ctx.set.some((b) => b.illus.has(k))).length;
     const overall = rankOf(client, ctx.set, (b) => ctx.scores[b.id].score);
     $app.innerHTML = `
       ${payload.share ? `<div class="note no-print"><p>Read-only view shared by KYU. This link expires ${fmtDate(new Date(payload.share.expires_at))}.</p></div>` : filterBar(client, "pitch", data)}
@@ -977,11 +977,11 @@ async function viewPitch(id, opts = {}) {
       <article class="report">
         <header class="rp-head">
           <div><p class="kicker">KYU Audit &nbsp;/&nbsp; ${fmtDate(TODAY)}</p>
-            <h1>Where ${esc(client.name)} stands in <em>${esc(client.locality || client.city || "its locality")}</em></h1>
+            <h1>Where ${esc(client.name)} stands in <em>${esc(ctx.data.area?.name || client.locality || client.city || "its locality")}</em></h1>
             <p class="rp-sub">Against ${ctx.scope} · last ${state.period} months</p></div>
           ${hallmark(s.score, `Overall rank ${overall ?? "—"} of ${n}`)}
         </header>
-        ${illusCount ? `<div class="note"><p>This page includes <b>illustrative data</b> for ${illusCount} metric${illusCount > 1 ? "s" : ""} not yet connected (dotted underline). Don't present those as results.</p></div>` : `<div class="note"><p>Every number is live data. Hover for source and capture date.</p></div>`}
+        ${illusCount ? `<div class="note"><p>This page includes <b>illustrative data</b> for ${illusCount} metric${illusCount > 1 ? "s" : ""} not yet connected (dotted underline). Don't present those as results.</p></div>` : `<div class="note"><p>Every number is measured, none is a sample. Hover for source and capture date.</p></div>`}
         <div class="rp-pillars">${["seo", "aeo", "social", "content"].map((p) => {
           const r = rankOf(client, ctx.set, (b) => ctx.scores[b.id][p]);
           return `<div class="rp-p"><div class="ctl-k">${PILLAR_LABEL[p]}</div><div class="r">${r ? ordinal(r) : "—"} <small>of ${n}</small></div><div class="meter"><span style="width:${s[p] ?? 0}%"></span></div><div class="s">SCORE ${s[p] ?? "—"} / 100</div></div>`;
