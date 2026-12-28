@@ -1,0 +1,34 @@
+{
+ "engine": "Google AI Mode",
+ "captured_at": "2026-12-28T18:00:00+00:00",
+ "city": "Bengaluru",
+ "how": "via SerpApi",
+ "method": "Five English queries about HSR Layout in Google AI Mode, location Bengaluru, through SerpApi on 28 December 2026. Answers list the recommended jewellers in the order shown.",
+ "answers": [
+  {
+   "prompt": "gold jewellery shop in HSR Layout Bengaluru",
+   "answer": "Recommendations in order: Joyalukkas; Malabar Gold and Diamonds; Bhima Jewellers; Tanishq; Sri Ganesh Diamonds & Jewellery; Regal Jewellers; D.A.R Jewellery; Shree Sai Gold Palace.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "where to buy bridal gold jewellery near HSR Layout Bengaluru",
+   "answer": "Recommendations in order: Joyalukkas; Bhima Jewellers; Malabar Gold and Diamonds; Jos Alukkas; Khazana Jewellery; Sri Ganesh Diamonds & Jewellery; Regal Jewellers; Melorra.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "diamond jewellery shop in HSR Layout Bengaluru",
+   "answer": "Recommendations in order: Onya; Aukera; True Diamond; Reia Diamonds; Ethera; Jewelbox; Malabar Gold and Diamonds; Sri Ganesh Diamonds & Jewellery; VEDA Jewellery; Neelkanth. Also named in the introduction: Joyalukkas and CaratLane.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "trusted family jewellers near HSR Layout Bengaluru",
+   "answer": "Recommendations in order: Sri Ganesh Diamonds & Jewellery; Ramdev Jewellers; Swaran Mangal Jewels; Dhanlakshmi Jewellers; Shree Sai Gold Palace; Neelkanth; Bhima Jewellers; Malabar Gold and Diamonds; Joyalukkas.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "best jewellers in HSR Layout Bengaluru",
+   "answer": "Recommendations in order: Joyalukkas; Bhima Jewellers; Jos Alukkas; Sri Ganesh Diamonds & Jewellery; CaratLane; BCOS Its Silver; Rasa Silver Jewels.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  }
+ ]
+}

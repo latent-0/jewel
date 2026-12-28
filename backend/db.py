@@ -227,6 +227,17 @@ def snapshot(brand_id: str, key: str, value, source: str, run_id=None, captured_
       (brand_id, key, json.dumps(value), captured_at or now(), source, run_id))
 
 
+def area_of(link_source) -> str:
+    """The extra area a rival is linked for ('area:hsr-layout' gives 'hsr-layout'), or '' for the client's own local set."""
+    return (link_source or "")[5:] if (link_source or "").startswith("area:") else ""
+
+
+def save_area_metrics(client_id: str, area: str, values: dict, source: str, captured_at=None) -> None:
+    """The client's own rank and AI shares in an extra area, kept apart from its home figures."""
+    have = latest_metrics(client_id)[0].get("areaMetrics") or {}
+    snapshot(client_id, "areaMetrics", {**have, area: {**(have.get(area) or {}), **values}}, source, captured_at=captured_at)
+
+
 def latest_metrics(brand_id: str) -> tuple[dict, dict]:
     """Latest value per metric key, plus {key: {src, date}} for traceability."""
     rows = q("""SELECT s.key, s.value, s.captured_at, s.source FROM metric_snapshots s
@@ -364,6 +375,7 @@ def init() -> None:
             _seed_dsm_local_set("dsm_local_set_2026-12-21.json", "dsm_local_set_2026_12_21")  # nearby rivals, not HSR
             _seed_instagram_api("instagram_dsm_local_2026-12-21b.json", "ig_dsm_local_srishti")  # Srishti, read after the swap
             _seed_gapfill("dsm_local_set_2026-12-21b.json", "gapfill_dsm_local_srishti")
+        _seed_area_sets()  # Praveen Jewels Vijayanagar, and HSR Layout as a second area for DSM
     except Exception:  # noqa: BLE001 - another instance seeded at the same moment
         import traceback
         traceback.print_exc()  # visible in the host's logs
@@ -651,6 +663,10 @@ def _seed_instagram_api(fname: str, flag: str) -> None:
     set_setting(flag, now())
 
 
+IG_SHARED_KEYS = ("followers", "totalPosts", "posts3m", "posts6m", "activity", "formatMix", "ctaRate", "captionNonEnglish",
+                  "festivePosts", "engagement", "topPosts", "contentMix", "gridTiles", "gridCohesion", "syntheticShare")
+
+
 def _seed_gapfill(fname: str, flag: str) -> None:
     """Fill what the connectors could not: grid posts tagged by eye, website checks run by hand, and the stores with no
     Instagram account or website recorded as such (shown as 'No account' rather than a blank)."""
@@ -685,15 +701,13 @@ def _seed_gapfill(fname: str, flag: str) -> None:
         if q1("SELECT id FROM brands WHERE id=?", (bid,)):
             snapshot(bid, "absent", why, "Checked by hand", captured_at=at)
     # Two stores of one chain share an Instagram account: give both the same Instagram figures.
-    ig_keys = ("followers", "totalPosts", "posts3m", "posts6m", "activity", "formatMix", "ctaRate", "captionNonEnglish",
-               "festivePosts", "engagement", "topPosts", "contentMix", "gridTiles", "gridCohesion", "syntheticShare")
     for owner in touched:
         h = (q1("SELECT handle FROM brands WHERE id=?", (owner,)) or {}).get("handle")
         if not h:
             continue
         m, src = latest_metrics(owner)
         for sib in q("SELECT id FROM brands WHERE handle=? AND id<>?", (h, owner)):
-            for k in ig_keys:
+            for k in IG_SHARED_KEYS:
                 if k in m:
                     snapshot(sib["id"], k, m[k], f"{src[k]['src']} · shared account", captured_at=at)
     set_setting(flag, now())
@@ -729,6 +743,78 @@ def _seed_dsm_local_set(fname: str, flag: str) -> None:
     set_setting(flag, t)
 
 
+PRAVEEN = "praveen-jewels-vijayanagar"
+AREA_SETS_FILE, AREA_IG_FILE = "area_sets_2026-12-28.json", "instagram_praveen_hsr_2026-12-28.json"
+
+
+def areas_of(client_id: str) -> list[dict]:
+    """Extra localities a client is compared in without having a store there. Rivals there are linked with the source
+    'area:<id>' and stay out of the client's own local set, ranks and AI shares."""
+    return get_setting(f"areas:{client_id}") or []
+
+
+def _seed_area_sets() -> None:
+    """28 Dec 2026: Praveen Jewels Vijayanagar as a client with the jewellers within about 3 km, and the HSR Layout
+    jewellers as a separate area for Dhanalakshmi Swarna Mahal."""
+    import os
+    from .collectors import haversine_km
+    flag = "area_sets_2026_12_28"
+    if q1("SELECT 1 FROM settings WHERE key=?", (flag,)):
+        return
+    path = os.path.join(os.path.dirname(__file__), "data", AREA_SETS_FILE)
+    if not os.path.exists(path):
+        return
+    doc, t = json.load(open(path, encoding="utf-8")), now()
+    area = doc["areas"][0]
+    dsm = bool(q1("SELECT id FROM brands WHERE id=?", (area["client"],)))
+    base = next(b for b in doc["brands"] if b["set"] == "client")
+    for b in doc["brands"]:
+        if b["set"] == "hsr" and not dsm:
+            continue
+        have = q1("SELECT aliases FROM brands WHERE id=?", (b["id"],))
+        if have:
+            names = list(dict.fromkeys(json.loads(have["aliases"] or "[]") + b["aliases"]))
+            x("UPDATE brands SET aliases=?, gbp_place_id=COALESCE(gbp_place_id, ?) WHERE id=?", (json.dumps(names), b["place_id"], b["id"]))
+        else:
+            note = ("Client added at the team's request, 28 Dec 2026." if b["set"] == "client"
+                    else "Picked from Google Places for a client's local set, 28 Dec 2026.")
+            x("INSERT INTO brands(id,name,handle,website,gbp_place_id,is_client,aliases,notes,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+              (b["id"], b["name"], b["handle"], b["website"], b["place_id"], int(b["set"] == "client"), json.dumps(b["aliases"]), note, t))
+        if q1("SELECT id FROM stores WHERE brand_id=?", (b["id"],)):
+            x("UPDATE stores SET address=?, locality=?, lat=?, lng=?, approx_location=0, pincode=? WHERE brand_id=?",
+              (b["address"], b["locality"], b["lat"], b["lng"], pincode_of(b["address"]), b["id"]))
+        else:
+            x("""INSERT INTO stores(brand_id,address,locality,city,state,lat,lng,approx_location,pincode)
+                 VALUES(?,?,?,?,?,?,?,0,?)""", (b["id"], b["address"], b["locality"], "Bengaluru", "Karnataka", b["lat"], b["lng"], pincode_of(b["address"])))
+        if b["set"] == "client":
+            continue
+        centre, cid, source = (area, area["client"], f"area:{area['id']}") if b["set"] == "hsr" else (base, base["id"], "places")
+        x("""INSERT INTO competitor_links(client_id,competitor_id,distance_km,source,active) VALUES(?,?,?,?,1)
+             ON CONFLICT(client_id,competitor_id) DO UPDATE SET active=1, distance_km=excluded.distance_km, source=excluded.source""",
+          (cid, b["id"], haversine_km(centre["lat"], centre["lng"], b["lat"], b["lng"]), source))
+    if dsm:
+        set_setting(f"areas:{area['client']}", [{k: area[k] for k in ("id", "name", "pincode", "lat", "lng")}])
+        snapshot(area["client"], "areaMetrics", {area["id"]: area["metrics"]}, area["source"], captured_at=doc["captured_at"])
+    _seed_instagram_manual(AREA_IG_FILE, flag + "_ig")
+    _seed_gapfill(AREA_SETS_FILE, flag + "_fill")
+    # Chain stores share one Instagram account: reuse the latest reading of that account, keeping its date.
+    for b in doc["brands"]:
+        if not b["handle"] or not q1("SELECT id FROM brands WHERE id=?", (b["id"],)) or "followers" in latest_metrics(b["id"])[0]:
+            continue
+        sib = q1("""SELECT s.brand_id FROM metric_snapshots s JOIN brands r ON r.id=s.brand_id
+                    WHERE r.handle=? AND r.id<>? AND s.key='followers' ORDER BY s.captured_at DESC, s.id DESC LIMIT 1""", (b["handle"], b["id"]))
+        if sib:
+            m, src = latest_metrics(sib["brand_id"])
+            for k in IG_SHARED_KEYS:
+                if k in m:
+                    label = src[k]["src"].split(" · shared account")[0]
+                    snapshot(b["id"], k, m[k], f"{label} · shared account", captured_at=src[k]["date"] + "T00:00:00+00:00")
+    _seed_aeo_manual(base["id"], "aeo_google_ai_mode_praveen_2026-12-28.json", flag + "_aeo", "Praveen AI panel")
+    if dsm:
+        _seed_aeo_manual(area["client"], "aeo_google_ai_mode_dsm_hsr_2026-12-28.json", flag + "_aeo_hsr", "HSR Layout AI panel", area["id"])
+    set_setting(flag, t)
+
+
 AEO_MANUAL_FILE = "aeo_google_ai_mode_2026-12-09.json"
 # Other names the local set goes by in AI answers and on Instagram (checked against each shop's own pages).
 AREA_ALIASES = {"v-anand-jewels-rt-street": ["V ANANDJewels", "V Ananda Jewellers", "Gewerchand Jasraj"],
@@ -739,9 +825,10 @@ AREA_ALIASES = {"v-anand-jewels-rt-street": ["V ANANDJewels", "V Ananda Jeweller
 
 
 def _seed_aeo_manual(client_id: str = "pkb", filename: str = AEO_MANUAL_FILE,
-                     flag: str = "aeo_manual_v3", source_name: str = "AEO panel") -> None:
+                     flag: str = "aeo_manual_v3", source_name: str = "AEO panel", area: str = "") -> None:
     """AI-answer visibility read by hand from Google AI Mode (no ANTHROPIC_API_KEY yet). Uses the app's own name matching;
-    stored outside the reuse cache (run_index 100) so a later Claude pass never mistakes these for its own answers."""
+    stored outside the reuse cache (run_index 100) so a later Claude pass never mistakes these for its own answers.
+    With an area, the panel covers that area's rivals and the client's own shares go to its areaMetrics."""
     import os
     client = q1("SELECT * FROM brands WHERE id=?", (client_id,))
     if not client or q1("SELECT 1 FROM settings WHERE key=?", (flag,)):
@@ -753,7 +840,8 @@ def _seed_aeo_manual(client_id: str = "pkb", filename: str = AEO_MANUAL_FILE,
         doc = json.load(source)
     captured_at = max(a.get("captured_at", doc["captured_at"]) for a in doc["answers"])
     # Recalculate the manual panel with the latest prompts and competitor set.
-    x("DELETE FROM aeo_results WHERE client_id=? AND run_index>=100", (client_id,))
+    if not area:
+        x("DELETE FROM aeo_results WHERE client_id=? AND run_index>=100", (client_id,))
     how = doc.get("how", "read by hand")
     x("""DELETE FROM metric_snapshots WHERE key IN ('aeoShare','aeoMentionRate','aeoPosition')
          AND source LIKE ?""", (f"{source_name}:%",))
@@ -764,8 +852,9 @@ def _seed_aeo_manual(client_id: str = "pkb", filename: str = AEO_MANUAL_FILE,
             have = json.loads(row["aliases"] or "[]")
             x("UPDATE brands SET aliases=? WHERE id=?", (json.dumps(list(dict.fromkeys(have + names))), bid))
     from .collectors import names_for
-    brands = [client] + q("""SELECT b.* FROM brands b JOIN competitor_links l ON l.competitor_id=b.id
-                             WHERE l.client_id=? AND l.active=1 AND b.is_sample=0""", (client_id,))
+    linked = q("""SELECT b.*, l.source AS link_source FROM brands b JOIN competitor_links l ON l.competitor_id=b.id
+                  WHERE l.client_id=? AND l.active=1 AND b.is_sample=0""", (client_id,))
+    brands = [client] + [b for b in linked if area_of(b["link_source"]) == area]
     count = {b["id"]: 0 for b in brands}
     pos = {b["id"]: [] for b in brands}
     for a in doc["answers"]:
@@ -776,12 +865,21 @@ def _seed_aeo_manual(client_id: str = "pkb", filename: str = AEO_MANUAL_FILE,
         for m in mentions:
             count[m["brand_id"]] += 1
             pos[m["brand_id"]].append(m["position"])
+        if area:
+            continue
         x("""INSERT INTO aeo_results(run_id,client_id,prompt,engine,run_index,answer,mentions,cited,created_at,city,cost_usd,cached)
              VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
           (None, client_id, a["prompt"], f"{doc['engine']} ({how})", 100, a["answer"], json.dumps(mentions), "[]",
            a.get("captured_at", doc["captured_at"]), doc["city"], 0, 0))
     total, n = sum(count.values()), len(doc["answers"])
     src = f"{source_name}: {n} Bengaluru and locality answers from {doc['engine']}, {how} ({captured_at[:10]})"
+    if area:
+        mine = dict((latest_metrics(client_id)[0].get("areaMetrics") or {}).get(area) or {},
+                    aeoShare=round(count[client_id] / total * 100, 1) if total else 0.0, aeoMentionRate=round(count[client_id] / n * 100, 1))
+        if pos[client_id]:
+            mine["aeoPosition"] = round(sum(pos[client_id]) / len(pos[client_id]), 1)
+        save_area_metrics(client_id, area, mine, src, captured_at)
+        brands = brands[1:]
     for b in brands:
         snapshot(b["id"], "aeoShare", round(count[b["id"]] / total * 100, 1) if total else 0.0, src, captured_at=captured_at)
         snapshot(b["id"], "aeoMentionRate", round(count[b["id"]] / n * 100, 1), src, captured_at=captured_at)

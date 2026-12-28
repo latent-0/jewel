@@ -69,6 +69,14 @@ def _digits(s: str) -> str:
 
 
 # ---------------- website (keyless) ----------------
+def _page_phones(soup) -> set[str]:
+    """Indian mobile and landline numbers (080 4092 4995, +91 80 4092 4995) shown or linked on a page."""
+    text = soup.get_text(" ") + " " + " ".join(a.get("href", "") for a in soup.find_all("a", href=re.compile(r"^(tel:|https://wa\.me)")))
+    mobiles = re.findall(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)", text)
+    landlines = re.findall(r"(?<!\d)((?:\+91[\s-]?|0)[1-9]\d{1,3}[\s-]?\d{3,4}[\s-]?\d{3,4})(?!\d)", text)
+    return {_digits(m) for m in mobiles + [n for n in landlines if len(re.sub(r"\D", "", n)) == (12 if n.startswith("+") else 11)]}
+
+
 def website(brand: dict, run: Run) -> None:
     url = brand.get("website")
     if not url:
@@ -107,8 +115,18 @@ def website(brand: dict, run: Run) -> None:
                     break
             except httpx.HTTPError:
                 pass
-    visible = soup.get_text(" ") + " " + " ".join(a.get("href", "") for a in soup.find_all("a", href=re.compile(r"^(tel:|https://wa\.me)")))
-    phones = sorted({_digits(m) for m in re.findall(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)", visible)})
+        phones = _page_phones(soup)
+        # the store number is often only on the contact page
+        contact = next((u for a in soup.find_all("a", href=re.compile("contact", re.I))
+                        if (u := r.url.join(a["href"].strip())).scheme in ("http", "https") and u.host == r.url.host), None)
+        if contact:
+            try:
+                cr = c.get(contact)
+                if cr.status_code == 200:
+                    phones |= _page_phones(BeautifulSoup(cr.text, "html.parser"))
+            except httpx.HTTPError:
+                pass
+    phones = sorted(phones)
     checks = {
         "siteHttps": r.url.scheme == "https",
         "siteTitle": bool(soup.title and (soup.title.string or "").strip()),
@@ -137,6 +155,12 @@ def pagespeed_fetch(brand: dict) -> tuple[int | None, str, str]:
     params = {"url": url if url.startswith("http") else "https://" + url, "strategy": "mobile", "category": "performance"}
     if config.PAGESPEED_API_KEY:
         params["key"] = config.PAGESPEED_API_KEY
+    try:  # an error page loads fast, so its score would mean nothing
+        status = httpx.get(params["url"], headers=UA, follow_redirects=True, timeout=15).status_code
+        if status in (402, 404, 410) or status >= 500:
+            return None, "error", f"Website returns an error page ({status}), so its speed was not scored"
+    except httpx.HTTPError:
+        pass
     try:
         r = httpx.get("https://www.googleapis.com/pagespeedonline/v5/runPagespeed", params=params, timeout=120)
         if r.status_code == 429:
@@ -144,7 +168,7 @@ def pagespeed_fetch(brand: dict) -> tuple[int | None, str, str]:
         r.raise_for_status()
         score = round(r.json()["lighthouseResult"]["categories"]["performance"]["score"] * 100)
     except Exception as e:  # noqa: BLE001
-        return None, "error", f"{type(e).__name__}: {e}"[:200]
+        return None, "error", re.sub(r"([?&]key=)[^&'\s]+", r"\1***", f"{type(e).__name__}: {e}")[:200]
     return score, "ok", f"Mobile performance {score}/100"
 
 
@@ -313,14 +337,14 @@ def area_pick(client_id: str) -> dict:
     pin = (store or {}).get("pincode") or db.pincode_of((store or {}).get("address"))
     if not pin:
         return {"added": [], "note": "The client's store address has no PIN code"}
-    linked = db.q("""SELECT b.id, b.gbp_place_id, s.pincode FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
+    linked = db.q("""SELECT b.id, b.gbp_place_id, s.pincode, l.source FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
                      LEFT JOIN stores s ON s.brand_id=b.id WHERE l.client_id=? AND l.active=1 AND b.is_sample=0""", (client_id,))
     removed = db.q("""SELECT b.id, b.gbp_place_id FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
                       WHERE l.client_id=? AND l.active=0""", (client_id,))
     skip_ids = {r["id"] for r in linked} | {r["id"] for r in removed}
     skip_places = {r["gbp_place_id"] for r in linked + removed if r["gbp_place_id"]}
-    same = sum(1 for r in linked if r["pincode"] == pin)
-    near = sum(1 for r in linked if r["pincode"] and r["pincode"] != pin)
+    same = sum(1 for r in linked if r["pincode"] == pin and not db.area_of(r["source"]))
+    near = sum(1 for r in linked if r["pincode"] and r["pincode"] != pin and not db.area_of(r["source"]))
     need_same = AREA_MAX - same if same < AREA_MIN else 0
     need_near = max(0, NEAR_MAX - near)
     added = []
@@ -348,9 +372,9 @@ def area_pick(client_id: str) -> dict:
                     added.append(r["id"])
     db.retire_placeholders(client_id)
     now_same = db.q1("""SELECT COUNT(*) AS n FROM competitor_links l JOIN stores s ON s.brand_id=l.competitor_id
-                        WHERE l.client_id=? AND l.active=1 AND s.pincode=?""", (client_id, pin))["n"]
+                        WHERE l.client_id=? AND l.active=1 AND substr(COALESCE(l.source,''),1,5)<>'area:' AND s.pincode=?""", (client_id, pin))["n"]
     now_near = db.q1("""SELECT COUNT(*) AS n FROM competitor_links l JOIN stores s ON s.brand_id=l.competitor_id JOIN brands b ON b.id=l.competitor_id
-                        WHERE l.client_id=? AND l.active=1 AND b.is_sample=0 AND COALESCE(s.pincode,'')<>'' AND s.pincode<>?""", (client_id, pin))["n"]
+                        WHERE l.client_id=? AND l.active=1 AND substr(COALESCE(l.source,''),1,5)<>'area:' AND b.is_sample=0 AND COALESCE(s.pincode,'')<>'' AND s.pincode<>?""", (client_id, pin))["n"]
     names = [r["name"] for r in db.q(f"SELECT name FROM brands WHERE id IN ({','.join('?' * len(added))})", tuple(added))] if added else []
     note = f"{now_same} from {pin}, {now_near} from nearby PIN codes" + (f"; added {', '.join(names)}" if names else "")
     if now_same < AREA_MIN or now_near < NEAR_MAX:
@@ -537,11 +561,11 @@ def aggregate_content(brand_id: str, run_id) -> None:
 
 
 # ---------------- Local search rank (SerpAPI) ----------------
-def serp(client: dict, brands: list[dict], run: Run) -> None:
+def serp(client: dict, brands: list[dict], run: Run, area: dict | None = None) -> None:
     if not config.SERPAPI_KEY:
         return run.add("serp", "skipped", "SERPAPI_KEY not set", client["id"])
     store = store_of(client["id"]) or {}
-    loc, city = store.get("locality") or "", store.get("city") or ""
+    loc, city = (area or {}).get("name") or store.get("locality") or "", store.get("city") or ""
     queries = [f"jewellery shop in {loc} {city}", f"gold jewellers near {loc} {city}", f"bridal jewellery {city}",
                f"diamond jewellery {loc} {city}", f"best jewellers in {loc}"][: config.SERP_MAX_QUERIES]
     ranks = {b["id"]: [] for b in brands}
@@ -570,8 +594,12 @@ def serp(client: dict, brands: list[dict], run: Run) -> None:
             ranks[b["id"]].append(pos or 21)  # 21 = not in the first page
     for b in brands:
         avg = round(sum(ranks[b["id"]]) / len(ranks[b["id"]]), 1)
-        db.snapshot(b["id"], "localRank", avg, f"SerpAPI Google results, {len(queries)} local queries", run.id)
-    run.add("serp", "ok", f"{len(queries)} queries ranked for {len(brands)} brands", client["id"])
+        src = f"SerpAPI Google results, {len(queries)} local queries"
+        if area and b["id"] == client["id"]:
+            db.save_area_metrics(client["id"], area["id"], {"localRank": avg}, src)
+        else:
+            db.snapshot(b["id"], "localRank", avg, src, run.id)
+    run.add("serp", "ok", f"{len(queries)} {loc} queries ranked for {len(brands)} brands", client["id"])
 
 
 # ---------------- AEO prompt panel (Claude + web search) ----------------

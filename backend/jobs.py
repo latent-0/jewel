@@ -20,7 +20,7 @@ _guard = threading.Lock()
 
 
 def competitor_set(client_id: str) -> list[dict]:
-    return db.q("""SELECT b.* FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
+    return db.q("""SELECT b.*, l.source AS link_source FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
                    WHERE l.client_id=? AND l.active=1""", (client_id,))
 
 
@@ -61,7 +61,7 @@ def aeo_due(client_id: str) -> tuple[bool, str]:
 
 def aeo_estimate(client_id: str, fresh: bool = False) -> dict:
     client = db.q1("SELECT * FROM brands WHERE id=?", (client_id,))
-    brands = [client] + [b for b in competitor_set(client_id) if not b["is_sample"]]
+    brands = [client] + [b for b in competitor_set(client_id) if not b["is_sample"] and not db.area_of(b["link_source"])]
     return {**collectors.aeo_estimate(client, brands, fresh), "running": is_running(client_id)}
 
 
@@ -99,17 +99,30 @@ def _refresh(client_id: str, run_id: int, steps: list[str] | None, fresh: bool =
             except Exception as e:  # noqa: BLE001
                 run.add("area", "error", f"{type(e).__name__}: {e}", client_id)
         client = db.q1("SELECT * FROM brands WHERE id=?", (client_id,))
-        rivals = [b for b in competitor_set(client_id) if not b["is_sample"]]
+        rivals = sorted((b for b in competitor_set(client_id) if not b["is_sample"]),
+                        key=lambda b: bool(db.area_of(b["link_source"])))  # the client's own local set first, if time runs short
         brands = [client] + rivals
+        home = [client] + [b for b in rivals if not db.area_of(b["link_source"])]
         per_brand = [("website", collectors.website), ("pagespeed", collectors.pagespeed), ("places", collectors.places),
                      ("instagram", collectors.instagram), ("vision", collectors.vision)]
         if want("pagespeed"):  # PageSpeed takes 10-40 s a site: fetch them side by side, then save in order
             from concurrent.futures import ThreadPoolExecutor
             run.check_time()
-            with ThreadPoolExecutor(max_workers=8) as ex:
+            with ThreadPoolExecutor(max_workers=16) as ex:
                 results = list(ex.map(collectors.pagespeed_fetch, brands))
             for b, res in zip(brands, results):
                 collectors.pagespeed_record(b, res, run)
+        if want("serp"):
+            run.check_time()
+            try:
+                collectors.serp(client, home, run)
+                for a in db.areas_of(client_id):  # an extra area gets its own searches and its own rivals
+                    run.check_time()
+                    collectors.serp(client, [client] + [b for b in rivals if db.area_of(b["link_source"]) == a["id"]], run, area=a)
+            except collectors.CostCapReached:
+                raise
+            except Exception as e:  # noqa: BLE001
+                run.add("serp", "error", f"{type(e).__name__}: {e}", client_id)
         for b in brands:
             for name, fn in per_brand:
                 if not want(name) or name == "pagespeed":
@@ -122,19 +135,13 @@ def _refresh(client_id: str, run_id: int, steps: list[str] | None, fresh: bool =
                 except Exception as e:  # noqa: BLE001 - a failed source must not break the run
                     run.add(name, "error", f"{type(e).__name__}: {e}", b["id"])
             b.update(db.q1("SELECT * FROM brands WHERE id=?", (b["id"],)))  # pick up place ids found this run
-        if want("serp"):
-            run.check_time()
-            try:
-                collectors.serp(client, brands, run)
-            except Exception as e:  # noqa: BLE001
-                run.add("serp", "error", f"{type(e).__name__}: {e}", client_id)
         # AEO: explicit request (steps names it) always runs; a general refresh runs it only when due
         due, why = aeo_due(client_id)
         if want("aeo") and steps is None and not due:
             run.add("aeo", "skipped", why, client_id)
         elif want("aeo"):
             try:
-                collectors.aeo(client, brands, run, fresh=fresh)
+                collectors.aeo(client, home, run, fresh=fresh)
             except collectors.CostCapReached:
                 raise
             except Exception as e:  # noqa: BLE001
@@ -147,10 +154,11 @@ def _refresh(client_id: str, run_id: int, steps: list[str] | None, fresh: bool =
                 collectors.trends(region, run)
             except Exception as e:  # noqa: BLE001
                 run.add("trends", "error", f"{type(e).__name__}: {e}")
-        # distances from the client store
-        cs = collectors.store_of(client_id)
-        if cs and cs["lat"]:
-            for b in rivals:
+        # distances from the client store, or from the middle of the extra area a rival belongs to
+        store, centres = collectors.store_of(client_id), {a["id"]: a for a in db.areas_of(client_id)}
+        for b in rivals:
+            cs = centres.get(db.area_of(b["link_source"])) or store
+            if cs and cs["lat"]:
                 s = collectors.store_of(b["id"])
                 if s and s["lat"]:
                     db.x("UPDATE competitor_links SET distance_km=? WHERE client_id=? AND competitor_id=?",

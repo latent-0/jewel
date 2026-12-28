@@ -177,7 +177,24 @@ function prepare(payload) {
   const latestWalk = payload.footfall?.[0];
   if (latestWalk) { client.m.funnel = { ...client.m.funnel, visits: latestWalk.count }; client.walkins = latestWalk; }
   const out = { ...payload, client, competitors, weights: payload.weights || DEFAULT_WEIGHTS };
+  if (state.loc.startsWith("area:")) {
+    const a = (payload.areas || []).find((x) => "area:" + x.id === state.loc);
+    if (a) return atArea(out, a);
+  }
+  out.competitors = competitors.filter((c) => !c.area);   // jewellers of an extra area only show when it is picked
   return state.loc ? atLocality(out, state.loc) : out;
+}
+
+// An area the client has no shop in: that area's jewellers, distances from its centre, and the client's rank and AI share there.
+function atArea(data, area) {
+  const client = data.client, own = client.mRaw.areaMetrics?.[area.id] || {};
+  for (const k of ["localRank", "aeoShare", "aeoMentionRate", "aeoPosition"]) {
+    client.m[k] = own[k] ?? null;
+    client.illus.delete(k);
+    client.src[k] = client.src.areaMetrics;
+  }
+  client.mRaw = { ...client.mRaw, aeoMentionRate: own.aeoMentionRate };
+  return { ...data, client, competitors: data.competitors.filter((c) => c.area === area.id), area };
 }
 
 // One store's locality: that store's Google profile against the jewellers in the same PIN code, distances from that store.
@@ -303,7 +320,7 @@ function context(data) {
   const med = (key) => median(comps.map((c) => metric(c, key)));
   const label = (b) => (b === client || !state.anon ? b.name : "Competitor " + String.fromCharCode(65 + comps.indexOf(b)));
   const handle = (b) => (b === client || !state.anon ? b.handle : null);
-  const scope = data.locality ? `${comps.length} jewellers in PIN ${data.locality.pincode}${data.locality.locality ? " (" + data.locality.locality + ")" : ""}, against ${client.name}'s store there` : !comps.length ? "no competitors yet" : fallback ? `${comps.length} nearest jewellers (fewer than 3 within ${state.radius} km)` : `${comps.length} competitors within ${state.radius} km`;
+  const scope = data.locality ? `${comps.length} jewellers in PIN ${data.locality.pincode}${data.locality.locality ? " (" + data.locality.locality + ")" : ""}, against ${client.name}'s store there` : data.area && comps.length ? `${comps.length} jewellers in ${data.area.name}, where ${client.name} has no shop` : !comps.length ? "no competitors yet" : fallback ? `${comps.length} nearest jewellers (fewer than 3 within ${state.radius} km)` : `${comps.length} competitors within ${state.radius} km`;
   return { client, comps, set, scores, med, label, handle, scope, data };
 }
 
@@ -372,7 +389,7 @@ const blk = (title, body) => `<div class="blk"><h3>${title}</h3>${body}</div>`;
 
 // Store pins around the client, to scale, with the client's PIN code shaded. No map tiles: the pins are what matter.
 function areaMap(ctx) {
-  const c = ctx.client.store;
+  const c = ctx.data.area || ctx.client.store;
   if (!c || c.lat == null) return "";
   const pin = c.pincode || "";
   const pts = ctx.comps.filter((b) => b.store && b.store.lat != null).map((b) => {
@@ -390,7 +407,7 @@ function areaMap(ctx) {
   // place labels left or right of each pin, then push apart vertically so a tight cluster stays readable
   const labels = pts.map((p) => {
     const s = p.d ? rad(p.d) / p.d : 0, x = cx + p.dx * s, y = cy - p.dy * s;
-    const name = ctx.label(p.b), short = name.length > 26 ? name.slice(0, 25) + "…" : name;
+    const name = ctx.label(p.b), max = p.same || !p.b.store.pincode ? 26 : 20, short = name.length > max ? name.slice(0, max - 1) + "…" : name;
     return { p, x, y, right: p.dx >= 0, ly: y, text: short + (p.same || !p.b.store.pincode ? "" : ` · ${p.b.store.pincode}`) };
   });
   // balance the two label columns
@@ -411,7 +428,7 @@ function areaMap(ctx) {
     ${rings}<line x1="${cx}" y1="14" x2="${cx}" y2="30" stroke="#7a7266"/><text x="${cx}" y="11" text-anchor="middle" font-size="13" fill="#7a7266" font-family="IBM Plex Mono, monospace">N</text>
     ${dots}
     <rect x="${cx - 9}" y="${cy - 9}" width="18" height="18" fill="#b8321e" transform="rotate(45 ${cx} ${cy})"/>
-    <text x="${cx}" y="${cy + 34}" text-anchor="middle" font-size="18" font-weight="600" fill="#b8321e" font-family="IBM Plex Sans, sans-serif">${esc(ctx.client.name)}</text></svg>
+    <text x="${cx}" y="${cy + 34}" text-anchor="middle" font-size="18" font-weight="600" fill="#b8321e" font-family="IBM Plex Sans, sans-serif">${esc(ctx.data.area ? "Centre of " + ctx.data.area.name : ctx.client.name)}</text></svg>
     <p class="hint">Filled: same PIN code (${samePin}). Hollow: neighbouring PIN codes (${pts.length - samePin}), labelled with theirs. ${approx ? "Pins sit on the store's street (OpenStreetMap) until each is matched in Google Places." : ""}</p>`);
 }
 const extUrl = (u) => (u.startsWith("http") ? u : "https://" + u);
@@ -479,9 +496,10 @@ function igGrid(b) {
 // ---------- controls ----------
 function filterBar(client, mode, data) {
   const live = METRIC_KEYS.filter((k) => !client.illus.has(k) && client.m[k] != null).length;
+  const areas = data.areas || [], home = client.store?.locality || client.locality, centre = data.area?.name || home;
   return `<div class="controls no-print">
-    ${client.stores?.length > 1 ? `<label class="ctl"><span class="ctl-k">Locality</span><select id="loc"><option value="">All stores</option>${client.stores.map((s, i) => `<option value="${esc(s.pincode)}" ${s.pincode === state.loc ? "selected" : ""}>${esc(localityLabel(s, i))}</option>`).join("")}</select></label>` : ""}
-    <label class="ctl"><span class="ctl-k">Radius</span><select id="radius" ${data.locality ? "disabled" : ""}>${[3, 5, 10, 15, 25].map((r) => `<option value="${r}" ${r === state.radius ? "selected" : ""}>${r} km</option>`).join("")}</select></label>
+    ${areas.length ? `<label class="ctl"><span class="ctl-k">Area</span><select id="loc"><option value="">${esc(home || "Main store")} (store)</option>${areas.map((a) => `<option value="area:${esc(a.id)}" ${"area:" + a.id === state.loc ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select></label>` : client.stores?.length > 1 ? `<label class="ctl"><span class="ctl-k">Locality</span><select id="loc"><option value="">All stores</option>${client.stores.map((s, i) => `<option value="${esc(s.pincode)}" ${s.pincode === state.loc ? "selected" : ""}>${esc(localityLabel(s, i))}</option>`).join("")}</select></label>` : ""}
+    <label class="ctl"><span class="ctl-k">${centre && !data.locality ? `Radius from ${esc(centre)}` : "Radius"}</span><select id="radius" ${data.locality ? "disabled" : ""}>${[3, 5, 10, 15, 25].map((r) => `<option value="${r}" ${r === state.radius ? "selected" : ""}>${r} km</option>`).join("")}</select></label>
     <div class="ctl"><span class="ctl-k">Window</span><div class="seg" id="period"><button data-p="3" class="${state.period === 3 ? "on" : ""}">3 months</button><button data-p="6" class="${state.period === 6 ? "on" : ""}">6 months</button></div></div>
     <label class="ctl chk"><input type="checkbox" id="anon" ${state.anon ? "checked" : ""}/> Anonymise rivals</label>
     ${data.share ? "" : `<label class="ctl chk" title="Fill metrics that have no live data yet with clearly labelled sample values"><input type="checkbox" id="fill" ${state.fill ? "checked" : ""}/> Fill gaps <span class="muted">${live} of ${METRIC_KEYS.length} live</span></label>`}
@@ -587,7 +605,7 @@ function benchmarkTable(ctx) {
     switch (k) {
       case "name": return `${esc(v)}${b.is_sample ? ' <span class="dot-illus" title="Placeholder jeweller, not a real competitor">●</span>' : ""}`;
       case "handle": return !v ? naCell(b, "followers") : b.is_sample ? esc(v) : `<a href="${igUrl(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
-      case "distanceKm": return b === ctx.client ? `<span class="na-why" title="Distances are measured from this store">Base</span>` : v == null ? "?" : `${v} km`;
+      case "distanceKm": return b === ctx.client ? `<span class="na-why" title="${ctx.data.area ? "No shop in " + esc(ctx.data.area.name) : "Distances are measured from this store"}">${ctx.data.area ? "No shop here" : "Base"}</span>` : v == null ? "?" : `${v} km`;
       case "followers": return val(b, k, fmt(v));
       case "engagement": return val(b, k, v?.toFixed(2) + "%");
       case "aeoShare": return val(b, k, v?.toFixed(1) + "%");
@@ -2088,7 +2106,7 @@ async function viewSearchCheck(cid) {
       <div class="table-scroll"><table class="sc-t"><thead><tr><th>Search</th><th>Map pack</th><th>Own site</th><th>Other pages about the store</th><th>AI Overview</th><th>Top of the map pack</th></tr></thead><tbody>
       ${d.ranks.map((r) => `<tr><td>${esc(r.q)}</td><td>${posCell(r.local_pack, 1, r.local_top && r.local_top.length ? "Not in top 3" : "No map pack")}</td><td>${posCell(r.own_site, 3, "Not on page 1–2")}</td>
         <td>${r.other_pages.map((o) => `#${o.pos} ${esc(o.source)}`).join(", ") || `<span class="na-why">None</span>`}</td>
-        <td>${r.ai_overview ? ((r.ai_overview_names_client ?? r[Object.keys(r).find((k) => k.startsWith("ai_overview_names_"))]) ? `<b class="up">Names the store</b>` : "Shown, store not named") : `<span class="na-why">Not shown</span>`}</td>
+        <td>${r.ai_overview ? ((r.ai_overview_names_client ?? r[Object.keys(r).find((k) => k.startsWith("ai_overview_names_"))]) ? `<b class="up">Names the store</b>` : r.ai_overview_names_client === null ? "Shown, not read" : "Shown, store not named") : `<span class="na-why">Not shown</span>`}</td>
         <td class="muted">${esc((r.local_top || []).join(" · ")) || `<span class="na-why">No map pack</span>`}</td></tr>`).join("")}</tbody></table></div></section>
     <section class="panel"><h2>Google AI Mode answers <small>${named} of ${d.ai_mode.length} name the store. Sources are the sites the answer links to.</small></h2>
       <div class="sc-ai">${d.ai_mode.map((a) => `<article class="${a.named ? "hit" : ""}"><header><b>${esc(a.q)}</b>${a.branded ? ` <span class="sig">names the store</span>` : ""}
@@ -2096,7 +2114,7 @@ async function viewSearchCheck(cid) {
         <p>${esc(a.summary)}</p><p class="muted">Sources: ${a.sources.map(esc).join(", ") || "none linked"}${a.cites_own_site ? "" : " · not the store's own site"}</p></article>`).join("")}</div></section>
     ${groups.map((g) => `<section class="panel"><h2>${esc(g)}</h2><div class="sc-checks">${d.checks.filter((c) => c.group === g).map((c) => `
       <div class="sc-c">${badge(c.status)}<div><b>${esc(c.name)}</b><p>${esc(c.detail)}</p>${c.fix && c.status !== "pass" ? `<p class="sc-do">→ ${esc(c.fix)}</p>` : ""}</div></div>`).join("")}</div></section>`).join("")}
-    <section class="panel"><h2>Pages crawled <small>${d.pages.length} pages from the sitemap.</small></h2>
+    <section class="panel"><h2>Pages crawled <small>${d.pages.length} pages opened.</small></h2>
       <div class="table-scroll"><table class="sc-t"><thead><tr><th>Page</th><th>Title</th><th>Desc.</th><th>H1</th><th>Words</th><th>Images without alt</th><th>Schema</th></tr></thead><tbody>
       ${d.pages.map((p) => `<tr><td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https?:\/\/[^/]+/, "") || "/")}</a></td>
         <td class="${p.title_len > 65 ? "down" : ""}">${p.title_len}</td><td class="${p.meta_desc_len ? "" : "down"}">${p.meta_desc_len || "none"}</td>

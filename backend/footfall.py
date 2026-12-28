@@ -140,7 +140,7 @@ def fetch_reviews(cid: str) -> dict:
 
 def reviews(cid: str) -> dict:
     brands = db.q("""SELECT id, name, is_client FROM brands WHERE id=? OR id IN
-                     (SELECT l.competitor_id FROM competitor_links l JOIN brands r ON r.id=l.competitor_id WHERE l.client_id=? AND l.active=1 AND r.is_client=0)""", (cid, cid))
+                     (SELECT l.competitor_id FROM competitor_links l JOIN brands r ON r.id=l.competitor_id WHERE l.client_id=? AND l.active=1 AND substr(COALESCE(l.source,''),1,5)<>'area:' AND r.is_client=0)""", (cid, cid))
     board = []
     for b in brands:
         m, src = db.latest_metrics(b["id"])

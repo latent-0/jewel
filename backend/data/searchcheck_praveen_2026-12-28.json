@@ -1,0 +1,1321 @@
+{
+ "client_name": "Praveen Jewels Vijayanagar",
+ "client_id": "praveen-jewels-vijayanagar",
+ "site": "https://www.praveenjewels.com/",
+ "checked_at": "2026-12-28",
+ "scores": {
+  "SEO": 36,
+  "AEO": 38,
+  "GEO": 60
+ },
+ "method": [
+  "Website: 45 pages opened from the homepage links, robots.txt, sitemap, llms.txt, structured data and links.",
+  "Speed: Google PageSpeed Insights API, mobile and desktop, homepage.",
+  "Google: 11 searches located in Bengaluru through SerpApi (organic results, map pack, AI Overview), plus a site: search.",
+  "AI answers: 8 questions in Google AI Mode, located in Bengaluru, through SerpApi.",
+  "Address, phone and hours compared between the website and the Google profile."
+ ],
+ "checks": [
+  {
+   "group": "SEO · technical",
+   "name": "Catalogue hidden behind a login",
+   "status": "fail",
+   "detail": "All 41 category and product pages opened from the homepage send visitors to a mobile-number login screen. Google, AI assistants and casual shoppers cannot see a single category or product page.",
+   "fix": "Open category and product pages to everyone. Ask for the mobile number only at enquiry, wishlist or checkout.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "One web address",
+   "status": "fail",
+   "detail": "www.praveenjewels.com and praveenjewels.com both open, and each names itself as the main version, so Google sees two copies of the site. praveenjewels.in redirects to the .com.",
+   "fix": "Redirect one version to the other and use it in every canonical tag and on the Google profile.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Sitemap",
+   "status": "fail",
+   "detail": "praveenjewels.com/sitemap.xml returns 404, and robots.txt does not list a sitemap.",
+   "fix": "Publish a sitemap of open category and product pages and submit it in Search Console.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Broken links",
+   "status": "pass",
+   "detail": "45 internal pages opened; none returned an error.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Page speed (mobile)",
+   "status": "warn",
+   "detail": "Lighthouse performance ranged from 51 to 80 out of 100 across six tests. The main content appears in 3 to 5 seconds, and the layout jumps while loading (0.17 to 1.0, target 0.1).",
+   "fix": "Reserve space for banners and compress homepage images.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Page speed (desktop)",
+   "status": "pass",
+   "detail": "Lighthouse performance 97/100.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Real-user speed data (Chrome UX Report)",
+   "status": "pass",
+   "detail": "Google's data from real mobile visitors rates loading, response and layout stability as good.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · technical",
+   "name": "Pages in Google's index",
+   "status": "fail",
+   "detail": "A site: search shows 4 pages for praveenjewels.com, the homepage plus refund, privacy and contact pages. No product or category page appears.",
+   "fix": "Open the catalogue, add the sitemap, then request indexing.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Page titles",
+   "status": "fail",
+   "detail": "Every one of the 45 pages checked has the same title, “Gold jewellery retailers - Bengaluru, Karnataka”. It does not name Praveen Jewels or Vijayanagar.",
+   "fix": "Give each page its own title. Homepage: “Praveen Jewels, Vijayanagar | Antique, bridal and silver jewellery since 1975”.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Meta descriptions",
+   "status": "warn",
+   "detail": "One generic description is repeated on every page.",
+   "fix": "Write one for the homepage and one for each main category.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Headings",
+   "status": "warn",
+   "detail": "The homepage's main heading is only the logo image, with no words in it.",
+   "fix": "Add a text heading with the store name, Vijayanagar and what it is known for.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Image alt text",
+   "status": "warn",
+   "detail": "74 of 78 homepage images have no description.",
+   "fix": "Describe each piece: “22k antique haram with Lakshmi pendant”.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Phone and WhatsApp links",
+   "status": "warn",
+   "detail": "A WhatsApp chat link is present, but the phone numbers cannot be tapped to call.",
+   "fix": "Make each phone number a tap-to-call link.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · on-page",
+   "name": "Local landing pages",
+   "status": "fail",
+   "detail": "No pages for bridal gold, temple jewellery, silver articles, the savings plan or Vijayanagar itself.",
+   "fix": "Build five open pages: bridal gold, antique and temple, silver articles, savings plan, Vijayanagar store.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · local",
+   "name": "Google rating against rivals",
+   "status": "fail",
+   "detail": "4.2 from 547 reviews. Sree Rama Jewels, 170 metres away, has 4.8 from 3,370; Tanishq Vijayanagar has 4.8 from 2,448.",
+   "fix": "Ask every happy customer for a review at the counter with a QR card, and reply to every low rating.",
+   "impact": "high"
+  },
+  {
+   "group": "SEO · local",
+   "name": "Map pack",
+   "status": "warn",
+   "detail": "In the top 3 on the map for 4 of 11 searches, at #2 behind Sree Rama for the main Vijayanagar searches. Missing for silver, temple, diamond, bridal and saving-scheme searches.",
+   "fix": "Add silver, temple, diamond and savings-plan services, products and photos to the Google profile.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · local",
+   "name": "Own website in organic results",
+   "status": "warn",
+   "detail": "praveenjewels.com appears for 4 of 11 searches. Its Instagram page often ranks higher than the website.",
+   "fix": "Open the catalogue and add the local pages above.",
+   "impact": "medium"
+  },
+  {
+   "group": "SEO · local",
+   "name": "Name mix-ups",
+   "status": "fail",
+   "detail": "Searching “praveen jewels” shows three other shops on the map: Praveen Jewellers, Praveen Jewels Rajajinagar and Praveen Jewellers Jayanagar. A different Praveen Diamonds and Jewellery also trades in Vijayanagar.",
+   "fix": "Use “Praveen Jewels Vijayanagar” everywhere, with the same logo and landmark.",
+   "impact": "high"
+  },
+  {
+   "group": "AEO",
+   "name": "Named in Google AI Mode",
+   "status": "warn",
+   "detail": "Named in 4 of 6 answers that did not mention the store: 2nd near RPC Layout, 3rd for best and bridal, 5th for diamond. Not named for silver articles or temple and antique jewellery, two of its own specialities.",
+   "fix": "Publish open pages on silver articles and temple jewellery, and ask reviewers to mention what they bought.",
+   "impact": "medium"
+  },
+  {
+   "group": "AEO",
+   "name": "Google AI Overviews",
+   "status": "warn",
+   "detail": "10 of 11 searches showed an AI Overview. The text of one could be read, for temple jewellery in Vijayanagar, and it names Praveen Jewels. The others were not read.",
+   "fix": "Same fixes: open pages, clear titles and more reviews.",
+   "impact": "medium"
+  },
+  {
+   "group": "AEO",
+   "name": "Sources AI answers use",
+   "status": "warn",
+   "detail": "AI answers about Vijayanagar jewellers lean on Google profiles and Justdial. In AI Mode, the store's own site is linked only when the question names the store.",
+   "fix": "Keep the Google profile and Justdial complete, and give the website facts worth quoting.",
+   "impact": "medium"
+  },
+  {
+   "group": "AEO",
+   "name": "FAQ content and FAQPage schema",
+   "status": "fail",
+   "detail": "No questions and answers on the site.",
+   "fix": "Answer wastage, making charges, old-gold exchange, the savings plan and custom orders, with FAQPage markup.",
+   "impact": "high"
+  },
+  {
+   "group": "GEO",
+   "name": "AI crawlers allowed",
+   "status": "pass",
+   "detail": "robots.txt blocks no one.",
+   "fix": null,
+   "impact": "medium"
+  },
+  {
+   "group": "GEO",
+   "name": "llms.txt",
+   "status": "warn",
+   "detail": "Not present. Optional, and quick to add.",
+   "fix": "Add a short llms.txt with the store facts and main pages.",
+   "impact": "low"
+  },
+  {
+   "group": "GEO",
+   "name": "Business schema",
+   "status": "fail",
+   "detail": "No structured data on any page checked.",
+   "fix": "Add JewelryStore schema with address, hours, phone, map link and founding year.",
+   "impact": "high"
+  },
+  {
+   "group": "GEO",
+   "name": "Name, address and phone agree everywhere",
+   "status": "warn",
+   "detail": "The phone number matches Google. The website says PIN 560040 and closing at 8:00 pm; Google says PIN 560104 and 8:30 pm on weekdays.",
+   "fix": "Confirm the right PIN and hours, then use them everywhere.",
+   "impact": "medium"
+  },
+  {
+   "group": "GEO",
+   "name": "Social preview image",
+   "status": "pass",
+   "detail": "A preview image is set for shared links.",
+   "fix": null,
+   "impact": "low"
+  }
+ ],
+ "ranks": [
+  {
+   "q": "jewellery shop in Vijayanagar Bengaluru",
+   "own_site": 9,
+   "local_pack": 2,
+   "local_top": [
+    "Sree Rama Jewels (Govt. Approved Valuer)",
+    "Praveen Jewels Vijayanagar",
+    "1 Gram Jewellery"
+   ],
+   "other_pages": [
+    {
+     "pos": 3,
+     "source": "Instagram · praveenjewels.vijayanagar"
+    }
+   ],
+   "ai_overview": false,
+   "ai_overview_names_client": null,
+   "top_result": "Kalyan Jewellers"
+  },
+  {
+   "q": "gold jewellers near Vijayanagar Bengaluru",
+   "own_site": 7,
+   "local_pack": 2,
+   "local_top": [
+    "Sree Rama Jewels (Govt. Approved Valuer)",
+    "Praveen Jewels Vijayanagar",
+    "Arihant Jewellers"
+   ],
+   "other_pages": [
+    {
+     "pos": 3,
+     "source": "Instagram · praveenjewels.vijayanagar"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Kalyan Jewellers"
+  },
+  {
+   "q": "bridal jewellery Bengaluru",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Mahila Pasand @ Hanumanthnagar - Best Bridal Rental Jewellery Showroom in Bangalore",
+    "Mahila Pasand Bridal Jewellery",
+    "Lotus Bridal Studio"
+   ],
+   "other_pages": [],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Sri Krishna Diamonds and Jewellery"
+  },
+  {
+   "q": "diamond jewellery Vijayanagar Bengaluru",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Vajram Diamonds and Jewellery",
+    "PRAVEEN DIAMONDS AND JEWELLERY",
+    "Vida - Gold & Diamond Jewellery"
+   ],
+   "other_pages": [
+    {
+     "pos": 4,
+     "source": "Instagram · praveenjewels.vijayanagar"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Kalyan Jewellers"
+  },
+  {
+   "q": "best jewellers in Vijayanagar",
+   "own_site": 6,
+   "local_pack": 2,
+   "local_top": [
+    "Sree Rama Jewels (Govt. Approved Valuer)",
+    "Praveen Jewels Vijayanagar",
+    "GIVA Silver & Gold Jewellery | Vijaynagar | Lab Grown Diamonds"
+   ],
+   "other_pages": [
+    {
+     "pos": 4,
+     "source": "Instagram · praveenjewels.vijayanagar"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Kalyan Jewellers"
+  },
+  {
+   "q": "praveen jewels",
+   "own_site": 1,
+   "local_pack": null,
+   "local_top": [
+    "Praveen Jewellers",
+    "Praveen Jewels Rajajinagar",
+    "Praveen Jewellers Jayanagar"
+   ],
+   "other_pages": [
+    {
+     "pos": 4,
+     "source": "Instagram · praveenjewels.vijayanagar"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Praveen Jewels"
+  },
+  {
+   "q": "jewellers in RPC Layout Bangalore",
+   "own_site": null,
+   "local_pack": 2,
+   "local_top": [
+    "Navkar Jewellers, RPC Layout",
+    "Praveen Jewels Vijayanagar",
+    "Sree Rama Jewels (Govt. Approved Valuer)"
+   ],
+   "other_pages": [],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Justdial"
+  },
+  {
+   "q": "silver jewellery shop Vijayanagar Bangalore",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Silver dazzlers",
+    "SILVER TRINKETS",
+    "Sri Lakshmi Srinivas Silver Point"
+   ],
+   "other_pages": [
+    {
+     "pos": 3,
+     "source": "Instagram · praveenjewels.vijayanagar"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Kalyan Jewellers"
+  },
+  {
+   "q": "temple jewellery Vijayanagar Bangalore",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Anmol Jewellers (Wholesale)",
+    "1 Gram Jewellery",
+    "Sree Rama Jewels (Govt. Approved Valuer)"
+   ],
+   "other_pages": [
+    {
+     "pos": 3,
+     "source": "Instagram · praveenjewels.vijayanagar"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_client": true,
+   "top_result": "Justdial"
+  },
+  {
+   "q": "jewellers near Attiguppe metro",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "SHREE BHAGYALAXMI JEWELLERS",
+    "Sree Rama Jewels (Govt. Approved Valuer)",
+    "Hiranyam The Jewel Boutique"
+   ],
+   "other_pages": [],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Justdial"
+  },
+  {
+   "q": "gold saving scheme Vijayanagar Bangalore",
+   "own_site": null,
+   "local_pack": null,
+   "local_top": [
+    "Hindustan Gold Company - Gold Buyers in Vijayanagar",
+    "Sree Rama Jewels (Govt. Approved Valuer)",
+    "Khushi gold"
+   ],
+   "other_pages": [
+    {
+     "pos": 5,
+     "source": "Instagram · praveenjewels.vijayanagar"
+    }
+   ],
+   "ai_overview": true,
+   "ai_overview_names_client": null,
+   "top_result": "Joyalukkas"
+  }
+ ],
+ "ai_mode": [
+  {
+   "q": "best jewellers in Vijayanagar Bengaluru",
+   "branded": false,
+   "named": true,
+   "position": 3,
+   "of": 8,
+   "summary": "Recommendations in order: Sree Rama Jewels; Tanishq; Praveen Jewels Vijayanagar; Krishna Jewellers; Vida; GIVA; Silver Dazzlers; 1 Gram Jewellery.",
+   "sources": [
+    "google.com",
+    "store.kalyanjewellers.net"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "gold jewellery shop near RPC Layout Vijayanagar Bengaluru",
+   "branded": false,
+   "named": true,
+   "position": 2,
+   "of": 7,
+   "summary": "Recommendations in order: Mayur Jewellers; Praveen Jewels Vijayanagar; Siddhanth Jewellers; Navaratna Mangalore Jewellary; Saraswathi Jewellers; Sree Rama Jewels; 1 Gram Jewellery.",
+   "sources": [
+    "google.com",
+    "justdial.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "best silver jewellery and silver articles shop in Vijayanagar Bengaluru",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 6,
+   "summary": "Recommendations in order: Silver Dazzlers; Silver Trinkets; Sree Rama Jewels; Padmavati Silver; Aashith Silvers; Sri Lakshmi Srinivas Silver Point.",
+   "sources": [
+    "google.com",
+    "justdial.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "temple and antique jewellery in west Bengaluru",
+   "branded": false,
+   "named": false,
+   "position": null,
+   "of": 5,
+   "summary": "Recommendations in order: Prakash Jewellers; Tanishq; AVR Swarna Mahal Jewellers; Joyalukkas; Reliance Jewels.",
+   "sources": [
+    "axis.bank.in",
+    "justdial.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "where to buy bridal gold jewellery near Vijayanagar Bengaluru",
+   "branded": false,
+   "named": true,
+   "position": 3,
+   "of": 6,
+   "summary": "Recommendations in order: Sree Rama Jewels; Tanishq; Praveen Jewels Vijayanagar; Vijay Jewellers; Pavithra Jewels; Simha Jewellers.",
+   "sources": [
+    "google.com"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "diamond jewellery shop in Vijayanagar Bengaluru",
+   "branded": false,
+   "named": true,
+   "position": 5,
+   "of": 6,
+   "summary": "Recommendations in order: Tanishq; Sree Rama Jewels; GIVA; Vida; Praveen Jewels Vijayanagar; Praveen Diamonds and Jewellery.",
+   "sources": [
+    "google.com",
+    "store.kalyanjewellers.net"
+   ],
+   "cites_own_site": false
+  },
+  {
+   "q": "Is Praveen Jewels Vijayanagar Bengaluru good",
+   "branded": true,
+   "named": true,
+   "position": null,
+   "of": null,
+   "summary": "Positive overall: a long-standing local jeweller rated 4.2, liked for lightweight bridal sets, antique gold, CNC bangles and helpful staff. It mentions waiting times and advises asking about exchange, buyback and making charges. It also warns about a similarly named store nearby.",
+   "sources": [],
+   "cites_own_site": true
+  },
+  {
+   "q": "Praveen Jewels Vijayanagar vs Sree Rama Jewels",
+   "branded": true,
+   "named": true,
+   "position": null,
+   "of": null,
+   "summary": "Prefers Sree Rama Jewels overall for its 4.8 rating from 3,370 reviews, larger showroom and savings scheme. Suggests Praveen Jewels for lightweight temple designs, silver articles and zero-making-charge silver offers.",
+   "sources": [
+    "asklaila.com",
+    "facebook.com",
+    "google.com",
+    "instagram.com",
+    "justdial.com",
+    "praveenjewels.com"
+   ],
+   "cites_own_site": true
+  }
+ ],
+ "speed": {
+  "mobile": {
+   "cats": {
+    "performance": 80,
+    "accessibility": 80,
+    "best-practices": 100,
+    "seo": 85
+   },
+   "lab": {
+    "first-contentful-paint": "2.6 s",
+    "largest-contentful-paint": "3.2 s",
+    "total-blocking-time": "10 ms",
+    "cumulative-layout-shift": "0.169",
+    "speed-index": "4.1 s"
+   },
+   "field_url": {
+    "CUMULATIVE_LAYOUT_SHIFT_SCORE": "FAST",
+    "EXPERIMENTAL_TIME_TO_FIRST_BYTE": "AVERAGE",
+    "FIRST_CONTENTFUL_PAINT_MS": "FAST",
+    "INTERACTION_TO_NEXT_PAINT": "FAST",
+    "LARGEST_CONTENTFUL_PAINT_MS": "FAST"
+   },
+   "field_origin": {},
+   "weak": [
+    "First Contentful Paint",
+    "Use efficient cache lifetimes",
+    "Cumulative Layout Shift",
+    "Image elements do not have `[alt]` attributes",
+    "Minify CSS",
+    "Largest Contentful Paint",
+    "Render-blocking requests",
+    "Heading elements are not in a sequentially-descending order",
+    "Reduce unused CSS"
+   ],
+   "bytes": "Total size was 2,014 KiB"
+  },
+  "desktop": {
+   "cats": {
+    "performance": 97,
+    "accessibility": 80,
+    "best-practices": 96,
+    "seo": 85
+   },
+   "lab": {
+    "first-contentful-paint": "0.7 s",
+    "largest-contentful-paint": "0.7 s",
+    "total-blocking-time": "40 ms",
+    "cumulative-layout-shift": "0.097",
+    "speed-index": "0.9 s"
+   },
+   "field_url": {},
+   "field_origin": {},
+   "weak": [
+    "Displays images with incorrect aspect ratio",
+    "Improve image delivery",
+    "Network dependency tree",
+    "Reduce unused JavaScript",
+    "LCP request discovery",
+    "Render-blocking requests",
+    "Heading elements are not in a sequentially-descending order",
+    "Forced reflow",
+    "Reduce unused CSS"
+   ],
+   "bytes": "Total size was 2,264 KiB"
+  }
+ },
+ "pages": [
+  {
+   "url": "https://www.praveenjewels.com/",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    ""
+   ],
+   "words": 832,
+   "imgs": 78,
+   "imgs_no_alt": 74,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/about_us",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "About Us"
+   ],
+   "words": 272,
+   "imgs": 10,
+   "imgs_no_alt": 6,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/category",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/contact_us",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Contact Us"
+   ],
+   "words": 153,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/gold-jewellery",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/installment_plan_terms_and_conditions",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Terms And Conditions"
+   ],
+   "words": 539,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-d-silver-antique-idols23378",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram13324",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25447",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25447/10g-silver-coin-271884",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25448",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25448/100g-silver-coin-271883",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25449",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25449/250g-silver-coin-271882",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25450",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25450/500g-silver-coin-271881",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25456",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25456/1000g-silver-coin-271927",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25457",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25457/50g-silver-coin-271928",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25458",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-gram25458/5g-silver-coin-271930",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-kt-12519",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-kt-12519/gold-coin-1-gm-177394",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-kt-12519/gold-coin-10-gm-177390",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-kt-12519/gold-coin-50g-217889",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-kt-13054",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-kt-13054/gold-coin-10g-229440",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/-kt-13054/gold-coin-1g-185884",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/aarati23391",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/agarbatti-stand23392",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/baby-bangles23340",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/baby-products23411",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/bangles23341",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/bell23394",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/chains23342",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/choker23343",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/chombu23397",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/couple-ring23344",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/deepa23399",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/diamond-jewellery19887",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/diamond19888",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/diamond19888/fancy-nose-pin-249084",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  },
+  {
+   "url": "https://www.praveenjewels.com/jewellery/diamond19888/nose-pin-249048",
+   "status": 200,
+   "title": "Gold jewellery retailers - Bengaluru, Karnataka",
+   "title_len": 47,
+   "meta_desc_len": 158,
+   "h1": [
+    "",
+    "Login with Mobile Number",
+    "New Customers"
+   ],
+   "words": 176,
+   "imgs": 9,
+   "imgs_no_alt": 5,
+   "schema": []
+  }
+ ]
+}

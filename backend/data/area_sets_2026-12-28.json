@@ -1,0 +1,1107 @@
+{
+ "captured_at": "2026-12-28T18:00:00+00:00",
+ "tags_method": "Tagged by eye from the profile grid",
+ "brands": [
+  {
+   "id": "praveen-jewels-vijayanagar",
+   "name": "Praveen Jewels Vijayanagar",
+   "handle": "@praveenjewels.vijayanagar",
+   "website": "https://www.praveenjewels.com/",
+   "place_id": "ChIJ1bjKQd49rjsRAZ1H255BvG8",
+   "aliases": [
+    "Praveen Jewels"
+   ],
+   "set": "client",
+   "address": "363, 5th Main Rd, near Cafe Coffee Day, Hampi Nagar, RPC Layout, Vijayanagar, Bengaluru, Karnataka 560104",
+   "lat": 12.965469,
+   "lng": 77.537202,
+   "locality": "Vijayanagar"
+  },
+  {
+   "id": "sree-rama-jewels-vijayanagar",
+   "name": "Sree Rama Jewels",
+   "handle": "@sreeramajewels",
+   "website": "http://www.sreeramajewels.com/",
+   "place_id": "ChIJBZ-XB989rjsR9gr1ISlYyRY",
+   "aliases": [],
+   "set": "vij",
+   "address": "2952/E, Service Rd, opposite Maruthi Mandir, Hosahalli Extension, Vijayanagar, Bengaluru, Karnataka 560104",
+   "lat": 12.966653,
+   "lng": 77.536148,
+   "locality": "Vijayanagar"
+  },
+  {
+   "id": "padmapriya-jewellers-vijayanagar",
+   "name": "Padmapriya Jewellers",
+   "handle": "@padmapriya_jewellers",
+   "website": null,
+   "place_id": "ChIJq7dqH3U-rjsRcgtykO4j0PY",
+   "aliases": [],
+   "set": "vij",
+   "address": "4th Cross Rd, Chowdappa Layout, Hampi Nagar, RPC Layout, Vijayanagar, Bengaluru, Karnataka 560104",
+   "lat": 12.961841,
+   "lng": 77.537592,
+   "locality": "Vijayanagar"
+  },
+  {
+   "id": "kuppandas-jewellery-vijayanagar",
+   "name": "Kuppandas Jewellery",
+   "handle": null,
+   "website": "https://www.kuppandas.com/",
+   "place_id": "ChIJ1_NuLiE9rjsRtTqkuYLevhY",
+   "aliases": [
+    "Kuppandas"
+   ],
+   "set": "vij",
+   "address": "No.09, Ground floor, 1st Main Rd, near Vijaynagar club, RPC Layout, Vijayanagar, Bengaluru, Karnataka 560104",
+   "lat": 12.967184,
+   "lng": 77.542388,
+   "locality": "Vijayanagar"
+  },
+  {
+   "id": "tanishq-vijayanagar",
+   "name": "Tanishq (Vijayanagar)",
+   "handle": "@tanishqjewellery",
+   "website": "https://stores.tanishq.co.in/store-locator/jewellery-stores/Karnataka/Bangalore/Bangalore-Vijayanagar-BVJ",
+   "place_id": "ChIJlwRbX1Y9rjsRbhoYdTzFKtk",
+   "aliases": [
+    "Tanishq"
+   ],
+   "set": "vij",
+   "address": "1st Main Rd, opp. Nisarga Restaurant, SBI Staff Colony, Hoshalli Extension, Stage 1, Vijayanagar, Bengaluru, Karnataka 560040",
+   "lat": 12.968633,
+   "lng": 77.537796,
+   "locality": "Vijayanagar"
+  },
+  {
+   "id": "giva-vijayanagar",
+   "name": "GIVA (Vijayanagar)",
+   "handle": "@giva.co",
+   "website": "https://www.giva.co/",
+   "place_id": "ChIJjyT2tac9rjsR2lcsz6DlU3g",
+   "aliases": [
+    "GIVA"
+   ],
+   "set": "vij",
+   "address": "Ward No.4.72 (Old No.98-E, Service Rd 16th Main Road, Magadi Main Rd, SBI Staff Colony, Hoshalli Extension, Chord Road Extension, Vijayanagar, Bengaluru, Karnataka 560040",
+   "lat": 12.969367,
+   "lng": 77.53718,
+   "locality": "Vijayanagar"
+  },
+  {
+   "id": "pavithra-jewels-basaveshwaranagar",
+   "name": "Pavithra Jewels",
+   "handle": "@pavithra_jewels",
+   "website": "http://www.pavithrajewels.com/",
+   "place_id": "ChIJiQclacA9rjsRWn7iRP4JXHM",
+   "aliases": [],
+   "set": "vij",
+   "address": "#6&7 Giriyapa Complex, Stage 1, KHB Colony, Basaveshwar Nagar, Bengaluru, Karnataka 560079",
+   "lat": 12.985862,
+   "lng": 77.537083,
+   "locality": "Basaveshwaranagar"
+  },
+  {
+   "id": "simha-jewellers-basaveshwaranagar",
+   "name": "Simha Jewellers",
+   "handle": "@simhajewellers",
+   "website": "http://simhajewellers.com/",
+   "place_id": "ChIJ9TF6KqM9rjsRjn-dUecn5jA",
+   "aliases": [],
+   "set": "vij",
+   "address": "7/8, 1st Main Rd, Stage 1, KHB Colony, Basaveshwar Nagar, Bengaluru, Karnataka 560079",
+   "lat": 12.987996,
+   "lng": 77.536316,
+   "locality": "Basaveshwaranagar"
+  },
+  {
+   "id": "malabar-gold-and-diamonds-nagarbhavi",
+   "name": "Malabar Gold and Diamonds (Nagarbhavi)",
+   "handle": "@malabargoldanddiamonds",
+   "website": "https://www.malabargoldanddiamonds.com/",
+   "place_id": "ChIJW3T48ds_rjsRxfZqNIlGSbU",
+   "aliases": [
+    "Malabar Gold"
+   ],
+   "set": "vij",
+   "address": "Ground, First, Second And 3rd Floor, NGEF Layout, Nagarbhavi, Yeshwanthpura Hobli, 80 Feet Main Rd, NGEF Layout, Nagarbhavi, Bengaluru, Karnataka 560072",
+   "lat": 12.961023,
+   "lng": 77.511071,
+   "locality": "Nagarbhavi"
+  },
+  {
+   "id": "shree-sai-gold-palace-nagarbhavi",
+   "name": "Shree Sai Gold Palace (Nagarbhavi)",
+   "handle": null,
+   "website": "https://saigoldpalace.com/",
+   "place_id": "ChIJRwgYVns_rjsRcLO-wR3GLQw",
+   "aliases": [
+    "Sai Gold Palace"
+   ],
+   "set": "vij",
+   "address": "616 Vinayaka Layout Nagarabhavi 2nd stage, 80 Feet Main Rd, BDA road, Nagarbhavi, Bengaluru, Karnataka 560072",
+   "lat": 12.96133,
+   "lng": 77.511153,
+   "locality": "Nagarbhavi"
+  },
+  {
+   "id": "malabar-gold-and-diamonds-hsr-layout",
+   "name": "Malabar Gold and Diamonds (HSR Layout)",
+   "handle": "@malabargoldanddiamonds",
+   "website": "https://www.malabargoldanddiamonds.com/",
+   "place_id": "ChIJkZf3t5cVrjsRoyEHRCaFEjU",
+   "aliases": [
+    "Malabar Gold"
+   ],
+   "set": "hsr",
+   "address": "17th Cross Rd, near NIFT, 1st Sector, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.911997,
+   "lng": 77.651259,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "tanishq-hsr-layout",
+   "name": "Tanishq (HSR Layout)",
+   "handle": "@tanishqjewellery",
+   "website": "https://stores.tanishq.co.in/store-locator/jewellery-stores/Karnataka/Bangalore/Bangalore-HSRLayout-BHS",
+   "place_id": "ChIJs-JvAoEVrjsRdJAP4BlMaqk",
+   "aliases": [
+    "Tanishq"
+   ],
+   "set": "hsr",
+   "address": "6, Landmark, 17th Cross Rd, next to Bank of Baroda, 7th Sector, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.912198,
+   "lng": 77.637228,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "joyalukkas-hsr-layout",
+   "name": "Joyalukkas (HSR Layout)",
+   "handle": "@joyalukkas",
+   "website": "https://www.joyalukkas.in/",
+   "place_id": "ChIJZUoFX1AVrjsRW2PCT8Lt0fc",
+   "aliases": [
+    "Joyalukkas"
+   ],
+   "set": "hsr",
+   "address": "17th Cross Rd, Parangi Palaya, Sector 2, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.911791,
+   "lng": 77.651069,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "caratlane-hsr-layout",
+   "name": "CaratLane (HSR Layout)",
+   "handle": "@caratlane",
+   "website": "https://www.caratlane.com/",
+   "place_id": "ChIJM37cIIgVrjsRuKZogMTXOfQ",
+   "aliases": [
+    "CaratLane"
+   ],
+   "set": "hsr",
+   "address": "804, 27th Main Rd, 1st Sector, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.916565,
+   "lng": 77.651588,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "bhima-jewellers-hsr-layout",
+   "name": "Bhima Jewellers (HSR Layout)",
+   "handle": "@bhimagold.official",
+   "website": "https://www.bhimagold.com/",
+   "place_id": "ChIJnYhoqWQVrjsRbPGYc3QvZSE",
+   "aliases": [
+    "Bhima Jewellers"
+   ],
+   "set": "hsr",
+   "address": "2331, 17th Cross, 24th Main Rd, 1st Sector, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.912074,
+   "lng": 77.649678,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "jos-alukkas-hsr-layout",
+   "name": "Jos Alukkas (HSR Layout)",
+   "handle": "@josalukkas",
+   "website": "https://www.josalukkasonline.com/",
+   "place_id": "ChIJnYeCflcVrjsRspoaC-FJZ18",
+   "aliases": [
+    "Jos Alukkas"
+   ],
+   "set": "hsr",
+   "address": "WARD NO.174, 17th CROSS, 24th Main Rd, Parangi Palaya, Sector 2, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.911725,
+   "lng": 77.649678,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "shree-sai-gold-palace-hsr-layout",
+   "name": "Shree Sai Gold Palace (HSR Layout)",
+   "handle": null,
+   "website": "http://www.saigoldpalace.com/",
+   "place_id": "ChIJyx63OIIUrjsRvNsbgAnEWqI",
+   "aliases": [
+    "Sai Gold Palace"
+   ],
+   "set": "hsr",
+   "address": "425, 27th Main Rd, Sector 2, PWD Quarters, 1st Sector, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.917709,
+   "lng": 77.651833,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "rajesh-jewellery-mart-hsr-layout",
+   "name": "Rajesh Jewellery Mart",
+   "handle": null,
+   "website": "https://rajeshjewellerymart.in/",
+   "place_id": "ChIJrzhJFI0UrjsRN7-j8KJ1Ce0",
+   "aliases": [],
+   "set": "hsr",
+   "address": "L 377, 5th Main Rd, Sector 6, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.914195,
+   "lng": 77.632531,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "mp-jewellers-hsr-layout",
+   "name": "MP Jewellers (HSR Layout)",
+   "handle": "@mp_jewellers_hsr",
+   "website": "http://mpjewellershsr.com/",
+   "place_id": "ChIJ19dbLIUUrjsRiA_HXYLsbmM",
+   "aliases": [
+    "MP Jewellers",
+    "M P Jewellers"
+   ],
+   "set": "hsr",
+   "address": "249, 19th Main Rd, Sector 4, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.913297,
+   "lng": 77.644447,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "regal-jewellers-hsr-layout",
+   "name": "Regal Jewellers",
+   "handle": "@regaljewellers_in",
+   "website": "https://www.regaljewellers.net/",
+   "place_id": "ChIJt9Vj00oVrjsRlzaTo9VAamc",
+   "aliases": [
+    "Regal Jewellers"
+   ],
+   "set": "hsr",
+   "address": "17th Cross Rd, 1st Sector, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.912183,
+   "lng": 77.651346,
+   "locality": "HSR Layout"
+  },
+  {
+   "id": "sri-ganesh-diamonds-jewellery-hsr",
+   "name": "Sri Ganesh Diamonds & Jewellery",
+   "handle": "@sriganesh_hsr",
+   "website": "https://sriganeshhsr.com/",
+   "place_id": "ChIJoe3AmXkVrjsRgCTm0rek5GI",
+   "aliases": [
+    "Sri Ganesh Diamonds"
+   ],
+   "set": "hsr",
+   "address": "8, 17th Cross Rd, 7th Sector, HSR Layout, Bengaluru, Karnataka 560102",
+   "lat": 12.912259,
+   "lng": 77.636917,
+   "locality": "HSR Layout"
+  }
+ ],
+ "areas": [
+  {
+   "client": "dhanalakshmi-swarna-mahal",
+   "id": "hsr-layout",
+   "name": "HSR Layout",
+   "pincode": "560102",
+   "lat": 12.9116,
+   "lng": 77.6389,
+   "metrics": {
+    "localRank": 21.0
+   },
+   "source": "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  }
+ ],
+ "tags": {
+  "praveenjewels.vijayanagar": [
+   {
+    "id": "DhfOru8FqmG",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#3a2a1c"
+    ]
+   },
+   {
+    "id": "DhZwh-8oCeN",
+    "shoot_type": "flatlay",
+    "synthetic": true,
+    "palette": [
+     "#c9a48a"
+    ]
+   },
+   {
+    "id": "DhZjJpfBdzQ",
+    "shoot_type": "flatlay",
+    "synthetic": true,
+    "palette": [
+     "#0f2a5c"
+    ]
+   },
+   {
+    "id": "DhWgR7eB1xF",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#efd6c0"
+    ]
+   },
+   {
+    "id": "DhSqD9NNWud",
+    "shoot_type": "flatlay",
+    "synthetic": true,
+    "palette": [
+     "#eccdb4"
+    ]
+   },
+   {
+    "id": "DhNe0saIvtY",
+    "shoot_type": "flatlay",
+    "synthetic": true,
+    "palette": [
+     "#dcc4ae"
+    ]
+   },
+   {
+    "id": "DhMltehM5uK",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#eedccb"
+    ]
+   },
+   {
+    "id": "DhFtIJwhkwg",
+    "shoot_type": "studio",
+    "synthetic": true,
+    "palette": [
+     "#e6c9a4"
+    ]
+   },
+   {
+    "id": "DhFpu5hyi48",
+    "shoot_type": "flatlay",
+    "synthetic": true,
+    "palette": [
+     "#d9c3a0"
+    ]
+   },
+   {
+    "id": "DhDOiW9PpNh",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#ecd2b4"
+    ]
+   },
+   {
+    "id": "DhClWflIMHI",
+    "shoot_type": "flatlay",
+    "synthetic": false,
+    "palette": [
+     "#2c4038"
+    ]
+   },
+   {
+    "id": "DhAo_B-pENl",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#f0dccb"
+    ]
+   }
+  ],
+  "sreeramajewels": [
+   {
+    "id": "DUA8lZRExLs",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#1a1210"
+    ]
+   },
+   {
+    "id": "DTpvBujkq18",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#9aa81c"
+    ]
+   },
+   {
+    "id": "DSZ_WkUk8tE",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#1a1a1a"
+    ]
+   },
+   {
+    "id": "DRCXwgSkpyj",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#5a6b2a"
+    ]
+   },
+   {
+    "id": "DQZOqqFEzmG",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#c4324a"
+    ]
+   },
+   {
+    "id": "DQHJSe0E3iw",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#6a4634"
+    ]
+   },
+   {
+    "id": "DPG0BL7k3vL",
+    "shoot_type": "flatlay",
+    "synthetic": false,
+    "palette": [
+     "#4a3a38"
+    ]
+   },
+   {
+    "id": "DOn7j-FE1ZR",
+    "shoot_type": "ugc",
+    "synthetic": false,
+    "palette": [
+     "#c06a96"
+    ]
+   },
+   {
+    "id": "DOiB3d0kuxq",
+    "shoot_type": "ugc",
+    "synthetic": false,
+    "palette": [
+     "#5a5a48"
+    ]
+   },
+   {
+    "id": "DObCImmDdI7",
+    "shoot_type": "ugc",
+    "synthetic": false,
+    "palette": [
+     "#8a7a70"
+    ]
+   },
+   {
+    "id": "DNqHj7lTyIz",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#4a4a4c"
+    ]
+   },
+   {
+    "id": "DNczE0fyxJO",
+    "shoot_type": "ugc",
+    "synthetic": false,
+    "palette": [
+     "#d8c4a4"
+    ]
+   }
+  ],
+  "pavithra_jewels": [
+   {
+    "id": "DhfXtyeuL0d",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#14100e"
+    ]
+   },
+   {
+    "id": "DhfLGd6tPax",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#14100e"
+    ]
+   },
+   {
+    "id": "Dhc9uCksGIN",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#1a1512"
+    ]
+   },
+   {
+    "id": "DhcQcsksmKD",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#1a1512"
+    ]
+   },
+   {
+    "id": "DhaYAzdzFBl",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#2a1c14"
+    ]
+   },
+   {
+    "id": "DhZvw0wThyV",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#2a1c14"
+    ]
+   },
+   {
+    "id": "DhXwvwChjJY",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#6a5a4c"
+    ]
+   },
+   {
+    "id": "DhXJ4IUOmiH",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#12100e"
+    ]
+   },
+   {
+    "id": "DhVQSPEhSJp",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#12100e"
+    ]
+   },
+   {
+    "id": "DhUmiShhgcN",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#12100e"
+    ]
+   },
+   {
+    "id": "DhSlLKShHfs",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#12100e"
+    ]
+   }
+  ],
+  "simhajewellers": [
+   {
+    "id": "Dhct2hTBb88",
+    "shoot_type": "studio",
+    "synthetic": true,
+    "palette": [
+     "#e8dcd2"
+    ]
+   },
+   {
+    "id": "DhWmdd4xhdr",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#7a0f14"
+    ]
+   },
+   {
+    "id": "DhU_dmInIxf",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#6a4a3c"
+    ]
+   },
+   {
+    "id": "DhNRFJahlsO",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#5c6660"
+    ]
+   },
+   {
+    "id": "DhIHfSGl3JW",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#cfc4c0"
+    ]
+   },
+   {
+    "id": "DhAjhlVzzYX",
+    "shoot_type": "studio",
+    "synthetic": true,
+    "palette": [
+     "#5a3a18"
+    ]
+   },
+   {
+    "id": "Dg90Tu3wwCg",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#1c3450"
+    ]
+   },
+   {
+    "id": "Dg4qt9Phjn4",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#e8e0dc"
+    ]
+   },
+   {
+    "id": "DgzhIHOhGwb",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#16223c"
+    ]
+   }
+  ],
+  "padmapriya_jewellers": [
+   {
+    "id": "DhdNbODTytg",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#b08a70"
+    ]
+   },
+   {
+    "id": "Dhc68H4TPf0",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#5a6a60"
+    ]
+   },
+   {
+    "id": "DhcbNbUTXax",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#4c6258"
+    ]
+   },
+   {
+    "id": "DhZyE8gzRe0",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#4a6054"
+    ]
+   },
+   {
+    "id": "DhXFbqQzO0V",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#2c4e5c"
+    ]
+   },
+   {
+    "id": "DhVQrMIz6KK",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#5a6a5c"
+    ]
+   },
+   {
+    "id": "DhUpC_lTrnR",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#5a6a5c"
+    ]
+   },
+   {
+    "id": "DhSGK4TzZP1",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#5a6a5c"
+    ]
+   },
+   {
+    "id": "DhR-1RzzJNg",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#5a6a5c"
+    ]
+   }
+  ],
+  "mp_jewellers_hsr": [
+   {
+    "id": "DhUe2OeOvY2",
+    "shoot_type": "festive",
+    "synthetic": false,
+    "palette": [
+     "#b81418"
+    ]
+   },
+   {
+    "id": "DhUetsjuQu5",
+    "shoot_type": "festive",
+    "synthetic": false,
+    "palette": [
+     "#b81418"
+    ]
+   },
+   {
+    "id": "DhUehLXOL0g",
+    "shoot_type": "festive",
+    "synthetic": false,
+    "palette": [
+     "#cfc4b4"
+    ]
+   },
+   {
+    "id": "DhUeVOOOvx4",
+    "shoot_type": "festive",
+    "synthetic": false,
+    "palette": [
+     "#8a5a48"
+    ]
+   },
+   {
+    "id": "DhF3LGHRb0z",
+    "shoot_type": "ugc",
+    "synthetic": false,
+    "palette": [
+     "#b89a5c"
+    ]
+   },
+   {
+    "id": "DhF3AFKx6UZ",
+    "shoot_type": "ugc",
+    "synthetic": false,
+    "palette": [
+     "#6a5a4c"
+    ]
+   },
+   {
+    "id": "Dgryx6ADjD5",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#8a9478"
+    ]
+   },
+   {
+    "id": "DgpiDifq37e",
+    "shoot_type": "instore",
+    "synthetic": false,
+    "palette": [
+     "#4c4438"
+    ]
+   },
+   {
+    "id": "DgowAvxNgel",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#c89aa0"
+    ]
+   },
+   {
+    "id": "DgmKcacT9c_",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#c08a6c"
+    ]
+   },
+   {
+    "id": "DgcncpEq2Ln",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#5a3a24"
+    ]
+   },
+   {
+    "id": "DgcnTJfnnXc",
+    "shoot_type": "ugc",
+    "synthetic": false,
+    "palette": [
+     "#8a5a50"
+    ]
+   }
+  ],
+  "josalukkas": [
+   {
+    "id": "DhVa-AoD6qb",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#3a1a1a"
+    ]
+   },
+   {
+    "id": "DhUzXImugY_",
+    "shoot_type": "festive",
+    "synthetic": false,
+    "palette": [
+     "#7a1c20"
+    ]
+   },
+   {
+    "id": "DhUi8-7O3Kk",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#8a6a54"
+    ]
+   },
+   {
+    "id": "DhUZ8BguZ4p",
+    "shoot_type": "festive",
+    "synthetic": false,
+    "palette": [
+     "#b0622c"
+    ]
+   },
+   {
+    "id": "DhSj3yjOiG9",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#d8cac4"
+    ]
+   },
+   {
+    "id": "DhSjUasObkr",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#7a6a5c"
+    ]
+   },
+   {
+    "id": "DhSjCgoum8y",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#c8b4ac"
+    ]
+   },
+   {
+    "id": "DhPZdkVypME",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#4a5a48"
+    ]
+   },
+   {
+    "id": "DhMp8C_u09x",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#7a5a40"
+    ]
+   },
+   {
+    "id": "DhC86jzub9E",
+    "shoot_type": "festive",
+    "synthetic": true,
+    "palette": [
+     "#1c1614"
+    ]
+   },
+   {
+    "id": "Dg99czuOeOB",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#6a4030"
+    ]
+   },
+   {
+    "id": "Dg2BfmzOJmy",
+    "shoot_type": "studio",
+    "synthetic": false,
+    "palette": [
+     "#9a9080"
+    ]
+   }
+  ]
+ },
+ "snapshots": [
+  [
+   "praveen-jewels-vijayanagar",
+   "localRank",
+   6.8,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "sree-rama-jewels-vijayanagar",
+   "localRank",
+   9.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "padmapriya-jewellers-vijayanagar",
+   "localRank",
+   21.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "kuppandas-jewellery-vijayanagar",
+   "localRank",
+   21.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "tanishq-vijayanagar",
+   "localRank",
+   9.4,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "giva-vijayanagar",
+   "localRank",
+   17.4,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "pavithra-jewels-basaveshwaranagar",
+   "localRank",
+   21.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "simha-jewellers-basaveshwaranagar",
+   "localRank",
+   21.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "malabar-gold-and-diamonds-nagarbhavi",
+   "localRank",
+   21.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "shree-sai-gold-palace-nagarbhavi",
+   "localRank",
+   21.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "malabar-gold-and-diamonds-hsr-layout",
+   "localRank",
+   17.4,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "tanishq-hsr-layout",
+   "localRank",
+   12.2,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "joyalukkas-hsr-layout",
+   "localRank",
+   6.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "caratlane-hsr-layout",
+   "localRank",
+   21.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "bhima-jewellers-hsr-layout",
+   "localRank",
+   8.2,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "jos-alukkas-hsr-layout",
+   "localRank",
+   18.6,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "shree-sai-gold-palace-hsr-layout",
+   "localRank",
+   17.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "rajesh-jewellery-mart-hsr-layout",
+   "localRank",
+   17.4,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "mp-jewellers-hsr-layout",
+   "localRank",
+   12.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "regal-jewellers-hsr-layout",
+   "localRank",
+   21.0,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ],
+  [
+   "sri-ganesh-diamonds-jewellery-hsr",
+   "localRank",
+   13.4,
+   "SerpAPI Google results, 5 local queries (28 Dec 2026)"
+  ]
+ ],
+ "absent": {
+  "padmapriya-jewellers-vijayanagar": {
+   "website": "No website: its Google profile links to Instagram"
+  },
+  "kuppandas-jewellery-vijayanagar": {
+   "instagram": "Instagram page not available when opened on 28 Dec 2026",
+   "website_down": "Website down: kuppandas.com returns a payment error (402), checked 28 Dec 2026"
+  },
+  "shree-sai-gold-palace-nagarbhavi": {
+   "instagram": "No active Instagram account found (@saigoldpalace has no posts, 28 Dec 2026)"
+  },
+  "shree-sai-gold-palace-hsr-layout": {
+   "instagram": "No active Instagram account found (@saigoldpalace has no posts, 28 Dec 2026)"
+  },
+  "rajesh-jewellery-mart-hsr-layout": {
+   "instagram": "No Instagram account found for this store (28 Dec 2026)"
+  },
+  "caratlane-hsr-layout": {
+   "likes_hidden": "CaratLane hides like counts on Instagram, so engagement cannot be measured"
+  }
+ }
+}

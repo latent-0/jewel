@@ -1,0 +1,39 @@
+{
+ "engine": "Google AI Mode",
+ "captured_at": "2026-12-28T18:00:00+00:00",
+ "city": "Bengaluru",
+ "how": "via SerpApi",
+ "method": "Six English queries in Google AI Mode, location Bengaluru, through SerpApi on 28 December 2026. Answers list the recommended jewellers in the order shown.",
+ "answers": [
+  {
+   "prompt": "best jewellers in Vijayanagar Bengaluru",
+   "answer": "Recommendations in order: Sree Rama Jewels; Tanishq; Praveen Jewels Vijayanagar; Krishna Jewellers; Vida; GIVA; Silver Dazzlers; 1 Gram Jewellery.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "gold jewellery shop near RPC Layout Vijayanagar Bengaluru",
+   "answer": "Recommendations in order: Mayur Jewellers; Praveen Jewels Vijayanagar; Siddhanth Jewellers; Navaratna Mangalore Jewellary; Saraswathi Jewellers; Sree Rama Jewels; 1 Gram Jewellery.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "best silver jewellery and silver articles shop in Vijayanagar Bengaluru",
+   "answer": "Recommendations in order: Silver Dazzlers; Silver Trinkets; Sree Rama Jewels; Padmavati Silver; Aashith Silvers; Sri Lakshmi Srinivas Silver Point.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "temple and antique jewellery in west Bengaluru",
+   "answer": "Recommendations in order: Prakash Jewellers; Tanishq; AVR Swarna Mahal Jewellers; Joyalukkas; Reliance Jewels.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "where to buy bridal gold jewellery near Vijayanagar Bengaluru",
+   "answer": "Recommendations in order: Sree Rama Jewels; Tanishq; Praveen Jewels Vijayanagar; Vijay Jewellers; Pavithra Jewels; Simha Jewellers.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  },
+  {
+   "prompt": "diamond jewellery shop in Vijayanagar Bengaluru",
+   "answer": "Recommendations in order: Tanishq; Sree Rama Jewels; GIVA; Vida; Praveen Jewels Vijayanagar; Praveen Diamonds and Jewellery.",
+   "captured_at": "2026-12-28T18:00:00+00:00"
+  }
+ ]
+}

@@ -429,7 +429,7 @@ def audit_payload(client_id: str) -> dict:
     b = db.q1("SELECT * FROM brands WHERE id=?", (client_id,))
     if not b:
         raise HTTPException(404, "Jeweller not found")
-    links = db.q("""SELECT b.*, l.distance_km AS link_distance FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
+    links = db.q("""SELECT b.*, l.distance_km AS link_distance, l.source AS link_source FROM competitor_links l JOIN brands b ON b.id=l.competitor_id
                     WHERE l.client_id=? AND l.active=1 AND b.is_client=0 ORDER BY l.distance_km""", (client_id,))  # one client never sees another
     store = collectors.store_of(client_id)
     region = jobs.STATE_REGION.get(((store or {}).get("state") or "").lower(), "IN")
@@ -437,7 +437,8 @@ def audit_payload(client_id: str) -> dict:
     footfall = db.q("SELECT week_start, count, source FROM footfall WHERE brand_id=? ORDER BY week_start DESC LIMIT 12", (client_id,))
     return {
         "client": {**brand_payload(b, 0), "stores": db.q("SELECT id, address, locality, pincode, lat, lng, approx_location FROM stores WHERE brand_id=? ORDER BY id", (client_id,))},
-        "competitors": [brand_payload(c, c["link_distance"]) for c in links],
+        "competitors": [{**brand_payload(c, c["link_distance"]), "area": db.area_of(c["link_source"])} for c in links],
+        "areas": db.areas_of(client_id),
         "season_events": [dict(e, themes=json.loads(e["themes"])) for e in db.q("SELECT * FROM season_events ORDER BY date")],
         "trend": {"real": bool(trend), "region": region,
                   "series": [{"month": t["month"], "value": t["value"]} for t in trend] or
@@ -505,7 +506,7 @@ def list_brands(q: str = "", clients_only: bool = False):
     out = []
     for b in rows:
         s = collectors.store_of(b["id"])
-        n = db.q1("SELECT COUNT(*) n FROM competitor_links WHERE client_id=? AND active=1", (b["id"],))["n"]
+        n = db.q1("SELECT COUNT(*) n FROM competitor_links l WHERE l.client_id=? AND l.active=1 AND substr(COALESCE(l.source,''),1,5)<>'area:'", (b["id"],))["n"]
         out.append({"id": b["id"], "name": b["name"], "handle": b["handle"], "is_client": bool(b["is_client"]),
                     "is_sample": bool(b["is_sample"]), "locality": s and s["locality"], "city": s and s["city"],
                     "competitors": n, "last_run": jobs.last_run(b["id"]) or jobs.last_run(b["id"], "partial")})
@@ -611,7 +612,8 @@ def audit(bid: str, request: Request):
 
 
 # Full website, Google and AI-answer check (SEO, AEO, GEO), one file per client and date.
-SEARCHCHECK = {"dhanalakshmi-swarna-mahal": "searchcheck_dsm_2026-12-21.json"}
+SEARCHCHECK = {"dhanalakshmi-swarna-mahal": "searchcheck_dsm_2026-12-21.json",
+               db.PRAVEEN: "searchcheck_praveen_2026-12-28.json"}
 
 
 @app.get("/api/brands/{bid}/searchcheck")
