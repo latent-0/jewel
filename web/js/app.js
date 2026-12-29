@@ -2146,20 +2146,30 @@ async function route() {
   const na = document.getElementById("navaudit"); na.hidden = !(mine && can("audit")); if (mine) na.href = `#/audit/${encodeURIComponent(state.me.client_id)}`;
   document.getElementById("navlogin").hidden = !!state.me.user || !state.me.auth_enabled;
   document.getElementById("navlogout").hidden = !(state.me.user && state.me.auth_enabled);
+  const libraries = state.me.libraries || {};
+  const firstLibrary = Object.keys(libraries)[0];
+  const uploads = document.getElementById("navuploads");
+  uploads.hidden = !firstLibrary;
+  uploads.href = "#/uploads/" + (firstLibrary || "");
   const kitAccess = state.me.admin || mine === "dhanalakshmi-swarna-mahal";
   document.getElementById("navkit").hidden = !kitAccess;
   document.getElementById("navcalendar").hidden = !kitAccess;
   watchCalendar(kitAccess);
-  const section = ["calendar", "brand-kit", "methodology", "leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch", "search"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch", "search"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
+  const section = ["uploads", "calendar", "brand-kit", "methodology", "leads", "shoots", "proposal", "footfall"].includes(parts[0]) ? parts[0] : mine && ["audit", "pitch", "search"].includes(parts[0]) ? "myaudit" : ["admin", "audit", "pitch", "search"].includes(parts[0]) ? "admin" : !parts[0] ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === section));
   const own = (id) => state.me.admin || decodeURIComponent(id || "") === state.me.client_id;
   const preview = parts[1] === "preview";
-  const ok = ["calendar","brand-kit"].includes(parts[0]) ? kitAccess : parts[0] === "admin" ? state.me.admin
+  const ok = parts[0] === "uploads" ? !!firstLibrary && (!parts[1] || Object.hasOwn(libraries,parts[1]))
+    : ["calendar","brand-kit"].includes(parts[0]) ? kitAccess : parts[0] === "admin" ? state.me.admin
     : preview || ["preview", "pitch-preview"].includes(parts[0]) ? state.me.admin   // made-up sample audits: team only
     : ["audit", "pitch", "search"].includes(parts[0]) ? can("audit") && own(parts[1])
     : ["leads", "shoots", "footfall"].includes(parts[0]) ? can(parts[0]) && (!parts[1] || own(parts[1]))
     : parts[0] === "proposal" ? can("proposal") : true;
   if (!ok) { if (state.me.user) { toast("Not available on this login"); location.hash = "#/"; } else location.hash = "#/login?next=" + encodeURIComponent(location.hash); return; }
+  if (parts[0] === "uploads" || (!parts.length && mine && firstLibrary && !state.me.features.some(f=>!f.startsWith("files_")))) {
+    uploads.classList.add("on");
+    return viewUploads(parts[1] || firstLibrary, libraries);
+  }
   if (parts[0] === "calendar") return viewCalendar();
   if (parts[0] === "brand-kit") return viewKit();
   if (parts[0] === "proposal") return viewProposal(parts[1] || "");

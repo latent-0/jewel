@@ -1,4 +1,4 @@
-"""Private DSM shoot references and original client files."""
+"""Private DSM shoot references and isolated client file libraries."""
 import re
 import secrets
 from urllib.parse import quote
@@ -22,10 +22,10 @@ class Comment(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
 
 
-def record(who, kind, key, body):
+def record(who, kind, key, body, client=CLIENT):
     db.x("""INSERT INTO calendar_activity(client_id,event_key,author,from_client,kind,body,created_at)
             VALUES(?,?,?,?,?,?,?) ON CONFLICT(event_key) DO NOTHING""",
-         (CLIENT, key, who["username"], who["role"] == "client", kind, body, db.now()))
+         (client, key, who["username"], who["role"] == "client", kind, body, db.now()))
 
 
 class Incoming(BaseModel):
@@ -33,7 +33,23 @@ class Incoming(BaseModel):
     size: int = Field(gt=0, le=100 * 1024 * 1024)
 
 
-def part(key, index):
+LIBRARIES = {
+    "sk": ("sk-jewellers-yeshwanthpur", "SK Jewellers"),
+    "adeshwar": ("adeshwar-diamonds", "Adeshwar Diamonds"),
+}
+
+
+def libraries(who):
+    if not who:
+        return {}
+    return {slug: title for slug, (client, title) in LIBRARIES.items()
+            if who["role"] == "admin" or who.get("client_id") == client
+            or "files_" + slug in who.get("features", [])}
+
+
+def part(key, index, client=CLIENT):
+    if client != CLIENT:
+        return f"libraries/{client}/{key}/{index}"
     return f"dsm/uploads/{key}/{index}"
 
 
@@ -93,11 +109,33 @@ def routes(current):
         photo = await get_blob(f"dsm/calendar-dec26/{name}.jpg", access="private")
         return Response(photo.body, media_type="image/jpeg", headers=PRIVATE)
 
+
+    return file_routes(router, user, CLIENT)
+
+
+def library_routes(current, slug):
+    client, _ = LIBRARIES[slug]
+    router = APIRouter(prefix="/api/uploads/" + slug)
+
+    def user(request):
+        who = current(request)
+        if not who:
+            raise HTTPException(401, "Sign in to access uploads")
+        if slug not in libraries(who):
+            raise HTTPException(403, "No access to this library")
+        return who
+
+    return file_routes(router, user, client)
+
+
+def file_routes(router, user, client):
+    order = "created_at DESC" if client == CLIENT else "created_at ASC, name ASC"
+
     @router.get("/files")
     def files(request: Request, response: Response):
         user(request)
         response.headers.update(PRIVATE)
-        return db.q("SELECT file_key,name,size,created_at FROM client_files WHERE client_id=? AND received=size ORDER BY created_at DESC", (CLIENT,))
+        return db.q("SELECT file_key,name,size,created_at FROM client_files WHERE client_id=? AND received=size ORDER BY " + order, (client,))
 
     @router.post("/files")
     def begin(request: Request, body: Incoming):
@@ -108,21 +146,21 @@ def routes(current):
             raise HTTPException(400, "Unsupported file. Use a ZIP for other design formats.")
         key = secrets.token_hex(16)
         db.x("INSERT INTO client_files(file_key,client_id,owner,name,size,created_at) VALUES(?,?,?,?,?,?)",
-             (key, CLIENT, owner, name, body.size, db.now()))
+             (key, client, owner, name, body.size, db.now()))
         return {"key": key, "chunk": CHUNK}
 
     @router.put("/files/{key}/{index}")
     async def upload(request: Request, key: str, index: int):
         who = user(request)
         owner = who["username"]
-        row = db.q1("SELECT * FROM client_files WHERE client_id=? AND file_key=? AND owner=?", (CLIENT,key,owner))
+        row = db.q1("SELECT * FROM client_files WHERE client_id=? AND file_key=? AND owner=?", (client,key,owner))
         if not row:
             raise HTTPException(404)
         offset = index * CHUNK
         if offset < 0 or offset >= row["size"] or offset > row["received"]:
             raise HTTPException(409, "Unexpected file part")
         if row["received"] == row["size"]:
-            record(who, "upload", key, row["name"])
+            record(who, "upload", key, row["name"], client)
         if offset < row["received"]:
             return {"received": row["received"]}
         size = min(CHUNK, row["size"] - offset)
@@ -131,16 +169,16 @@ def routes(current):
         data = await request.body()
         if len(data) != size:
             raise HTTPException(400)
-        await put_blob(part(key,index), data, access="private", content_type="application/octet-stream")
+        await put_blob(part(key,index,client), data, access="private", content_type="application/octet-stream")
         db.x("UPDATE client_files SET received=? WHERE file_key=? AND received=?", (offset+size,key,offset))
         if offset + size == row["size"]:
-            record(who, "upload", key, row["name"])
+            record(who, "upload", key, row["name"], client)
         return {"received": offset+size}
 
     @router.get("/files/{key}")
     async def download(request: Request, key: str, preview: bool = False):
         user(request)
-        row = db.q1("SELECT * FROM client_files WHERE client_id=? AND file_key=? AND received=size", (CLIENT,key))
+        row = db.q1("SELECT * FROM client_files WHERE client_id=? AND file_key=? AND received=size", (client,key))
         if not row:
             raise HTTPException(404)
         mime = IMAGES.get(row["name"].split(".")[-1].lower()) if preview else None
@@ -150,7 +188,7 @@ def routes(current):
 
         async def stream():
             for i in range((row["size"] + CHUNK - 1) // CHUNK):
-                yield (await get_blob(part(key,i), access="private")).body
+                yield (await get_blob(part(key,i,client), access="private")).body
 
         return StreamingResponse(stream(), headers=headers, media_type=mime or "application/octet-stream")
 

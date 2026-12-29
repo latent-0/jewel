@@ -47,6 +47,8 @@ def startup() -> None:
 ADMIN_USER = "kyu_admin"
 FEATURES = {"audit": "Their own audit", "leads": "Wedding leads", "shoots": "Shoot planner and Pinterest looks",
             "proposal": "Their proposal", "footfall": "Footfall tools: bookings, events, gold rate, rankings, reviews, reminders"}
+FEATURES.update({"files_" + slug: title + " file uploads and downloads"
+                 for slug, (_, title) in calendar_files.LIBRARIES.items()})
 SESSION_AGE = 7 * 86400
 
 
@@ -144,7 +146,7 @@ def logout(response: Response):
 @app.get("/api/me")
 def me(request: Request):
     u = current(request)
-    out = {"admin": bool(u and u["role"] == "admin"), "auth_enabled": bool(config.ADMIN_PASSWORD), "user": u and u["username"],
+    out = {"libraries": calendar_files.libraries(u), "admin": bool(u and u["role"] == "admin"), "auth_enabled": bool(config.ADMIN_PASSWORD), "user": u and u["username"],
            "features": list(FEATURES) if u and u["role"] == "admin" else (u or {}).get("features", []), "client_id": None, "client_name": None}
     if u and u["role"] == "client":
         b = db.q1("SELECT name FROM brands WHERE id=?", (u["client_id"],))
@@ -1300,6 +1302,8 @@ async def brand_kit(request: Request, name: str):
 
 
 app.include_router(calendar_files.routes(current))
+for library in calendar_files.LIBRARIES:
+    app.include_router(calendar_files.library_routes(current, library))
 
 # ---------------- web app ----------------
 @app.get("/")

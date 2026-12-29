@@ -49,3 +49,24 @@ class CalendarActivity(unittest.TestCase):
         c.post("comments", json={"text":"Reply"})
         c.post(url)
         self.assertEqual(c.get("activity").json()["unread"], 1)
+
+    def test_separate_libraries(self):
+        app = FastAPI()
+        for slug in calendar.LIBRARIES:
+            app.include_router(calendar.library_routes(lambda request: self.user, slug))
+        c = TestClient(app, base_url="http://testserver/api/uploads/")
+        self.assertEqual(c.get("sk/files").status_code, 403)
+        self.user.update(client_id=calendar.LIBRARIES["sk"][0], features=[])
+        self.assertEqual(c.get("adeshwar/files").status_code, 403)
+        self.assertEqual(self.client.get("files").status_code, 403)
+        self.user["features"] = ["files_sk", "files_adeshwar"]
+        for slug in calendar.LIBRARIES:
+            url = slug + "/files"
+            key = c.post(url, json={"name":"post.jpg","size":3}).json()["key"]
+            self.assertEqual(c.put(url + "/" + key + "/0", content=b"abc").status_code, 200)
+            self.assertEqual([f["file_key"] for f in c.get(url).json()], [key])
+            other = "sk" if slug == "adeshwar" else "adeshwar"
+            self.assertEqual(c.get(other + "/files/" + key).status_code, 404)
+            self.assertEqual(c.put(other + "/files/" + key + "/0", content=b"abc").status_code, 404)
+        self.user = None
+        self.assertEqual(c.get("sk/files").status_code, 401)
