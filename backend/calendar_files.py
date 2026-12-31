@@ -36,6 +36,7 @@ class Incoming(BaseModel):
 LIBRARIES = {
     "sk": ("sk-jewellers-yeshwanthpur", "SK Jewellers"),
     "adeshwar": ("adeshwar-diamonds", "Adeshwar Diamonds"),
+    "dsm": (CLIENT, "DSM"),
 }
 
 
@@ -125,7 +126,8 @@ def library_routes(current, slug):
             raise HTTPException(403, "No access to this library")
         return who
 
-    return file_routes(router, user, client)
+    # Keep DSM library records and blobs separate from private calendar references.
+    return file_routes(router, user, "dsm-social" if slug == "dsm" else client)
 
 
 def file_routes(router, user, client):

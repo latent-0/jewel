@@ -56,10 +56,16 @@ class CalendarActivity(unittest.TestCase):
             app.include_router(calendar.library_routes(lambda request: self.user, slug))
         c = TestClient(app, base_url="http://testserver/api/uploads/")
         self.assertEqual(c.get("sk/files").status_code, 403)
+        private = self.client.post("files", json={"name":"private.jpg","size":3}).json()["key"]
+        self.assertEqual(self.client.put("files/" + private + "/0", content=b"abc").status_code, 200)
+        self.assertEqual(c.get("dsm/files").json(), [])
         self.user.update(client_id=calendar.LIBRARIES["sk"][0], features=[])
         self.assertEqual(c.get("adeshwar/files").status_code, 403)
         self.assertEqual(self.client.get("files").status_code, 403)
-        self.user["features"] = ["files_sk", "files_adeshwar"]
+        self.assertEqual(c.get("dsm/files").status_code, 403)
+        self.user["features"] = ["files_sk", "files_adeshwar", "files_dsm"]
+        self.assertEqual(self.client.get("files").status_code, 403)
+        self.assertEqual(c.get("dsm/files/" + private).status_code, 404)
         for slug in calendar.LIBRARIES:
             url = slug + "/files"
             key = c.post(url, json={"name":"post.jpg","size":3}).json()["key"]
