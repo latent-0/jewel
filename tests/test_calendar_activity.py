@@ -76,3 +76,25 @@ class CalendarActivity(unittest.TestCase):
             self.assertEqual(c.put(other + "/files/" + key + "/0", content=b"abc").status_code, 404)
         self.user = None
         self.assertEqual(c.get("sk/files").status_code, 401)
+
+    @patch.object(calendar, "delete_blob", new_callable=AsyncMock)
+    def test_library_delete(self, remove):
+        app = FastAPI()
+        for slug in calendar.LIBRARIES:
+            app.include_router(calendar.library_routes(lambda request: self.user, slug))
+        c = TestClient(app, base_url="http://testserver/api/uploads/")
+        self.user["features"] = ["files_sk"]
+        key = c.post("dsm/files", json={"name":"test.png","size":3}).json()["key"]
+        path = "dsm/files/" + key
+        c.put(path + "/0", content=b"abc")
+        self.assertEqual(c.delete("sk/files/" + key).status_code, 404)
+        self.user["username"] = "another"
+        self.assertFalse(c.get("dsm/files").json()[0]["can_delete"])
+        self.assertEqual(c.delete(path).status_code, 403)
+        remove.assert_not_called()
+        self.user["username"] = "client"
+        self.assertTrue(c.get("dsm/files").json()[0]["can_delete"])
+        self.assertEqual(c.delete(path).status_code, 200)
+        remove.assert_awaited_once_with([f"libraries/dsm-social/{key}/0"])
+        self.assertEqual(c.get(path).status_code, 404)
+        self.assertEqual(c.get("dsm/files").json(), [])

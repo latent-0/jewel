@@ -11,3 +11,7 @@
 .lib-grid img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#f7f5ef}
 .lib-grid article div{padding:16px;display:grid;gap:9px;font-size:14px}
 .lib-grid a{color:inherit;text-underline-offset:4px}
+
+.lib-delete{justify-self:start;color:#952f28;background:transparent;border:1px solid #dbc0bd;border-radius:7px;padding:9px 15px;font:inherit;cursor:pointer}
+.lib-delete:hover,.lib-delete:focus-visible{background:#fff1ef;border-color:currentColor}
+.lib-delete:disabled{opacity:.6;cursor:wait}

@@ -6,7 +6,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
-from vercel.blob import get_blob, put_blob
+from vercel.blob import delete_blob, get_blob, put_blob
 
 from . import db
 
@@ -135,9 +135,29 @@ def file_routes(router, user, client):
 
     @router.get("/files")
     def files(request: Request, response: Response):
-        user(request)
+        who = user(request)
         response.headers.update(PRIVATE)
-        return db.q("SELECT file_key,name,size,created_at FROM client_files WHERE client_id=? AND received=size ORDER BY " + order, (client,))
+        rows = db.q("SELECT file_key,name,size,created_at,owner FROM client_files WHERE client_id=? AND received=size ORDER BY " + order, (client,))
+        return [{**{k: row[k] for k in ("file_key", "name", "size", "created_at")},
+                 "can_delete": can_delete(who, row)} for row in rows]
+
+    def can_delete(who, row):
+        return client != CLIENT and (who["role"] == "admin" or row["owner"] == who["username"])
+
+    if client != CLIENT:
+        @router.delete("/files/{key}")
+        async def remove(request: Request, key: str):
+            who = user(request)
+            row = db.q1("SELECT owner,size FROM client_files WHERE client_id=? AND file_key=? AND received=size", (client, key))
+            if not row:
+                raise HTTPException(404)
+            if not can_delete(who, row):
+                raise HTTPException(403, "Only the uploader or an administrator can delete this file.")
+            # Keep the record available for retry if storage fails.
+            await delete_blob([part(key, i, client) for i in range((row["size"] + CHUNK - 1) // CHUNK)])
+            db.x("DELETE FROM calendar_activity WHERE client_id=? AND event_key=? AND kind='upload'", (client, key))
+            db.x("DELETE FROM client_files WHERE client_id=? AND file_key=?", (client, key))
+            return {"deleted": True}
 
     @router.post("/files")
     def begin(request: Request, body: Incoming):
